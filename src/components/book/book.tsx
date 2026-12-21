@@ -43,7 +43,7 @@ const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
-const ESC_WINDOW = 1500; // Esc 를 두 번 눌러 책을 덮는 간격(ms)
+const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
 
 interface BookProps {
     // 처음 펼칠 주소 (/, /profile, /works, /works/<id>)
@@ -225,14 +225,7 @@ const Book = ({ initialRoute }: BookProps) => {
                 : `${section} — ${name}`;
     }, [mainPage, language, pos]);
 
-    // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 두 번 눌러 책을 덮는다
-    const [escHint, setEscHint] = useState(false);
-    const escAt = useRef(0);
-    useEffect(() => {
-        if (!escHint) return;
-        const id = window.setTimeout(() => setEscHint(false), ESC_WINDOW);
-        return () => window.clearTimeout(id);
-    }, [escHint]);
+    // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") {
@@ -241,16 +234,7 @@ const Book = ({ initialRoute }: BookProps) => {
                     setReading(false);
                     return;
                 }
-                if (pos.cur === 0) return;
-                const now = Date.now();
-                if (now - escAt.current < ESC_WINDOW) {
-                    escAt.current = 0;
-                    setEscHint(false);
-                    goTo(0);
-                } else {
-                    escAt.current = now;
-                    setEscHint(true);
-                }
+                if (pos.cur !== 0) goTo(0);
             }
             if (e.key === "ArrowRight") goTo(pos.cur + 1);
             if (e.key === "ArrowLeft") goTo(pos.cur - 1);
@@ -320,6 +304,8 @@ const Book = ({ initialRoute }: BookProps) => {
             "leaf",
             k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
+            // 가장자리 호버로 살짝 들린 장: 그림자가 쪽 밖(책상)까지 떨어지게
+            !drag && ((peek === "next" && i === cur) || (peek === "prev" && i === cur - 1)) && "leaf--lift",
         );
     };
     // 화면 근처의 장만 내용을 그린다(그림을 한꺼번에 받지 않도록)
@@ -342,8 +328,13 @@ const Book = ({ initialRoute }: BookProps) => {
         });
         return list;
     }, [pages, language]);
-    const tabTop = (n: number) =>
-        28 + n * Math.min(42, (PH - 70) / Math.max(1, tabs.length - 1));
+    const tabStep = Math.min(42, (PH - 70) / Math.max(1, tabs.length - 1));
+    const tabTop = (n: number) => 28 + n * tabStep;
+    // 탭 깊이: 펼친 면에서 몇 장 아래에 붙은 탭인지 — 깊을수록 쪽 두께만큼 바깥으로 밀리고 조금 어둡다.
+    // 탭이 겹치면(쪽 수가 많을 때) 위 장의 탭이 아래 장 탭의 윗부분을 덮으니 글자는 보이는 부분에 둔다
+    const tabVis = Math.min(30, tabStep);
+    const tabDepth = (d: number) =>
+        ({ ["--d" as string]: Math.max(0, d), ["--vis" as string]: `${tabVis}px`, ["--k" as string]: cur === 0 ? "0.3px" : "0.9px" }) as React.CSSProperties;
     const tabFor = (spread: number) => {
         const n = tabs.findIndex((x) => x.spread === spread);
         return n < 0 ? null : { ...tabs[n], top: tabTop(n) };
@@ -533,9 +524,7 @@ const Book = ({ initialRoute }: BookProps) => {
                         ? `${String(mainPage.workNo).padStart(2, "0")} · ${getLocalizedText(mainPage.work.title, language)}`
                         : null}
                 </span>
-                <span className={cn("head__hint", escHint && "head__hint--esc")} aria-live="polite">
-                    {t(escHint ? "escAgain" : "hint", language)}
-                </span>
+                <span className={cn("head__hint")}>{t("hint", language)}</span>
                 <DarkModeLanguageToggle />
             </header>
 
@@ -560,10 +549,22 @@ const Book = ({ initialRoute }: BookProps) => {
                 </button>
             )}
 
+            {isMobile && (
+                // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다
+                <div
+                    className={cn("board", "board--mobile")}
+                    style={{
+                        left: Math.round((view.w - mobileSize.w) / 2),
+                        top: Math.round(mobileRow.top) - MOBILE_SQ,
+                        width: mobileSize.w + MOBILE_SQ,
+                        height: mobileSize.h + MOBILE_SQ * 2,
+                    }}
+                />
+            )}
             {isMobile ? (
                 <div
                     ref={stageRef}
-                    className={cn("stage", "stage--mobile", drag && "stage--drag", peek && "stage--peek")}
+                    className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", drag && "stage--drag", peek && "stage--peek")}
                     {...handDrag}
                     style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: Math.round((view.w - mobileSize.w) / 2) }}
                 >
@@ -621,7 +622,7 @@ const Book = ({ initialRoute }: BookProps) => {
                                     <button
                                         type="button"
                                         className={cn("tab", cur === last && "tab--on")}
-                                        style={{ top: tab.top }}
+                                        style={{ top: tab.top, ...tabDepth(last - cur) }}
                                         onClick={() => goTo(last)}
                                     >
                                         {tab.label}
@@ -638,12 +639,13 @@ const Book = ({ initialRoute }: BookProps) => {
                                     {i === 0 && <div className={cn("leafBoard", "leafBoard--back")} aria-hidden />}
                                     <div className={cn("face", "face--front")}>
                                         {renderPage(i * 2)}
-                                        <div className={cn("shade", "shade--r")} />
+                                        {/* 책등 그늘은 속지에만 — 표지(천 판지)에 깔면 쪽 높이에서 끊겨 보인다 */}
+                                        {i !== 0 && <div className={cn("shade", "shade--r")} />}
                                         {tab && (
                                             <button
                                                 type="button"
                                                 className={cn("tab", cur === i && "tab--on")}
-                                                style={{ top: tab.top }}
+                                                style={{ top: tab.top, ...tabDepth(i - cur) }}
                                                 onClick={() => goTo(i)}
                                             >
                                                 {tab.label}
@@ -657,7 +659,7 @@ const Book = ({ initialRoute }: BookProps) => {
                                             <button
                                                 type="button"
                                                 className={cn("tab", "tab--l")}
-                                                style={{ top: tab.top }}
+                                                style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
                                                 onClick={() => goTo(i)}
                                             >
                                                 {tab.label}

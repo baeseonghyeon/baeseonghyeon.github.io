@@ -30,12 +30,21 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 
 /* ---------- 책상 ---------- */
 .desk {
-    // 양장본 천: 밝은 아마천
-    --cloth: #d8d2c6;
-    --weave-hi: rgba(255, 255, 255, 0.32);
-    --weave-lo: rgba(0, 0, 0, 0.05);
-    --hinge-dark: rgba(0, 0, 0, 0.16);
-    --hinge-light: rgba(255, 255, 255, 0.35);
+    // 양장본 천: 색 없는 흰 천 — 날실·씨실 결만 옅게
+    --cloth: #fbfbfa;
+    --weave-hi: rgba(0, 0, 0, 0.022);
+    --weave-lo: rgba(0, 0, 0, 0.035);
+    // 책등 쪽 홈: 선이 아니라 안으로 파인 곡면 — 책등 쪽 턱이 빛을 받고, 표지 쪽 벽으로 그늘이 진다
+    --hinge: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0) 0%,
+        rgba(0, 0, 0, 0.025) 18%,
+        rgba(255, 255, 255, 0.9) 34%,
+        rgba(0, 0, 0, 0.05) 46%,
+        rgba(0, 0, 0, 0.11) 58%,
+        rgba(0, 0, 0, 0.035) 78%,
+        rgba(0, 0, 0, 0) 100%
+    );
     position: fixed;
     inset: 0;
     overflow: hidden;
@@ -152,10 +161,6 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         font-size: 12px;
         opacity: 0.85;
         white-space: nowrap;
-        &--esc {
-            opacity: 1;
-            color: $blue;
-        }
     }
     @include book-mobile {
         left: 16px;
@@ -521,10 +526,21 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         top: 52px;
         perspective: 1800px;
         overflow: hidden;
-        border: 1.5px solid $ink;
+        border: 1px solid rgba(34, 34, 34, 0.22); // 데스크톱 쪽 외곽선과 같은 연한 선
         box-sizing: border-box;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+        transition: border-color 0.3s;
     }
+    // 덮인 책(표지): 데스크톱처럼 천 판지 위라 겉테두리가 필요 없다
+    &--closed {
+        border-color: transparent;
+    }
+}
+// 모바일 판지: 쪽(stage) 뒤에 깔려 위·아래·바깥쪽으로 조금 크게(책등 쪽은 맞붙는다)
+.board--mobile {
+    top: auto;
+    height: auto;
+    z-index: 1;
+    border-radius: 0 6px 6px 0;
 }
 
 .book {
@@ -537,7 +553,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     position: absolute;
     top: 0;
     height: $ph;
-    border: 1.5px solid $ink;
+    border: 1px solid rgba(34, 34, 34, 0.22); // 쪽 외곽선은 연하게 — 판지·그늘로 이미 경계가 보인다
     box-sizing: border-box;
     pointer-events: none;
     z-index: 999;
@@ -558,17 +574,28 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 // 앞판지(표지 장에 붙어 함께 넘어간다): 쪽 뒤 1px 에 깔려 쪽보다 큰 가장자리만 보인다
 .leafBoard {
     @include cloth;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
     position: absolute;
     top: -9px;
     bottom: -9px;
     left: 0;
     right: -9px;
-    border-radius: 0 3px 3px 0;
+    border-radius: 0 6px 6px 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     pointer-events: none;
     &--front {
         transform: translateZ(-1px);
+        // 책등 쪽 홈을 판지 위아래 끝까지(쪽에 그린 홈과 같은 자리)
+        &::after {
+            content: "";
+            position: absolute;
+            left: 12px;
+            top: 0;
+            bottom: 0;
+            width: 20px;
+            background: var(--hinge);
+        }
     }
     &--back {
         transform: rotateY(180deg) translateZ(-1px);
@@ -579,8 +606,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     position: absolute;
     top: -9px;
     height: $ph + 18px;
-    border-radius: 3px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    border-radius: 6px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.14);
     pointer-events: none;
     transition: width 0.6s, left 0.6s;
 }
@@ -590,7 +617,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     top: 0;
     left: $pw;
     height: $ph;
-    border-left: 1px solid rgba(0, 0, 0, 0.18);
+    border-left: 1px solid rgba(0, 0, 0, 0.12);
     pointer-events: none;
     z-index: 998;
 }
@@ -669,7 +696,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         background: repeating-linear-gradient(to right, #f1efea 0 1px, #8a8a8a 1px 2px);
     }
     .tab {
-        background: #f1efea;
+        --tab-bg: #f1efea;
     }
     .tab--on {
         background: $blue;
@@ -689,6 +716,35 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .face--back::after {
     background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.05) 45%, rgba(0, 0, 0, 0.16));
+}
+// 들린 장의 그림자 — 쪽(또는 표지 판지) 전체에 드리워 쪽 밖 책상까지 번진다. 내려놓으면 함께 사라진다
+.face,
+.leafBoard {
+    transition: box-shadow 0.25s;
+}
+.leaf--lift .face,
+.leaf--lift .leafBoard {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+}
+// 표지 장: 쪽은 판지 안에 있으니 그림자는 판지만
+.leaf--lift .leafBoard ~ .face {
+    box-shadow: none;
+}
+.leaf--lift .leafBoard {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 6px 22px rgba(0, 0, 0, 0.16);
+}
+// 표지 장은 판지가 쪽보다 BOARD_SQ 만큼 크다 — 그늘도 판지 끝까지(쪽 안에서만 끊기지 않게)
+.leafBoard ~ .face--front::after {
+    top: -9px;
+    bottom: -9px;
+    right: -9px;
+    border-radius: 0 6px 6px 0;
+}
+.leafBoard ~ .face--back::after {
+    top: -9px;
+    bottom: -9px;
+    left: -9px;
+    border-radius: 6px 0 0 6px;
 }
 // 넘어가는 장만 미리 따로 그리게 해 둔다(나머지 장까지 올리면 메모리만 먹는다)
 .leaf--fwd,
@@ -733,20 +789,24 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 /* 색인 탭 = 경력 연표 */
+// 탭마다 붙은 장이 다르다 — --d(펼친 면에서 몇 장 아래인지, book.tsx)만큼 쪽 두께(장당 0.9px)를 따라 바깥으로 밀리고,
+// 깊을수록 살짝 어둡다. 위 장의 탭은 아래 장 탭 위로 그림자를 드리운다. 겹치면 글자는 가려지지 않은 아래쪽(--vis)에
 .tab {
+    --shift: calc(min(var(--d, 0), 40) * var(--k, 0.9px)); // 덮인 책은 쪽 옆면이 숨으니 조금만
     position: absolute;
-    right: -$tab-w;
+    right: calc(-#{$tab-w} - var(--shift));
     width: $tab-w;
     height: 30px;
-    background: #fff !important;
+    background: color-mix(in srgb, var(--tab-bg, #fff), #c9c9c9 calc(min(var(--d, 0), 12) * 1.6%)) !important;
     border: 1px solid $ink !important;
     border-left: 0 !important;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.13);
     font-family: $serif;
     font-size: 11px;
     text-align: left;
-    padding: 0 0 0 16px !important; // 앞 9px 은 판지 밑
+    padding: calc(30px - var(--vis, 30px)) 0 0 16px !important; // 앞 9px 은 판지 밑
     color: $ink !important;
-    transition: transform 0.15s;
+    transition: transform 0.15s, right 0.6s $ease, left 0.6s $ease;
     &:hover {
         transform: translateX(4px);
     }
@@ -755,13 +815,15 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         border-color: $blue !important;
         color: #fff !important;
     }
+    // 왼쪽 더미는 아래쪽 장(뒤에 넘긴 장)이 위에 놓인다 — 보이는 부분은 위쪽, 그림자는 위로
     &--l {
         right: auto;
-        left: -$tab-w;
+        left: calc(-#{$tab-w} - var(--shift));
         border-left: 1px solid $ink !important;
         border-right: 0 !important;
+        box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.13);
         text-align: right;
-        padding: 0 16px 0 0 !important;
+        padding: 0 16px calc(30px - var(--vis, 30px)) 0 !important;
         &:hover {
             transform: translateX(-4px);
         }
@@ -877,22 +939,20 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     &::before {
         content: "";
         position: absolute;
-        left: 20px;
+        left: 12px;
         top: 0;
         bottom: 0;
-        width: 4px;
-        background: linear-gradient(90deg, var(--hinge-dark), var(--hinge-light));
+        width: 20px;
+        background: var(--hinge);
         @include book-mobile {
-            left: 10px;
-            width: 3px;
+            left: 6px;
+            width: 14px;
         }
     }
     // 라벨 위 글은 라벨보다 앞에
     > :not(.cover__rule) {
-        z-index: 1;
-    }
-    > :not(.cover__rule):not(.cover__years) {
         position: relative;
+        z-index: 1;
     }
 }
 .cover__rule {
@@ -910,16 +970,6 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     @include book-mobile {
         inset: 18px 16px 18px 24px;
-    }
-}
-.cover__top {
-    font-size: 11px;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: $gray;
-    margin-bottom: 30px;
-    @include book-mobile {
-        margin-bottom: 20px;
     }
 }
 .cover__portrait {
@@ -968,18 +1018,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     align-self: center;
     margin: 14px 0 34px;
 }
+// 연도도 글 흐름 안에 둔다 — 라벨 안 위·아래 여백이 같아지도록(가운데 정렬)
 .cover__years {
-    position: absolute;
-    left: 12px; // 라벨 가운데에 맞춘다(책등 쪽 홈만큼 오른쪽)
-    right: 0;
-    bottom: 54px; // 라벨 아래 테두리 안쪽
+    margin-top: 14px;
     font-family: $serif;
     font-size: 12px;
     letter-spacing: 0.2em;
     color: $gray;
-    @include book-mobile {
-        bottom: 28px;
-    }
 }
 
 /* 차례 */
@@ -1217,8 +1262,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         height: 100%;
         max-width: none;
         max-height: none;
-        object-fit: cover;
-        object-position: top;
+        // 화면 캡처는 잘리면 안 된다 — 판 비율과 달라도 전체를 담고 남는 자리는 판 바탕색
+        object-fit: contain;
     }
     &--video {
         flex: none;
@@ -1353,9 +1398,6 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     .pg--cover {
         padding: calc(var(--m-h) * 0.06) 30px;
     }
-    .cover__top {
-        margin-bottom: calc(var(--m-h) * 0.03);
-    }
     .cover__portrait {
         width: min(150px, calc(var(--m-h) * 0.26));
         margin-bottom: calc(var(--m-h) * 0.03);
@@ -1379,16 +1421,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         margin: calc(var(--m-h) * 0.02) 0 calc(var(--m-h) * 0.05);
     }
     .cover__years {
-        bottom: calc(var(--m-h) * 0.04 + 12px);
+        margin-top: calc(var(--m-h) * 0.015);
     }
 }
-// 키 작은 폰(SE 등): 연도 줄은 접고 머리글을 테두리에서 띄운다
+// 키 작은 폰(SE 등): 연도 줄은 접는다
 @media screen and (max-width: 767px) and (max-height: 700px) {
     .cover__years {
         display: none;
-    }
-    .cover__top {
-        margin-top: 8px;
     }
 }
 
@@ -1533,4 +1572,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .desk:lang(ja) .stage--mobile .cover__name {
     font-size: min(36px, calc(var(--m-h) * 0.065));
+}
+// 영어 이름은 글자가 길어 두 줄로 꺾였다 — 한 줄에 맞춘다
+.desk:lang(en) .cover__name {
+    white-space: nowrap;
+    font-size: 46px;
+    letter-spacing: 0.01em;
+}
+.desk:lang(en) .stage--mobile .cover__name {
+    font-size: min(34px, calc(var(--m-h) * 0.062));
 }

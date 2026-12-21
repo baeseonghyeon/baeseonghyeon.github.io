@@ -102,7 +102,6 @@ const BookPageContent = (props: Props) => {
             return (
                 <div className={cn("pg", "pg--cover")}>
                     <div className={cn("cover__rule")} aria-hidden />
-                    <div className={cn("cover__top")}>{t("portfolio", language)}</div>
                     <img
                         className={cn("cover__portrait")}
                         src="/img/book/portrait.webp"

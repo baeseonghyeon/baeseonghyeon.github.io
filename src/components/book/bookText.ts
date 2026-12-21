@@ -43,7 +43,6 @@ const TEXT = {
     swipe: { ko: "밀어서 넘기기", en: "Swipe to turn", jp: "スワイプでめくる" },
     play: { ko: "영상 재생", en: "Play video", jp: "動画を再生" },
     links: { ko: "링크", en: "Links", jp: "リンク" },
-    portfolio: { ko: "Portfolio", en: "Portfolio", jp: "Portfolio" },
     coffee: { ko: "커피챗", en: "Coffee chat", jp: "コーヒーチャット" },
     coffeeTitle: { ko: "커피 한 잔 할까요?", en: "Coffee, maybe?", jp: "コーヒーでもいかがですか" },
     coffeeBody: {
@@ -76,11 +75,6 @@ const TEXT = {
         jp: "机を片づけてページを画面いっぱいに広げます。",
     },
     glassesCta: { ko: "크게 보기 켜기", en: "Turn on", jp: "大きく表示する" },
-    escAgain: {
-        ko: "Esc 를 한 번 더 누르면 책을 덮습니다",
-        en: "Press Esc again to close the book",
-        jp: "もう一度 Esc で本を閉じます",
-    },
     pen: { ko: "제가 쓴 글", en: "My writing", jp: "書いた記事" },
     glasses: { ko: "크게 보기", en: "Read larger", jp: "大きく表示" },
     glassesOff: { ko: "크게 보기 끄기", en: "Normal size", jp: "元の大きさ" },
