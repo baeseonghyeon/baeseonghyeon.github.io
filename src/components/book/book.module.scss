@@ -901,6 +901,30 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 /* ---------- 쪽 안 ---------- */
+// 끝 페이지 — 잉크병 삽화·맺음 문구
+.back__art {
+    width: 260px;
+    max-width: 52%;
+    height: auto;
+    @include book-mobile {
+        width: calc(var(--m-h) * 0.36);
+    }
+}
+.back__line {
+    margin: 26px 0 0;
+    font-size: 21px;
+    color: #333;
+    @include book-mobile {
+        margin-top: 18px;
+        font-size: 17px;
+    }
+}
+.back__end {
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: 0.24em;
+}
+
 .pg {
     position: absolute;
     inset: 0;
@@ -924,6 +948,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     &--back {
         align-items: center;
         justify-content: center;
+        text-align: center;
         font-family: $serif;
         color: $gray;
     }

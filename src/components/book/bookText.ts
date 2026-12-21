@@ -27,6 +27,7 @@ const TEXT = {
     skills: { ko: "기술", en: "Skills", jp: "スキル" },
     contact: { ko: "연락", en: "Contact", jp: "連絡" },
     end: { ko: "— 끝 —", en: "— The End —", jp: "— 終わり —" },
+    nextChapter: { ko: "다음 장은 함께 써요", en: "Let's write the next chapter together", jp: "次の章は一緒に書きましょう" },
     role: { ko: "역할", en: "Role", jp: "役割" },
     team: { ko: "팀", en: "Team", jp: "チーム" },
     stack: { ko: "기술", en: "Stack", jp: "技術" },

@@ -395,7 +395,10 @@ const BookPageContent = (props: Props) => {
         case "back":
             return (
                 <div className={cn("pg", "pg--back")}>
-                    <span>{t("end", language)}</span>
+                    {/* 끝 페이지 삽화 — 아직 쓸 잉크가 남은 잉크병 */}
+                    {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />}
+                    <p className={cn("back__line")}>{t("nextChapter", language)}</p>
+                    <span className={cn("back__end")}>{t("end", language)}</span>
                 </div>
             );
 
