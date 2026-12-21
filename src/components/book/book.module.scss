@@ -34,7 +34,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     --cloth: #fbfbfa;
     --weave-hi: rgba(0, 0, 0, 0.022);
     --weave-lo: rgba(0, 0, 0, 0.035);
-    // 책등 쪽 홈: 선이 아니라 안으로 파인 곡면 — 책등 쪽 턱이 빛을 받고, 표지 쪽 벽으로 그늘이 진다
+    // 책등 쪽 홈: 선이 아니라 안으로 파인 곡면 — 책등 쪽 턱이 빛을 받고, 표지 쪽 벽으로 그늘이 진다.
+    // 표지는 이 홈(장 왼쪽에서 HINGE_X)을 축으로 열린다(book.tsx) — 홈 왼쪽 책등 띠는 판지에 남는다
     --hinge: linear-gradient(
         90deg,
         rgba(0, 0, 0, 0) 0%,
@@ -97,9 +98,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         background: radial-gradient(circle at var(--lamp), transparent 34vmax, rgba(0, 0, 0, 0.45) 52vmax, rgba(0, 0, 0, 0.7) 80vmax);
     }
     // 빛을 받은 책: 종이 둘레로 은은한 반사
-    .stage:not(.stage--mobile) .frame,
-    .stage--mobile {
+    // (모바일은 쪽이 아니라 판지 둘레로 — 쪽에 걸면 판지 안쪽에 회색 테가 생긴다)
+    .stage:not(.stage--mobile) .frame {
         box-shadow: 0 0 60px 6px rgba(255, 246, 225, 0.1);
+    }
+    .board--mobile {
+        box-shadow: 0 0 40px 4px rgba(255, 246, 225, 0.08), 0 10px 26px rgba(0, 0, 0, 0.4),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
     .head,
     .nav {
@@ -268,17 +273,17 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         width: 222px;
         --rot: -3deg;
     }
+    // 안경·만년필·쪽지를 왼쪽 여백 위아래로 고르게 — 왼쪽 위에 몰리지 않게, 가장자리로 살짝 비켜
+    // (펼친 책의 왼쪽 탭과 덜 겹치도록 책 쪽으로 붙이지 않는다)
     &--pen {
-        left: 10px;
-        top: 300px;
+        left: -24px;
         width: 200px;
-        --rot: 4deg;
+        --rot: 14deg;
     }
     &--glasses {
-        left: 16px;
-        top: 70px;
+        left: -44px;
         width: 200px;
-        --rot: -8deg;
+        --rot: -12deg;
     }
 }
 // 안경·만년필은 여백 크기(--obj-s)에 맞춰 작게 — 이름표 글씨는 그대로
@@ -287,8 +292,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     scale: var(--obj-s, 1);
     transform-origin: 0 0;
 }
+.obj--glasses {
+    top: calc(18vh - 40px * var(--obj-s, 1));
+}
 .obj--pen {
-    top: calc(70px + 230px * var(--obj-s, 1));
+    top: calc(46vh - 30px * var(--obj-s, 1));
 }
 // 머그는 오른쪽 아래 모서리를 기준으로, 너무 작아지지 않게
 .obj--mug {
@@ -540,7 +548,38 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     top: auto;
     height: auto;
     z-index: 1;
-    border-radius: 0 6px 6px 0;
+    border-radius: 3px 6px 6px 3px;
+    &.board--l {
+        border-radius: 6px 3px 3px 6px;
+    }
+}
+// 모바일 왼쪽 면(넘긴 쪽·판지) 묶음 — 함께 나타나고 사라진다
+.mLeft {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+// 모바일 쪽 두께 — 판지 위, 쪽 옆
+.edge--mobile {
+    z-index: 1;
+}
+// 모바일: 왼쪽에 엿보이는 넘긴 쪽 조각 — 책등 쪽으로 그늘이 진다
+.mPeek {
+    position: absolute;
+    z-index: 1;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent 40px), #fff; // 책등 쪽 그늘(데스크톱 왼쪽 쪽과 같다)
+    border: 1px solid rgba(34, 34, 34, 0.22);
+    border-right: 0;
+    box-sizing: border-box;
+    pointer-events: none;
+    transition: opacity 0.3s, left 0.6s;
+    &--hidden {
+        opacity: 0;
+    }
+}
+:global(.dark-theme) .desk .mPeek {
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent 40px), #f1efea;
 }
 
 .book {
@@ -574,13 +613,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 // 앞판지(표지 장에 붙어 함께 넘어간다): 쪽 뒤 1px 에 깔려 쪽보다 큰 가장자리만 보인다
 .leafBoard {
     @include cloth;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
     position: absolute;
     top: -9px;
     bottom: -9px;
     left: 0;
     right: -9px;
-    border-radius: 0 6px 6px 0;
+    border-radius: 3px 6px 6px 3px; // 책등 쪽도 살짝 둥글게(덮인 책 왼쪽 끝이 각지게 끊기지 않게)
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     pointer-events: none;
@@ -607,7 +646,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     top: -9px;
     height: $ph + 18px;
     border-radius: 6px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+    &--l {
+        border-radius: 6px 3px 3px 6px;
+    }
+    &--r {
+        border-radius: 3px 6px 6px 3px;
+    }
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
     pointer-events: none;
     transition: width 0.6s, left 0.6s;
 }
@@ -717,21 +762,25 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .face--back::after {
     background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.05) 45%, rgba(0, 0, 0, 0.16));
 }
-// 들린 장의 그림자 — 쪽(또는 표지 판지) 전체에 드리워 쪽 밖 책상까지 번진다. 내려놓으면 함께 사라진다
-.face,
-.leafBoard {
-    transition: box-shadow 0.25s;
+// 표지 장(데스크톱): 홈에서 접혀 열리니 홈 왼쪽 책등 띠는 장에서 잘라 내고 판지(.board--r)에 남긴다
+.leaf--cover .face--front,
+.leaf--cover .leafBoard--front {
+    clip-path: inset(-20px -20px -20px 12px);
 }
-.leaf--lift .face,
-.leaf--lift .leafBoard {
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+.leaf--cover .face--back,
+.leaf--cover .leafBoard--back {
+    clip-path: inset(-20px 12px -20px -20px);
 }
-// 표지 장: 쪽은 판지 안에 있으니 그림자는 판지만
-.leaf--lift .leafBoard ~ .face {
-    box-shadow: none;
-}
-.leaf--lift .leafBoard {
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14), 0 6px 22px rgba(0, 0, 0, 0.16);
+// 판지에 남는 책등 띠 — 덮인 책에서 표지 홈 왼쪽으로 이어 보인다
+.board--r::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0) 70%);
+    border-radius: 3px 0 0 3px;
 }
 // 표지 장은 판지가 쪽보다 BOARD_SQ 만큼 크다 — 그늘도 판지 끝까지(쪽 안에서만 끊기지 않게)
 .leafBoard ~ .face--front::after {
@@ -927,6 +976,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
    라벨이 책등 쪽 홈만큼 오른쪽으로 치우쳐 있어 글도 같은 만큼(왼쪽 안쪽 여백 +12px) 옮긴다 */
 .pg--cover {
     @include cloth;
+    box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3); // 책등 쪽 테두리 — 판지 테두리가 쪽 높이에서 끊기지 않게
     align-items: center;
     justify-content: center;
     gap: 0;

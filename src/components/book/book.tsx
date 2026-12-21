@@ -43,6 +43,7 @@ const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
+const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
 
 interface BookProps {
@@ -256,23 +257,33 @@ const Book = ({ initialRoute }: BookProps) => {
         if (cur < from && i >= cur && i < from) return from - 1 - i;
         return -1;
     };
+    // 표지 장(데스크톱): 홈(HINGE_X)을 축으로 돈다. 넘어간 정도(0~1)만큼 왼쪽으로 HINGE_X*2 옮겨
+    // 다 넘어가면 장 왼쪽 끝이 책등에 맞는다(축이 장 끝이 아니라 홈이라서)
+    const coverTurn = (i: number, angle: number) =>
+        !isMobile && i === 0
+            ? { transform: `translateX(${(-2 * HINGE_X * -angle) / 180}px) rotateY(${angle}deg)`, transformOrigin: `${HINGE_X}px 50%` }
+            : { transform: `rotateY(${angle}deg)` };
     const leafStyle = (i: number) => {
         const flipped = i < cur;
         const k = turnOrder(i);
         const delay = k < 0 ? 0 : k * step;
         // 손으로 끄는 장: 손을 그대로 따라가고 맨 위에
         if (drag && drag.leaf === i)
-            return { transform: `rotateY(${drag.angle}deg)`, zIndex: 4 * leafCount, transition: "none" };
+            return { ...coverTurn(i, drag.angle), zIndex: 4 * leafCount, transition: "none" };
         // 가장자리에 마우스를 올리면 귀퉁이가 살짝 들린다
         const lift = !drag && ((peek === "next" && i === cur) || (peek === "prev" && i === cur - 1));
         if (lift)
             return {
-                transform: `rotateY(${flipped ? -174 : -6}deg)`,
+                ...coverTurn(i, flipped ? -174 : -6),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
                 transition: "transform .25s cubic-bezier(.3,.08,.2,1)",
             };
+        // 모바일에서 지금 펼친 장은 넘기지 않는 동안 3D 를 풀어 둔다 — 3D 로 놓인 장 안은
+        // 모바일 브라우저(특히 iOS Safari)에서 손가락 스크롤이 먹지 않는다
+        const settled = isMobile && i === cur && k < 0;
         return {
-            transform: `rotateY(${flipped ? -180 : 0}deg)`,
+            ...(settled ? { transform: "none" } : coverTurn(i, flipped ? -180 : 0)),
+            transformStyle: settled ? ("flat" as const) : undefined,
             zIndex: flipped ? i + 1 : 2 * leafCount - i,
             // 겹침 순서는 장이 한가운데(90°)를 지나는 순간에 바꾼다. 이 곡선은 시간의 30% 에 90° 를 지난다 —
             // 절반(50%)에 바꾸면 뒤로 넘길 때 장이 오른쪽 더미 밑에 숨었다가 툭 튀어나온다
@@ -290,6 +301,11 @@ const Book = ({ initialRoute }: BookProps) => {
     // 쪽 두께(옆면 줄무늬) 폭 — 판지는 이것까지 감싼다
     const edgeL = Math.round(cur * 0.9);
     const edgeR = Math.round((last - cur) * 0.9);
+    // 모바일: 쪽은 늘 가운데. 펼친 뒤에는 왼쪽 넘긴 쪽이 화면 밖까지 이어져 왼쪽 여백에 끝자락이 보인다
+    const mEdgeL = Math.min(6, Math.round(cur * 0.1));
+    const mEdgeR = cur === 0 ? 0 : Math.min(6, Math.round((pages.length - 1 - cur) * 0.1));
+    const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
+    const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
     const leftSide = {
         opacity: cur === 0 ? 0 : 1,
         // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
@@ -302,10 +318,9 @@ const Book = ({ initialRoute }: BookProps) => {
         const k = turnOrder(i);
         return cn(
             "leaf",
+            i === 0 && !isMobile && "leaf--cover",
             k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
-            // 가장자리 호버로 살짝 들린 장: 그림자가 쪽 밖(책상)까지 떨어지게
-            !drag && ((peek === "next" && i === cur) || (peek === "prev" && i === cur - 1)) && "leaf--lift",
         );
     };
     // 화면 근처의 장만 내용을 그린다(그림을 한꺼번에 받지 않도록)
@@ -550,23 +565,51 @@ const Book = ({ initialRoute }: BookProps) => {
             )}
 
             {isMobile && (
-                // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다
-                <div
-                    className={cn("board", "board--mobile")}
-                    style={{
-                        left: Math.round((view.w - mobileSize.w) / 2),
-                        top: Math.round(mobileRow.top) - MOBILE_SQ,
-                        width: mobileSize.w + MOBILE_SQ,
-                        height: mobileSize.h + MOBILE_SQ * 2,
-                    }}
-                />
+                // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
+                // 펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
+                // 왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
+                // 판지 폭을 늘였다 줄이면 덮을 때 판지 끝이 화면을 가로질러 미끄러져 어색하다
+                <>
+                    <div className={cn("mLeft")} style={leftSide} aria-hidden>
+                        <div
+                            className={cn("board", "board--mobile", "board--l")}
+                            style={{
+                                left: mLeftPage - mEdgeL - MOBILE_SQ,
+                                top: Math.round(mobileRow.top) - MOBILE_SQ,
+                                width: mobileSize.w + mEdgeL + MOBILE_SQ + 3,
+                                height: mobileSize.h + MOBILE_SQ * 2,
+                            }}
+                        />
+                        <div
+                            className={cn("edge", "edge--mobile")}
+                            style={{ left: mLeftPage - mEdgeL, width: mEdgeL, top: Math.round(mobileRow.top) + 2, height: mobileSize.h - 4 }}
+                        />
+                        <div
+                            className={cn("mPeek")}
+                            style={{ left: mLeftPage, width: mobileSize.w, top: Math.round(mobileRow.top), height: mobileSize.h }}
+                        />
+                    </div>
+                    <div
+                        className={cn("board", "board--mobile", "board--r")}
+                        style={{
+                            left: mStageLeft,
+                            top: Math.round(mobileRow.top) - MOBILE_SQ,
+                            width: mobileSize.w + mEdgeR + MOBILE_SQ,
+                            height: mobileSize.h + MOBILE_SQ * 2,
+                        }}
+                    />
+                    <div
+                        className={cn("edge", "edge--mobile", cur === 0 && "edge--hidden")}
+                        style={{ left: mStageLeft + mobileSize.w, width: mEdgeR, top: Math.round(mobileRow.top) + 2, height: mobileSize.h - 4 }}
+                    />
+                </>
             )}
             {isMobile ? (
                 <div
                     ref={stageRef}
                     className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", drag && "stage--drag", peek && "stage--peek")}
                     {...handDrag}
-                    style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: Math.round((view.w - mobileSize.w) / 2) }}
+                    style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: mStageLeft }}
                 >
                     <div className={cn("base")} style={{ width: mobileSize.w, height: mobileSize.h }}>
                         {renderPage(pages.length - 1)}
@@ -598,12 +641,13 @@ const Book = ({ initialRoute }: BookProps) => {
                     >
                         {/* 양장본 판지: 쪽(과 쪽 두께)보다 BOARD_SQ 만큼 크게, 쪽 밑에 깐다. 덮인 책은 앞판지만 보인다 */}
                         <div
-                            className={cn("board")}
+                            className={cn("board", "board--l")}
                             style={{ left: -(edgeL + BOARD_SQ), width: PW + edgeL + BOARD_SQ + 1, ...leftSide }}
                         />
+                        {/* 덮인 책은 앞판지와 딱 겹치게(1px 삐져나오면 책등 쪽에 겹선이 생긴다) */}
                         <div
-                            className={cn("board")}
-                            style={{ left: PW - 1, width: PW + (cur === 0 ? 0 : edgeR) + BOARD_SQ + 1 }}
+                            className={cn("board", "board--r")}
+                            style={{ left: cur === 0 ? PW : PW - 1, width: PW + (cur === 0 ? 0 : edgeR) + BOARD_SQ + (cur === 0 ? 0 : 1) }}
                         />
                         <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
                         <div className={cn("frame")} style={{ left: 0, width: PW, ...leftSide }} />
