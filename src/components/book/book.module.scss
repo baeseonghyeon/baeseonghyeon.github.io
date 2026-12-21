@@ -619,7 +619,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     bottom: -9px;
     left: 0;
     right: -9px;
-    border-radius: 3px 6px 6px 3px; // 책등 쪽도 살짝 둥글게(덮인 책 왼쪽 끝이 각지게 끊기지 않게)
+    border-radius: 0 6px 6px 0; // 책등 쪽은 덮인 책에선 잘려 나가고(홈 축), 펼치면 책등에 맞붙는다
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     pointer-events: none;
@@ -651,6 +651,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     &--r {
         border-radius: 3px 6px 6px 3px;
+    }
+    // 펼친 책: 두 판지가 책등에서 맞붙으니 책등 쪽 모서리는 각지게(둥글면 가운데 위아래가 파여 두 겹처럼 보인다)
+    &--l.board--open {
+        border-radius: 6px 0 0 6px;
+    }
+    &--r.board--open {
+        border-radius: 0 6px 6px 0;
+        &::before {
+            display: none;
+        }
     }
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
     pointer-events: none;
@@ -763,13 +773,10 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.05) 45%, rgba(0, 0, 0, 0.16));
 }
 // 표지 장(데스크톱): 홈에서 접혀 열리니 홈 왼쪽 책등 띠는 장에서 잘라 내고 판지(.board--r)에 남긴다
+// (뒷면은 펼친 왼쪽 쪽이라 자르지 않는다)
 .leaf--cover .face--front,
 .leaf--cover .leafBoard--front {
     clip-path: inset(-20px -20px -20px 12px);
-}
-.leaf--cover .face--back,
-.leaf--cover .leafBoard--back {
-    clip-path: inset(-20px 12px -20px -20px);
 }
 // 판지에 남는 책등 띠 — 덮인 책에서 표지 홈 왼쪽으로 이어 보인다
 .board--r::before {

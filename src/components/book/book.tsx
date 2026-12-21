@@ -641,12 +641,12 @@ const Book = ({ initialRoute }: BookProps) => {
                     >
                         {/* 양장본 판지: 쪽(과 쪽 두께)보다 BOARD_SQ 만큼 크게, 쪽 밑에 깐다. 덮인 책은 앞판지만 보인다 */}
                         <div
-                            className={cn("board", "board--l")}
+                            className={cn("board", "board--l", cur > 0 && "board--open")}
                             style={{ left: -(edgeL + BOARD_SQ), width: PW + edgeL + BOARD_SQ + 1, ...leftSide }}
                         />
                         {/* 덮인 책은 앞판지와 딱 겹치게(1px 삐져나오면 책등 쪽에 겹선이 생긴다) */}
                         <div
-                            className={cn("board", "board--r")}
+                            className={cn("board", "board--r", cur > 0 && "board--open")}
                             style={{ left: cur === 0 ? PW : PW - 1, width: PW + (cur === 0 ? 0 : edgeR) + BOARD_SQ + (cur === 0 ? 0 : 1) }}
                         />
                         <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
@@ -680,7 +680,18 @@ const Book = ({ initialRoute }: BookProps) => {
                                 <div key={i} className={leafClass(i)} style={leafStyle(i)}>
                                     {/* 앞판지: 표지 장과 함께 넘어가 펼치면 왼쪽 판지가 된다(앞·뒤에서 각각 쪽 뒤에 깔림) */}
                                     {i === 0 && <div className={cn("leafBoard", "leafBoard--front")} aria-hidden />}
-                                    {i === 0 && <div className={cn("leafBoard", "leafBoard--back")} aria-hidden />}
+                                    {i === 0 && (
+                                        // 넘어가는 동안만 보인다 — 내려앉으면 고정 왼쪽 판지(.board--l)와 왼쪽 쪽 두께가 대신 보인다
+                                        // (남아 있으면 왼쪽 쪽 두께 줄무늬를 덮어 왼쪽만 종이가 안 쌓여 보인다)
+                                        <div
+                                            className={cn("leafBoard", "leafBoard--back")}
+                                            style={{
+                                                opacity: cur === 0 || drag?.leaf === 0 ? 1 : 0,
+                                                transition: `opacity .12s linear ${cur === 0 ? 0 : opening ? dur * 0.88 : 0}s`,
+                                            }}
+                                            aria-hidden
+                                        />
+                                    )}
                                     <div className={cn("face", "face--front")}>
                                         {renderPage(i * 2)}
                                         {/* 책등 그늘은 속지에만 — 표지(천 판지)에 깔면 쪽 높이에서 끊겨 보인다 */}
