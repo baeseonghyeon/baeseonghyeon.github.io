@@ -1,0 +1,95 @@
+import { Language } from "interface/enums";
+
+// 책 화면의 고정 문구 (한국어·영어·일본어)
+const TEXT = {
+    name: { ko: "배성현", en: "Bae Seonghyeon", jp: "ペ・ソンヒョン" },
+    nameSub: { ko: "Bae Seonghyeon", en: "배성현", jp: "Bae Seonghyeon" },
+    cover: { ko: "표지", en: "Cover", jp: "表紙" },
+    // 브라우저 탭 제목·검색 설명
+    docPortfolio: { ko: "포트폴리오", en: "Portfolio", jp: "ポートフォリオ" },
+    docDescription: {
+        ko: "웹과 앱, 서버까지 직접 만드는 풀스택 엔지니어 배성현의 포트폴리오입니다.",
+        en: "Portfolio of Bae Seonghyeon, a full-stack engineer who builds web, apps and servers.",
+        jp: "Web・アプリ・サーバーまで手がけるフルスタックエンジニア、ペ・ソンヒョンのポートフォリオです。",
+    },
+    open: { ko: "펼치기", en: "Open", jp: "開く" },
+    contents: { ko: "차례", en: "Contents", jp: "目次" },
+    // 색인 탭 (펼침면 단위)
+    tabIntro: { ko: "차례·소개", en: "About", jp: "目次・紹介" },
+    tabCareer: { ko: "경력·기술", en: "Career", jp: "経歴・技術" },
+    contentsHint: {
+        ko: "누르면 그 쪽으로 넘어갑니다",
+        en: "Tap a title to turn to its page",
+        jp: "押すとそのページへめくります",
+    },
+    about: { ko: "소개", en: "About", jp: "紹介" },
+    experience: { ko: "경력", en: "Experience", jp: "経歴" },
+    skills: { ko: "기술", en: "Skills", jp: "スキル" },
+    contact: { ko: "연락", en: "Contact", jp: "連絡" },
+    end: { ko: "— 끝 —", en: "— The End —", jp: "— 終わり —" },
+    nextChapter: { ko: "다음 장은 함께 써요", en: "Let's write the next chapter together", jp: "次の章は一緒に書きましょう" },
+    role: { ko: "역할", en: "Role", jp: "役割" },
+    team: { ko: "팀", en: "Team", jp: "チーム" },
+    stack: { ko: "기술", en: "Stack", jp: "技術" },
+    more: { ko: "도판 더 보기 →", en: "See the plates →", jp: "図版をもっと見る →" },
+    figure: { ko: "그림", en: "Fig.", jp: "図" },
+    video: { ko: "영상", en: "Video", jp: "動画" },
+    prev: { ko: "← 앞 쪽", en: "← Prev", jp: "← 前へ" },
+    next: { ko: "다음 쪽 →", en: "Next →", jp: "次へ →" },
+    hint: {
+        ko: "← → 키 · 탭 · 차례로 넘기기",
+        en: "Turn with ← →, tabs or contents",
+        jp: "← → キー・タブ・目次でめくる",
+    },
+    swipe: { ko: "밀어서 넘기기", en: "Swipe to turn", jp: "スワイプでめくる" },
+    play: { ko: "영상 재생", en: "Play video", jp: "動画を再生" },
+    links: { ko: "링크", en: "Links", jp: "リンク" },
+    coffee: { ko: "커피챗", en: "Coffee chat", jp: "コーヒーチャット" },
+    coffeeTitle: { ko: "커피 한 잔 할까요?", en: "Coffee, maybe?", jp: "コーヒーでもいかがですか" },
+    coffeeBody: {
+        ko: "만드는 서비스, 함께 일하는 방식, 개발 이야기 — 어떤 주제든 좋아요. 커피 한 잔 하며 편하게 이야기 나눠요.",
+        en: "Products, teams, engineering — any topic is welcome. Let's have a relaxed chat over coffee.",
+        jp: "プロダクト、チームの働き方、開発の話 — どんなテーマでも歓迎です。コーヒーを片手に気軽にお話ししましょう。",
+    },
+    coffeeCta: { ko: "메일로 커피챗 청하기 →", en: "Ask for a coffee chat →", jp: "メールで申し込む →" },
+    coffeeSubject: { ko: "커피챗 요청", en: "Coffee chat", jp: "コーヒーチャットのお願い" },
+    close: { ko: "닫기", en: "Close", jp: "閉じる" },
+    // 책상 물건 카드 — 물건이 무엇을 뜻하는지
+    noteLabel: { ko: "연락처", en: "Contact", jp: "連絡先" },
+    noteTitle: { ko: "편하게 연락 주세요", en: "Feel free to reach out", jp: "お気軽にご連絡ください" },
+    penTitle: { ko: "배운 것을 글로 남깁니다", en: "I write things down", jp: "学んだことを書き残しています" },
+    penBody: {
+        ko: "일하며 배우고 고민한 것을 블로그에 정리합니다.",
+        en: "I write about what I learn and work through on the job.",
+        jp: "仕事で学んだことや考えたことをブログにまとめています。",
+    },
+    penCta: { ko: "블로그에서 읽기 ↗", en: "Read on my blog ↗", jp: "ブログで読む ↗" },
+    glassesTitle: { ko: "크게 펼쳐 읽기", en: "Read it larger", jp: "大きく広げて読む" },
+    glassesBody: {
+        ko: "책상을 치우고 책을 화면 가득 펼칩니다. 안경을 누르면 켜지고, Esc 로 돌아옵니다.",
+        en: "Clears the desk and opens the book to fill the screen. Click the glasses to turn it on; Esc to go back.",
+        jp: "机を片づけて本を画面いっぱいに広げます。眼鏡を押すとオン、Esc で戻ります。",
+    },
+    glassesBodyMobile: {
+        ko: "책상을 치우고 쪽을 화면 가득 키웁니다.",
+        en: "Clears the desk and makes the page fill the screen.",
+        jp: "机を片づけてページを画面いっぱいに広げます。",
+    },
+    glassesCta: { ko: "크게 보기 켜기", en: "Turn on", jp: "大きく表示する" },
+    pen: { ko: "제가 쓴 글", en: "My writing", jp: "書いた記事" },
+    glasses: { ko: "크게 보기", en: "Read larger", jp: "大きく表示" },
+    glassesOff: { ko: "크게 보기 끄기", en: "Normal size", jp: "元の大きさ" },
+    role_Development: { ko: "개발", en: "Development", jp: "開発" },
+    role_Planning: { ko: "기획", en: "Planning", jp: "企画" },
+    role_Design: { ko: "디자인", en: "Design", jp: "デザイン" },
+} as const;
+
+export type BookTextKey = keyof typeof TEXT;
+
+export const t = (key: BookTextKey, language: Language): string =>
+    TEXT[key][language] ?? TEXT[key].en;
+
+export const roleText = (role: string, language: Language): string => {
+    const key = `role_${role}` as BookTextKey;
+    return key in TEXT ? t(key, language) : role;
+};

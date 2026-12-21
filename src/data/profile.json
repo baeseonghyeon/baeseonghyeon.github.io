@@ -2,9 +2,9 @@
     "text": [
         {
             "common": "bae-seonghyeon",
-            "ko": "배성현은 웹과 앱을 만드는 프론트엔드 엔지니어입니다.",
-            "en": "Bae Seonghyeon is a frontend engineer specializing in web and mobile applications.",
-            "jp": "ペ・ソンヒョンはウェブとアプリを作るフロントエンドエンジニアです。"
+            "ko": "배성현은 웹과 앱, 서버까지 직접 만드는 풀스택 엔지니어입니다.",
+            "en": "Bae Seonghyeon is a full-stack engineer who builds web, mobile and backend systems.",
+            "jp": "ペ・ソンヒョンはウェブ・アプリ・サーバーまで自分で作るフルスタックエンジニアです。"
         },
         {
             "common": "about",
@@ -15,9 +15,9 @@
         {
             "sort": 10,
             "common": "description",
-            "ko": "이 웹사이트는 Next.js와 TypeScript로 개발되어 GitHub Pages에 배포되었습니다. \n\n개발 및 디자인 (배성현).",
-            "en": "This website was developed using Next.js and TypeScript, and deployed on GitHub Pages.\n\nDesigned and developed by Bae Seonghyeon.",
-            "jp": "このウェブサイトはNext.jsとTypeScriptで開発され、GitHub Pagesにデプロイされました。\n\n開発及びデザイン（ベ・ソンヒョン）。"
+            "ko": "이 웹사이트는 Next.js와 TypeScript로 개발되어 Firebase Hosting에 배포되었습니다. \n\n개발 및 디자인 (배성현).",
+            "en": "This website was developed using Next.js and TypeScript, and deployed on Firebase Hosting.\n\nDesigned and developed by Bae Seonghyeon.",
+            "jp": "このウェブサイトはNext.jsとTypeScriptで開発され、Firebase Hostingにデプロイされました。\n\n開発及びデザイン（ベ・ソンヒョン）。"
         }
     ],
     "list": [
@@ -57,6 +57,15 @@
         {
             "title": "experience",
             "listData": [
+                {
+                    "title": {
+                        "ko": "KURUマート 테크니컬 리드",
+                        "en": "KURU Mart Technical Lead",
+                        "jp": "KURUマート テクニカルリード",
+                        "common": "2026-"
+                    },
+                    "url": "https://kurubehind.com/company"
+                },
                 {
                     "title": {
                         "ko": "프리랜서 프론트엔드 엔지니어",
@@ -115,7 +124,7 @@
                     "title": {
                         "ko": "멋쟁이 사자처럼 6기, 7기 대표",
                         "en": "LIKELION 6th, 7th Leader",
-                        "jp": "ライオンのように（LIKELION）6期、7期代表",
+                        "jp": "LIKELION 6期・7期代表",
                         "common": "2018-2019"
                     },
                     "url": "http://sahmyook.likelion.org/users/2"
@@ -191,7 +200,7 @@
                         "ko": "서버",
                         "en": "Backend",
                         "jp": "サーバー",
-                        "common": "Node.js, Django, Ruby on Rails, CodeIgniter"
+                        "common": "ASP.NET Core (C#), Node.js, Django, Ruby on Rails, CodeIgniter"
                     }
                 },
                 {
@@ -199,7 +208,7 @@
                         "ko": "데이터베이스",
                         "en": "Database",
                         "jp": "データベース",
-                        "common": "MySQL, PostgreSQL, MongoDB, SQLite"
+                        "common": "Firebase Realtime Database, Firestore, MySQL, PostgreSQL, MongoDB, SQLite"
                     }
                 },
                 {
@@ -215,7 +224,15 @@
                         "ko": "DevOps",
                         "en": "DevOps",
                         "jp": "DevOps",
-                        "common": "AWS, GCP, Docker"
+                        "common": "GCP (Cloud Run, Cloud Functions), Firebase, AWS, Docker"
+                    }
+                },
+                {
+                    "title": {
+                        "ko": "AI 개발 도구",
+                        "en": "AI Tooling",
+                        "jp": "AI開発ツール",
+                        "common": "Claude Code, Codex"
                     }
                 },
                 {

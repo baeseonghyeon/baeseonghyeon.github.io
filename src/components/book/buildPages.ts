@@ -1,0 +1,157 @@
+import { WorkData, WorkMediaContent } from "interface/dto/work";
+import { lowerCaseParser } from "libs/textParser";
+
+/**
+ * 책의 쪽 목록.
+ * - 0쪽 = 표지(첫 펼침면의 오른쪽). 이후 홀수 쪽 = 펼침면 왼쪽, 짝수 쪽 = 오른쪽.
+ * - 작업물은 항상 왼쪽 쪽에서 시작하도록 빈 쪽으로 맞춘다(작업물 = 펼침면 단위).
+ * - 마지막 쪽(짝수) = 뒤표지.
+ */
+export type BookPageKind =
+    | "cover"
+    | "contents"
+    | "about"
+    | "experience"
+    | "skills"
+    | "workLeft"
+    | "workRight"
+    | "plates"
+    | "blank"
+    | "contact"
+    | "back";
+
+export interface BookPage {
+    key: string;
+    kind: BookPageKind;
+    route: string;
+    work?: WorkData;
+    workNo?: number;
+    workId?: string;
+    plates?: PlateItem[];
+    layout?: PlateLayout;
+}
+
+// 도판 한 장(그림 또는 영상)
+export interface PlateItem {
+    type: "image" | "video";
+    media: WorkMediaContent;
+    figNo: number;
+}
+// 도판 쪽 배치: 넓은 화면 1장 / 넓은 화면 위아래 2장 / 좁은 화면(모바일) 나란히 2장 / 영상 위아래 2개
+export type PlateLayout = "wide" | "stack" | "pair" | "videos";
+
+// 유튜브 주소 → 영상 id (embed·watch·youtu.be 모두)
+export const youtubeId = (url: string) => {
+    const m = url.match(/(?:embed\/|watch\?v=|youtu\.be\/)([\w-]{6,})/);
+    return m ? m[1] : null;
+};
+export const youtubePoster = (url: string) => {
+    const id = youtubeId(url);
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+};
+
+// 주소처럼 생긴 값만 그림으로 쓴다(옛 데이터의 드라이브 파일 id 등은 건너뜀)
+const isImageUrl = (url?: string | null): url is string =>
+    !!url && (/^https?:\/\//.test(url) || url.startsWith("/"));
+
+// 작업물 대표 그림: 썸네일 → 첫 그림 → 첫 영상 표지
+export const workCover = (work: WorkData): { src: string; video: boolean } | null => {
+    if (isImageUrl(work.thumbUrl)) return { src: work.thumbUrl, video: false };
+    const img = work.image?.find((m) => isImageUrl(m.url));
+    if (img) return { src: img.url, video: false };
+    const poster = work.video?.[0] && youtubePoster(work.video[0].url);
+    return poster ? { src: poster, video: true } : null;
+};
+
+// 작업물 주소: 기존 상세 주소 규칙 그대로 (제목 영문-첫 분류)
+export const getWorkId = (work: WorkData) =>
+    `${lowerCaseParser(work.title.en)}-${lowerCaseParser(
+        work.info.category[0],
+    )}`;
+
+export const buildPages = (works: WorkData[]): BookPage[] => {
+    const pages: BookPage[] = [
+        { key: "cover", kind: "cover", route: "/" },
+        { key: "contents", kind: "contents", route: "/works" },
+        { key: "about", kind: "about", route: "/profile" },
+        { key: "experience", kind: "experience", route: "/profile" },
+        { key: "skills", kind: "skills", route: "/profile" },
+    ];
+
+    // 최신 작업물부터
+    const ordered = works.slice(0).reverse();
+    ordered.forEach((work, i) => {
+        const workNo = works.length - i;
+        const workId = getWorkId(work);
+        const route = `/works/${workId}`;
+        const base = { work, workNo, workId, route };
+        // 작업물은 왼쪽 쪽(홀수)에서 시작
+        if (pages.length % 2 === 0) {
+            pages.push({ key: `pad-${workId}`, kind: "blank", route });
+        }
+        pages.push({ ...base, key: `${workId}-l`, kind: "workLeft" });
+        pages.push({ ...base, key: `${workId}-r`, kind: "workRight" });
+        // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
+        let fig = 0;
+        const groups: { layout: PlateLayout; plates: PlateItem[] }[] = [];
+        const videos = (work.video ?? []).filter((m) => youtubeId(m.url));
+        for (let j = 0; j < videos.length; j += 2) {
+            groups.push({
+                layout: "videos",
+                plates: videos.slice(j, j + 2).map((media) => ({ type: "video" as const, media, figNo: ++fig })),
+            });
+        }
+        let narrow: PlateItem[] = [];
+        let wide: PlateItem[] = [];
+        const flush = () => {
+            if (narrow.length) groups.push({ layout: "pair", plates: narrow });
+            if (wide.length) groups.push({ layout: wide.length > 1 ? "stack" : "wide", plates: wide });
+            narrow = [];
+            wide = [];
+        };
+        (work.image ?? [])
+            .filter((m) => isImageUrl(m.url))
+            .forEach((media) => {
+                const item = { type: "image" as const, media, figNo: ++fig };
+                if (media.fullSize) {
+                    if (narrow.length) flush();
+                    wide.push(item);
+                    if (wide.length === 2) flush();
+                } else {
+                    if (wide.length) flush();
+                    narrow.push(item);
+                    if (narrow.length === 2) flush();
+                }
+            });
+        flush();
+        groups.forEach((g, j) =>
+            pages.push({ ...base, key: `${workId}-m${j}`, kind: "plates", ...g }),
+        );
+    });
+
+    // 연락 = 왼쪽 쪽, 뒤표지 = 마지막 오른쪽 쪽
+    if (pages.length % 2 === 0) {
+        pages.push({ key: "pad-contact", kind: "blank", route: "/profile" });
+    }
+    pages.push({ key: "contact", kind: "contact", route: "/profile#contact" });
+    pages.push({ key: "back", kind: "back", route: "/" });
+    return pages;
+};
+
+// 쪽 → 펼침면 번호 (0쪽은 0번 펼침면의 오른쪽)
+export const spreadOfPage = (page: number) =>
+    page <= 0 ? 0 : Math.floor((page + 1) / 2);
+
+// 주소 → 처음 보여 줄 쪽
+export const pageOfRoute = (pages: BookPage[], route: string) => {
+    // #contact 처럼 쪽을 가리키는 꼬리가 있으면 그것까지 맞는 쪽을 먼저 찾는다
+    const [beforeHash, hash] = route.split("#");
+    const path = beforeHash.split("?")[0].replace(/\/$/, "") || "/";
+    if (hash) {
+        const withHash = pages.findIndex(
+            (p) => p.route === `${path}#${hash}` && p.kind !== "blank",
+        );
+        if (withHash >= 0) return withHash;
+    }
+    return pages.findIndex((p) => p.route === path && p.kind !== "blank");
+};

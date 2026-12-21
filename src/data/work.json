@@ -660,6 +660,155 @@
             "link": [],
             "thumbUrl": "",
             "image": []
+        },
+        {
+            "title": {
+                "ko": "하루칠판",
+                "en": "Haru Kokuban",
+                "jp": "はる黒板"
+            },
+            "info": {
+                "date": "2026",
+                "category": ["Web"],
+                "role": ["Development", "Planning", "Design"],
+                "stack": [
+                    "Next.js",
+                    "TypeScript",
+                    "Drizzle ORM",
+                    "PostgreSQL (Supabase)",
+                    "Claude API",
+                    "Resend",
+                    "Vercel"
+                ],
+                "team": null
+            },
+            "description": {
+                "ko": "일본 학교 선생님이 아침 칠판에 적는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 메일로 전하는 웹 서비스입니다.\n선생님은 사진만 올리면 되고, 글자 추출·번역과 칠판 그림 렌더링은 서버가 처리합니다. 독자는 이메일만으로 구독합니다.\n기획·브랜드·디자인부터 배달 배치, 보안·성능 점검까지 혼자 만들었습니다.",
+                "en": "A web service that delivers one short message a day, written by Japanese school teachers on the morning blackboard, by email on weekday mornings before it is erased.\nTeachers only upload a photo; the server handles text extraction, translation and blackboard image rendering. Readers subscribe with just an email address.\nBuilt solo, from planning, branding and design to the delivery batch and security and performance reviews.",
+                "jp": "学校の先生が朝の黒板に書く短い言葉を、消される前に、平日の朝に一日一枚メールで届けるウェブサービスです。\n先生は写真を上げるだけで、文字の抽出・翻訳と黒板画像のレンダリングはサーバーが行います。読者はメールアドレスだけで購読できます。\n企画・ブランド・デザインから配信バッチ、セキュリティ・パフォーマンス点検まで一人で作りました。"
+            },
+            "link": [
+                {
+                    "type": "Website",
+                    "url": "https://haru-kokuban.vercel.app/"
+                }
+            ],
+            "thumbUrl": "/img/works/haru-kokuban-reader-desktop.webp",
+            "image": [
+                {
+                    "url": "/img/works/haru-kokuban-landing.jpg",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/haru-kokuban-reader-desktop.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/haru-kokuban-reader-today.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-reader-note.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-teacher-archive.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-teacher-editor.webp"
+                }
+            ]
+        },
+        {
+            "title": {
+                "ko": "KURU 마트",
+                "en": "KURU Mart",
+                "jp": "KURUマート"
+            },
+            "info": {
+                "date": "2026",
+                "category": ["Mobile", "Web"],
+                "role": ["Development", "Planning", "Design"],
+                "stack": [
+                    "Flutter",
+                    "React",
+                    "TypeScript",
+                    "ASP.NET Core",
+                    "Firebase",
+                    "GCP",
+                    "GitHub Actions",
+                    "Claude Code"
+                ],
+                "team": {
+                    "ko": "KURUマート",
+                    "en": "KURU Mart"
+                }
+            },
+            "description": {
+                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.",
+                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which every repository shares the same rules and checks, covering design through review, QA and release.",
+                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。"
+            },
+            "link": [
+                {
+                    "type": "Website",
+                    "url": "https://kuru-mart.com/"
+                },
+                {
+                    "type": "Reference",
+                    "name": {
+                        "ko": "서비스 소개",
+                        "en": "Service overview",
+                        "jp": "サービス紹介"
+                    },
+                    "url": "https://kurubehind.com/mart"
+                },
+                {
+                    "type": "App Store",
+                    "url": "https://apps.apple.com/jp/app/id1666451631"
+                },
+                {
+                    "type": "Google Play",
+                    "url": "https://play.google.com/store/apps/details?id=com.greenbear.kuru"
+                }
+            ],
+            "thumbUrl": "/img/works/kuru-mart-web-home.webp",
+            "image": [
+                {
+                    "url": "/img/works/kuru-mart-web-home.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-web-category.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-product.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-cart.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-orders.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-order-detail.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-dashboard.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-home-sections.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-items.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-backoffice-orders.webp",
+                    "fullSize": true
+                }
+            ]
         }
     ]
 }
