@@ -19,7 +19,7 @@ const Footer: NextPage = () => {
                 />
                 <span>
                     {currentYear ? currentYear : "2022"} Bae Seonghyeon
-                    (github.io).
+                    (baesh.web.app).
                 </span>
             </span>
         </div>
