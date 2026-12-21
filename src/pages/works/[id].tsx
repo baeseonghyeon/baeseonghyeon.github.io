@@ -1,144 +1,30 @@
-import Layout from "components/layout/layout";
 import { GetStaticPaths, GetStaticProps, NextPage } from "next";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
-import { WorkData, WorkDTO } from "interface/dto/work";
-import { fetchWork } from "libs/firestore";
-import { convertImgurUrlToDirectLink, lowerCaseParser } from "libs/textParser";
+import { WorkDTO } from "interface/dto/work";
+import { lowerCaseParser } from "libs/textParser";
 import workJson from "data/work.json";
-import { useRecoilValue } from "recoil";
-import { languageState } from "recoil/ui";
-import styles from "./workDetail.module.scss";
-import cb from "classnames/bind";
-import YoutubeVideo from "components/youtubeVideo/youtubeVideo";
-import WorkDetailDescriptionPopup from "../../components/popup/workPopup/workDetailDescriptionPopup/workDetailDescriptionPopup";
-import WorkDetailInfoPopup from "../../components/popup/workPopup/workDetailInfoPopup/workDetailInfoPopup";
-import NotFound from "pages/404";
-import ContentImage from "components/contentImage/contentImage";
-import { getLocalizedText } from "libs/languageHelper";
+import Book from "components/book/book";
+import SeoHead from "components/seoHead/seoHead";
 
-const cn = cb.bind(styles);
+interface WorkDetailProps {
+    work: { id: string; title?: string; content?: string; image?: string };
+}
 
-const WorkDetail: NextPage = ({ work }: any) => {
-    const router = useRouter();
-    const language = useRecoilValue(languageState);
-    const [workId, setWorkId] = useState<string>();
-    const [workData, setWorkData] = useState<WorkData>();
-    const [isNotfound, setIsNotfound] = useState<any>(null);
-
-    useEffect(() => {
-        if (router.isReady) {
-            const { id } = router.query;
-            if (id) setWorkId(id as string);
-        }
-    }, [router.isReady]);
-
-    // Firestore에서 작업 데이터 로드 후 workId로 필터링
-    useEffect(() => {
-        if (!workId) return;
-        const splitedWorkId = workId.split("-");
-        const category = splitedWorkId[splitedWorkId.length - 1];
-        const title = workId.replace(`-${category}`, "");
-
-        fetchWork().then((works: WorkDTO) => {
-            const filtered = works.data.filter(
-                (item) =>
-                    lowerCaseParser(item.title.en) === title &&
-                    item.info.category[0]?.toLowerCase() === category,
-            );
-            setIsNotfound(filtered.length);
-            if (filtered.length > 0) setWorkData(filtered[0]);
-        });
-    }, [workId]);
-
-    if (isNotfound === 0) {
-        return <NotFound />;
-    }
-
-    if (workData)
-        return (
-            <Layout
-                title={getLocalizedText(workData.title, language)}
-                description={
-                    getLocalizedText(workData.description, language)
-                        ?.substring(0, 80)
-                        .trimEnd() + "..."
-                }
-            >
-                <WorkDetailInfoPopup workData={workData} />
-                <WorkDetailDescriptionPopup workData={workData} />
-
-                <div className={cn("container")}>
-                    <div className={cn("content__container")}>
-                        {workData.video?.map((video) => {
-                            return (
-                                <div
-                                    className={cn(
-                                        video.fullSize
-                                            ? "col-md-12"
-                                            : "col-md-6",
-                                    )}
-                                    key={video.url}
-                                >
-                                    <div className={cn("video__wrapper")}>
-                                        <YoutubeVideo
-                                            iframeClassName={cn(
-                                                "video__content",
-                                            )}
-                                            skeletonClassName={cn(
-                                                cn("video__content"),
-                                            )}
-                                            link={video.url}
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-
-                    <div className={cn("content__container")}>
-                        {workData.image?.map((image, index) => {
-                            return (
-                                <div
-                                    className={cn(
-                                        image.fullSize
-                                            ? "col-md-12"
-                                            : "col-md-6",
-                                    )}
-                                    key={image.url}
-                                >
-                                    <ContentImage
-                                        src={convertImgurUrlToDirectLink(
-                                            image.url,
-                                        )}
-                                        className={cn("image__content")}
-                                        skeletonClassName={cn("skeleton")}
-                                        alt={`${getLocalizedText(
-                                            workData.title,
-                                            language,
-                                        )} Image ${index}`}
-                                    />
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </Layout>
-        );
-    else
-        return (
-            <Layout
+// 작업물 상세 = 책의 그 작업물 쪽을 펼친 상태 (주소·OG 정보는 빌드 때 만든다)
+const WorkDetail: NextPage<WorkDetailProps> = ({ work }) => {
+    return (
+        <>
+            <SeoHead
                 title={work.title}
-                description={work.content}
+                description={
+                    work.content
+                        ? work.content.substring(0, 80).trimEnd() + "..."
+                        : undefined
+                }
                 image={work.image}
-            >
-                <div className={cn("loading")}>
-                    <h1>{work.title}</h1>
-                    <p>{work.content}</p>
-                    <p style={{ textAlign: "center" }}>Loading...</p>
-                </div>
-            </Layout>
-        );
+            />
+            <Book initialRoute={`/works/${work.id}`} />
+        </>
+    );
 };
 
 export const getStaticPaths: GetStaticPaths = async () => {
