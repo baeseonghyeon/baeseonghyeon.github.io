@@ -693,17 +693,27 @@
                     "url": "https://haru-kokuban.vercel.app/"
                 }
             ],
-            "thumbUrl": "/img/works/haru-kokuban-og.png",
+            "thumbUrl": "/img/works/haru-kokuban-reader-desktop.webp",
             "image": [
                 {
                     "url": "/img/works/haru-kokuban-landing.jpg",
                     "fullSize": true
                 },
                 {
-                    "url": "/img/works/haru-kokuban-landing-2.jpg"
+                    "url": "/img/works/haru-kokuban-reader-desktop.webp",
+                    "fullSize": true
                 },
                 {
-                    "url": "/img/works/haru-kokuban-mobile.jpg"
+                    "url": "/img/works/haru-kokuban-reader-today.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-reader-note.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-teacher-archive.webp"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-teacher-editor.webp"
                 }
             ]
         },
@@ -760,30 +770,42 @@
                     "url": "https://play.google.com/store/apps/details?id=com.greenbear.kuru"
                 }
             ],
-            "thumbUrl": "https://kurubehind.com/mart/device/web-home.webp",
+            "thumbUrl": "/img/works/kuru-mart-web-home.webp",
             "image": [
                 {
-                    "url": "https://kurubehind.com/mart/device/web-home.webp",
+                    "url": "/img/works/kuru-mart-web-home.webp",
                     "fullSize": true
                 },
                 {
-                    "url": "https://kurubehind.com/mobile-app/home-main-new.webp"
-                },
-                {
-                    "url": "https://kurubehind.com/mobile-app/product-detail-price.webp"
-                },
-                {
-                    "url": "https://kurubehind.com/mart/device/tablet-order.webp"
-                },
-                {
-                    "url": "https://kurubehind.com/mobile-app/order-detail.webp"
-                },
-                {
-                    "url": "https://kurubehind.com/backoffice/dashboard.webp",
+                    "url": "/img/works/kuru-mart-web-category.webp",
                     "fullSize": true
                 },
                 {
-                    "url": "https://kurubehind.com/backoffice/picking.webp",
+                    "url": "/img/works/kuru-mart-app-product.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-cart.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-orders.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-app-order-detail.webp"
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-dashboard.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-home-sections.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-hq-items.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/kuru-mart-backoffice-orders.webp",
                     "fullSize": true
                 }
             ]
