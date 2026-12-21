@@ -49,6 +49,8 @@ const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 
 interface BookProps {
     // 처음 펼칠 주소 (/, /profile, /works, /works/<id>)
     initialRoute: string;
+    // 없는 주소로 들어왔을 때(404): 덮인 책 위에 「찾는 쪽이 없어요」 쪽지를 붙인다
+    notFound?: boolean;
 }
 
 // Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해)
@@ -64,7 +66,17 @@ const syncUrl = (route: string) => {
     );
 };
 
-const Book = ({ initialRoute }: BookProps) => {
+// 색인 탭 글: 이름 한 줄(넘치면 … ) + 아래 작게 기간. 작업물이 많아 탭이 촘촘히 겹치면(보이는 높이 24px 미만) 이름만
+const TabLabel = ({ tab, compact }: { tab: { label: string; sub?: string }; compact?: boolean }) => (
+    <>
+        <span className={cn("tab__title")} title={tab.label}>
+            {tab.label}
+        </span>
+        {tab.sub && !compact && <span className={cn("tab__sub")}>{tab.sub}</span>}
+    </>
+);
+
+const Book = ({ initialRoute, notFound = false }: BookProps) => {
     useDarkMode();
     const language = useRecoilValue(languageState);
     // 언어별 줄바꿈 규칙(일본어 구 단위 등)과 읽기 도구가 알맞게 동작하도록 문서 언어를 맞춘다
@@ -201,7 +213,8 @@ const Book = ({ initialRoute }: BookProps) => {
         const land = landing.current;
         if (land && pos.cur !== land.at && pos.from === pos.cur) return; // 첫 펼침이 아직 그려지기 전
         if (land && pos.cur === land.at) {
-            syncUrl(land.route);
+            // 404: 표지에 머무는 동안은 잘못 들어온 주소를 그대로 둔다(주소를 확인·복사할 수 있게)
+            if (!notFound) syncUrl(land.route);
         } else {
             landing.current = null;
             syncUrl(mainPage.route);
@@ -224,8 +237,9 @@ const Book = ({ initialRoute }: BookProps) => {
             mainPage.kind === "cover" || mainPage.kind === "back"
                 ? `${name} — ${t("docPortfolio", language)}`
                 : `${section} — ${name}`;
-    }, [mainPage, language, pos]);
+    }, [mainPage, language, pos, notFound]);
 
+    const deskDown = useRef(false);
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -247,6 +261,11 @@ const Book = ({ initialRoute }: BookProps) => {
     // 넘김: 사이 장들을 차례로 빠르게 넘긴다
     const leafCount = isMobile ? pages.length - 1 : spreadCount - 1;
     const { cur, from } = pos;
+    // 404 쪽지는 책을 한 번 펼치면 떼어 낸 것 — 다시 덮어도 붙지 않는다
+    const [lostGone, setLostGone] = useState(false);
+    useEffect(() => {
+        if (cur !== 0) setLostGone(true);
+    }, [cur]);
     const dist = Math.abs(cur - from) || 1;
     // 한 장은 천천히 들어 올렸다 내려놓듯, 여러 장은 촤르륵 빠르게
     // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
@@ -329,7 +348,7 @@ const Book = ({ initialRoute }: BookProps) => {
 
     // 색인 탭: 차례·작업물·연락이 시작하는 펼침면
     const tabs = useMemo(() => {
-        const list: { spread: number; label: string }[] = [];
+        const list: { spread: number; label: string; sub?: string }[] = [];
         pages.forEach((p, i) => {
             // 차례·소개는 한 펼침면, 경력·기술도 한 펼침면
             if (p.kind === "contents") list.push({ spread: spreadOfPage(i), label: t("tabIntro", language) });
@@ -337,7 +356,9 @@ const Book = ({ initialRoute }: BookProps) => {
             if (p.kind === "workLeft")
                 list.push({
                     spread: spreadOfPage(i),
-                    label: `${p.work!.info.date.slice(0, 4)} · ${String(p.workNo).padStart(2, "0")}`,
+                    // 작업물 탭 = 프로젝트 이름 + 연도 (번호 대신)
+                    label: getLocalizedText(p.work!.title, language),
+                    sub: p.work!.info.date,
                 });
             if (p.kind === "contact") list.push({ spread: spreadOfPage(i), label: t("contact", language) });
         });
@@ -518,6 +539,28 @@ const Book = ({ initialRoute }: BookProps) => {
         <div
             lang={htmlLang}
             className={cn("desk", sans.className, serif.variable, pen.variable)}
+            // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
+            // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
+            onPointerDown={(e) => {
+                deskDown.current = e.target === e.currentTarget;
+            }}
+            onClick={(e) => {
+                if (!deskDown.current || e.target !== e.currentTarget) return;
+                deskDown.current = false;
+                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다
+                const near = Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
+                    const r = el.getBoundingClientRect();
+                    const m = 48;
+                    return r.width > 0 && Number(getComputedStyle(el).opacity) > 0 &&
+                        e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
+                });
+                if (card || reading) {
+                    setCard(null);
+                    setReading(false);
+                    return;
+                }
+                if (pos.cur !== 0 && !near) goTo(0);
+            }}
             // 다크 모드 조명은 책 가운데를 비춘다(책을 옆으로 민 만큼 따라감)
             style={
                 {
@@ -536,7 +579,7 @@ const Book = ({ initialRoute }: BookProps) => {
                 {mainPage?.work && <span className={cn("head__bar")} />}
                 <span className={cn("head__section")}>
                     {mainPage?.work
-                        ? `${String(mainPage.workNo).padStart(2, "0")} · ${getLocalizedText(mainPage.work.title, language)}`
+                        ? `${getLocalizedText(mainPage.work.title, language)} · ${mainPage.work.info.date}`
                         : null}
                 </span>
                 <span className={cn("head__hint")}>{t("hint", language)}</span>
@@ -564,6 +607,17 @@ const Book = ({ initialRoute }: BookProps) => {
                 </button>
             )}
 
+            {notFound && (
+                // 404 쪽지 — 덮인 책 표지에 테이프로 붙어 있고, 책을 펼치면 떼어진다
+                <div className={cn("lost", (cur !== 0 || lostGone) && "lost--gone")} role="alert">
+                    <div className={cn("lost__no")}>— 404 —</div>
+                    <div className={cn("lost__title")}>{t("lostTitle", language)}</div>
+                    <p className={cn("lost__body")}>{t("lostBody", language)}</p>
+                    <button type="button" className={cn("lost__go")} onClick={() => goTo(1)}>
+                        {t("lostGo", language)}
+                    </button>
+                </div>
+            )}
             {isMobile && (
                 // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
                 // 펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
@@ -586,7 +640,8 @@ const Book = ({ initialRoute }: BookProps) => {
                         />
                         <div
                             className={cn("mPeek")}
-                            style={{ left: mLeftPage, width: mobileSize.w, top: Math.round(mobileRow.top), height: mobileSize.h }}
+                            // 보이는 조각 폭(--peek) 전체에 책등 굴곡 그늘을 깐다 — 화면 왼쪽 끝까지 휘어 보이게
+                            style={{ left: mLeftPage, width: mobileSize.w, top: Math.round(mobileRow.top), height: mobileSize.h, ["--peek" as string]: `${Math.max(8, mStageLeft)}px` } as React.CSSProperties}
                         />
                     </div>
                     <div
@@ -669,7 +724,7 @@ const Book = ({ initialRoute }: BookProps) => {
                                         style={{ top: tab.top, ...tabDepth(last - cur) }}
                                         onClick={() => goTo(last)}
                                     >
-                                        {tab.label}
+                                        <TabLabel tab={tab} compact={tabVis < 24} />
                                     </button>
                                 ) : null;
                             })()}
@@ -703,7 +758,7 @@ const Book = ({ initialRoute }: BookProps) => {
                                                 style={{ top: tab.top, ...tabDepth(i - cur) }}
                                                 onClick={() => goTo(i)}
                                             >
-                                                {tab.label}
+                                                <TabLabel tab={tab} compact={tabVis < 24} />
                                             </button>
                                         )}
                                     </div>
@@ -717,7 +772,7 @@ const Book = ({ initialRoute }: BookProps) => {
                                                 style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
                                                 onClick={() => goTo(i)}
                                             >
-                                                {tab.label}
+                                                <TabLabel tab={tab} compact={tabVis < 24} />
                                             </button>
                                         )}
                                     </div>

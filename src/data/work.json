@@ -8,8 +8,14 @@
             },
             "info": {
                 "date": "2018-2019",
-                "category": ["Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Ruby on Rails",
                     "JavaScript",
@@ -38,10 +44,20 @@
             "image": null,
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/9405iJIMVEo"
+                    "url": "https://www.youtube.com/embed/9405iJIMVEo",
+                    "caption": {
+                        "ko": "모바일 모집 페이지",
+                        "en": "Recruitment page on mobile",
+                        "jp": "モバイルの募集ページ"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/QQvG98s9LVI"
+                    "url": "https://www.youtube.com/embed/QQvG98s9LVI",
+                    "caption": {
+                        "ko": "데스크톱 모집 페이지",
+                        "en": "Recruitment page on desktop",
+                        "jp": "デスクトップの募集ページ"
+                    }
                 }
             ]
         },
@@ -53,8 +69,13 @@
             },
             "info": {
                 "date": "2019",
-                "category": ["Web"],
-                "role": ["Development", "Planning"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning"
+                ],
                 "stack": [
                     "PHP",
                     "HTML5",
@@ -83,11 +104,21 @@
             "image": [
                 {
                     "url": "https://imgur.com/DJ3skmm",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "방문 이벤트 안내",
+                        "en": "Visit event landing page",
+                        "jp": "来館イベントの案内"
+                    }
                 },
                 {
                     "url": "https://imgur.com/SPqP1yY",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "방문 출석 달력",
+                        "en": "Visit attendance calendar",
+                        "jp": "来館出席カレンダー"
+                    }
                 }
             ],
             "video": null
@@ -100,8 +131,14 @@
             },
             "info": {
                 "date": "2019",
-                "category": ["Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Django",
                     "JavaScript",
@@ -146,10 +183,20 @@
             "thumbUrl": null,
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/56Nr-upcPYU"
+                    "url": "https://www.youtube.com/embed/56Nr-upcPYU",
+                    "caption": {
+                        "ko": "태블릿 자율주행 모니터링",
+                        "en": "Autonomous driving monitor on a tablet",
+                        "jp": "タブレットの自動運転モニタリング"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/v3SlDoEIcBo"
+                    "url": "https://www.youtube.com/embed/v3SlDoEIcBo",
+                    "caption": {
+                        "ko": "스마트 기기로 항만 AGV 제어",
+                        "en": "Controlling port AGVs from a smart device",
+                        "jp": "スマート端末で港湾AGVを制御"
+                    }
                 }
             ]
         },
@@ -161,8 +208,13 @@
             },
             "info": {
                 "date": "2019",
-                "category": ["Web"],
-                "role": ["Development", "Planning"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning"
+                ],
                 "stack": [
                     "Django",
                     "JavaScript",
@@ -190,18 +242,38 @@
             "thumbUrl": null,
             "image": [
                 {
-                    "url": "https://imgur.com/7RcFGNU"
+                    "url": "https://imgur.com/7RcFGNU",
+                    "caption": {
+                        "ko": "축제 메인 — 공연 라인업",
+                        "en": "Festival home — performance lineup",
+                        "jp": "祭りメイン — 公演ラインナップ"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/X66fltx"
+                    "url": "https://imgur.com/X66fltx",
+                    "caption": {
+                        "ko": "체육대회 안내",
+                        "en": "Sports day page",
+                        "jp": "体育大会の案内"
+                    }
                 }
             ],
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/_8kgo70qmbA"
+                    "url": "https://www.youtube.com/embed/_8kgo70qmbA",
+                    "caption": {
+                        "ko": "모바일 웹 둘러보기 1",
+                        "en": "Mobile web walkthrough 1",
+                        "jp": "モバイルWebの紹介 1"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/Zq1rC8LJ6oE"
+                    "url": "https://www.youtube.com/embed/Zq1rC8LJ6oE",
+                    "caption": {
+                        "ko": "모바일 웹 둘러보기 2",
+                        "en": "Mobile web walkthrough 2",
+                        "jp": "モバイルWebの紹介 2"
+                    }
                 }
             ]
         },
@@ -213,8 +285,14 @@
             },
             "info": {
                 "date": "2020",
-                "category": ["Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Django",
                     "JavaScript",
@@ -252,10 +330,20 @@
             "image": null,
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/m8TAnOVKJnI"
+                    "url": "https://www.youtube.com/embed/m8TAnOVKJnI",
+                    "caption": {
+                        "ko": "모바일 — 오늘의 잔디 현황",
+                        "en": "Mobile — today's commit status",
+                        "jp": "モバイル — 今日のコミット状況"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/ZmYICebhaoQ"
+                    "url": "https://www.youtube.com/embed/ZmYICebhaoQ",
+                    "caption": {
+                        "ko": "데스크톱 — 멤버별 잔디 표·순위",
+                        "en": "Desktop — commit table and ranking by member",
+                        "jp": "デスクトップ — メンバー別コミット表・順位"
+                    }
                 }
             ]
         },
@@ -267,8 +355,13 @@
             },
             "info": {
                 "date": "2021",
-                "category": ["Mobile", "Web"],
-                "role": ["Development"],
+                "category": [
+                    "Mobile",
+                    "Web"
+                ],
+                "role": [
+                    "Development"
+                ],
                 "stack": [
                     "React Native",
                     "React",
@@ -320,15 +413,30 @@
             "thumbUrl": "https://imgur.com/XG5lc1T",
             "image": [
                 {
-                    "url": "https://imgur.com/ZCeyD92"
+                    "url": "https://imgur.com/ZCeyD92",
+                    "caption": {
+                        "ko": "앱 — 트럭 매물 목록",
+                        "en": "App — truck listings",
+                        "jp": "アプリ — トラック売買一覧"
+                    }
                 },
                 {
                     "url": "https://imgur.com/3NyFZb9",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "관리자 — 로그인",
+                        "en": "Admin — sign in",
+                        "jp": "管理画面 — ログイン"
+                    }
                 },
                 {
                     "url": "https://imgur.com/dyf2hXd",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "관리자 — 매물 관리",
+                        "en": "Admin — listing management",
+                        "jp": "管理画面 — 売買物件の管理"
+                    }
                 }
             ],
             "video": null
@@ -341,8 +449,13 @@
             },
             "info": {
                 "date": "2021",
-                "category": ["Mobile", "Web"],
-                "role": ["Development"],
+                "category": [
+                    "Mobile",
+                    "Web"
+                ],
+                "role": [
+                    "Development"
+                ],
                 "stack": [
                     "React Native",
                     "React",
@@ -375,10 +488,20 @@
             "thumbUrl": "https://imgur.com/jeeiMAc",
             "image": [
                 {
-                    "url": "https://imgur.com/oDXr6DT"
+                    "url": "https://imgur.com/oDXr6DT",
+                    "caption": {
+                        "ko": "앱 시작 화면",
+                        "en": "App splash screen",
+                        "jp": "アプリのスタート画面"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/agVPHOY"
+                    "url": "https://imgur.com/agVPHOY",
+                    "caption": {
+                        "ko": "홈 — 할인 혜택·커뮤니티",
+                        "en": "Home — discounts and community",
+                        "jp": "ホーム — 割引特典・コミュニティ"
+                    }
                 }
             ],
             "video": null
@@ -391,9 +514,18 @@
             },
             "info": {
                 "date": "2021",
-                "category": ["Web"],
-                "role": ["Development"],
-                "stack": ["React", "TypeScript", "SCSS", "Jenkins"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development"
+                ],
+                "stack": [
+                    "React",
+                    "TypeScript",
+                    "SCSS",
+                    "Jenkins"
+                ],
                 "team": {
                     "ko": "oldrookie, 아이디어오븐",
                     "en": "oldrookie, IdeaOven"
@@ -414,28 +546,58 @@
             "image": [
                 {
                     "url": "https://imgur.com/1prB7TZ",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "이벤트 메인",
+                        "en": "Event home",
+                        "jp": "イベントメイン"
+                    }
                 },
                 {
                     "url": "https://imgur.com/bMQ6mBk",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "스마트메시지 서비스 소개",
+                        "en": "Smart Message service introduction",
+                        "jp": "スマートメッセージの紹介"
+                    }
                 },
                 {
                     "url": "https://imgur.com/dV4tDee",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "퀴즈 응모",
+                        "en": "Quiz entry",
+                        "jp": "クイズ応募"
+                    }
                 },
                 {
                     "url": "https://imgur.com/9WSL5aK",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "개인정보 수집 동의",
+                        "en": "Personal information consent",
+                        "jp": "個人情報収集への同意"
+                    }
                 },
                 {
                     "url": "https://imgur.com/5aGp9bh",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "개인정보 처리방침",
+                        "en": "Privacy policy",
+                        "jp": "個人情報の取扱方針"
+                    }
                 }
             ],
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/7vvj5gc4Pjs"
+                    "url": "https://www.youtube.com/embed/7vvj5gc4Pjs",
+                    "caption": {
+                        "ko": "모바일 이벤트 둘러보기",
+                        "en": "Mobile event walkthrough",
+                        "jp": "モバイルイベントの紹介"
+                    }
                 }
             ]
         },
@@ -447,8 +609,15 @@
             },
             "info": {
                 "date": "2022",
-                "category": ["Mobile", "Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Mobile",
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Flutter",
                     "Next.js",
@@ -483,27 +652,62 @@
             ],
             "image": [
                 {
-                    "url": "https://imgur.com/Xda5lbq"
+                    "url": "https://imgur.com/Xda5lbq",
+                    "caption": {
+                        "ko": "앱 소개 — 현실을 담다",
+                        "en": "App introduction",
+                        "jp": "アプリ紹介"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/meGllkH"
+                    "url": "https://imgur.com/meGllkH",
+                    "caption": {
+                        "ko": "브랜드 신규 상품",
+                        "en": "New items from brands",
+                        "jp": "ブランドの新商品"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/KViV7N1"
+                    "url": "https://imgur.com/KViV7N1",
+                    "caption": {
+                        "ko": "상품 3D 모델링 뷰",
+                        "en": "3D product view",
+                        "jp": "商品の3Dモデルビュー"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/ySsdp1B"
+                    "url": "https://imgur.com/ySsdp1B",
+                    "caption": {
+                        "ko": "상품 구매 연결",
+                        "en": "Linking to purchase",
+                        "jp": "商品購入への連携"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/BGnHqiC"
+                    "url": "https://imgur.com/BGnHqiC",
+                    "caption": {
+                        "ko": "브랜드 콘텐츠",
+                        "en": "Brand content",
+                        "jp": "ブランドコンテンツ"
+                    }
                 }
             ],
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/nR-PDwWCJ80"
+                    "url": "https://www.youtube.com/embed/nR-PDwWCJ80",
+                    "caption": {
+                        "ko": "상품 둘러보기",
+                        "en": "Browsing items",
+                        "jp": "商品の閲覧"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/pc_ndpLZTMc"
+                    "url": "https://www.youtube.com/embed/pc_ndpLZTMc",
+                    "caption": {
+                        "ko": "앱 소개 영상",
+                        "en": "App introduction video",
+                        "jp": "アプリ紹介動画"
+                    }
                 }
             ]
         },
@@ -515,9 +719,20 @@
             },
             "info": {
                 "date": "2022",
-                "category": ["Mobile"],
-                "role": ["Development", "Planning", "Design"],
-                "stack": ["Unity", "React Native", "AWS S3", "AWS Redis"],
+                "category": [
+                    "Mobile"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
+                "stack": [
+                    "Unity",
+                    "React Native",
+                    "AWS S3",
+                    "AWS Redis"
+                ],
                 "team": {
                     "ko": "Baobab Partners Inc.",
                     "en": "Baobab Partners Inc."
@@ -529,7 +744,10 @@
                 "jp": "L2EメタバースのUnityゲームとReact Nativeアプリを開発しました。\nUnityとReact Nativeを統合したハイブリッド構造を構築しました。\nApp StoreとGoogle Playにローンチしパフォーマンスを最適化しました。"
             },
             "link": [
-                { "type": "Website", "url": "https://www.nextera.land/" },
+                {
+                    "type": "Website",
+                    "url": "https://www.nextera.land/"
+                },
                 {
                     "type": "Google Play",
                     "url": "https://play.google.com/store/apps/details?id=com.nexterarnclient"
@@ -541,31 +759,66 @@
             ],
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/Niwzj6IQJOc"
+                    "url": "https://www.youtube.com/embed/Niwzj6IQJOc",
+                    "caption": {
+                        "ko": "모바일 플레이 — 광장",
+                        "en": "Mobile play — plaza",
+                        "jp": "モバイルプレイ — 広場"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/ePwliK0JxUA"
+                    "url": "https://www.youtube.com/embed/ePwliK0JxUA",
+                    "caption": {
+                        "ko": "모바일 플레이 — 거리",
+                        "en": "Mobile play — street",
+                        "jp": "モバイルプレイ — 街"
+                    }
                 },
                 {
-                    "url": "https://www.youtube.com/embed/nNu934Df3Uo"
+                    "url": "https://www.youtube.com/embed/nNu934Df3Uo",
+                    "caption": {
+                        "ko": "모바일 플레이 — 아바타",
+                        "en": "Mobile play — avatar",
+                        "jp": "モバイルプレイ — アバター"
+                    }
                 }
             ],
             "image": [
                 {
                     "url": "https://imgur.com/4htQc1T",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "넥스테라 월드 전경",
+                        "en": "Nextera world overview",
+                        "jp": "Nexteraワールド全景"
+                    }
                 },
                 {
                     "url": "https://imgur.com/cECnS3N",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "광장",
+                        "en": "Plaza",
+                        "jp": "広場"
+                    }
                 },
                 {
                     "url": "https://imgur.com/BHA2Ydn",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "공원",
+                        "en": "Park",
+                        "jp": "公園"
+                    }
                 },
                 {
                     "url": "https://imgur.com/Sbr8ilT",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "해운대 구역",
+                        "en": "Haeundae zone",
+                        "jp": "海雲台エリア"
+                    }
                 }
             ]
         },
@@ -577,8 +830,12 @@
             },
             "info": {
                 "date": "2022-2023",
-                "category": ["Web"],
-                "role": ["Development"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development"
+                ],
                 "stack": [
                     "React",
                     "TypeScript",
@@ -599,34 +856,74 @@
                 "en": "Developed and operated NFT marketplace 'NAEMO', including Beta 2.0, creator, and back office services.\nLed new feature development, UI enhancement, SEO/performance optimization, and internal package distribution.\nAchieved 100% increase in new sign-ups during beta and 100% Lighthouse SEO score.",
                 "jp": "NFT取引プラットフォーム「NAEMOマーケット」のベータ2.0、クリエイター、バックオフィスサービスを開発・運営しました。\n新機能開発、UI高度化、SEO・パフォーマンス最適化、内部パッケージ化を主導しました。\nベータ期間に新規加入者100%増加、Lighthouse SEO 100点達成などの成果を上げました。"
             },
-            "link": [{ "type": "Website", "url": "https://naemo.io/" }],
+            "link": [
+                {
+                    "type": "Website",
+                    "url": "https://naemo.io/"
+                }
+            ],
             "thumbUrl": "https://imgur.com/BMrQFF2",
             "image": [
                 {
-                    "url": "https://imgur.com/r7PrjVu"
+                    "url": "https://imgur.com/r7PrjVu",
+                    "caption": {
+                        "ko": "모바일 — 추천 컬렉션",
+                        "en": "Mobile — featured collection",
+                        "jp": "モバイル — おすすめコレクション"
+                    }
                 },
                 {
-                    "url": "https://imgur.com/T82Ze55"
+                    "url": "https://imgur.com/T82Ze55",
+                    "caption": {
+                        "ko": "모바일 — 상품 목록",
+                        "en": "Mobile — item list",
+                        "jp": "モバイル — 商品一覧"
+                    }
                 },
                 {
                     "url": "https://imgur.com/8A9MQNp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "데스크톱 — 홈",
+                        "en": "Desktop — home",
+                        "jp": "デスクトップ — ホーム"
+                    }
                 },
                 {
                     "url": "https://imgur.com/5VFiV6Y",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "마켓 — 상품 목록",
+                        "en": "Market — item list",
+                        "jp": "マーケット — 商品一覧"
+                    }
                 },
                 {
                     "url": "https://imgur.com/Bv8vx3G",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "NFT 상세",
+                        "en": "NFT detail",
+                        "jp": "NFT詳細"
+                    }
                 },
                 {
                     "url": "https://imgur.com/iqW5rA8",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "라이브·종료 프로젝트",
+                        "en": "Live and ended projects",
+                        "jp": "ライブ・終了プロジェクト"
+                    }
                 },
                 {
                     "url": "https://imgur.com/0l5hFBz",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "NAEMO CLUB 소개",
+                        "en": "About NAEMO CLUB",
+                        "jp": "NAEMO CLUBの紹介"
+                    }
                 }
             ]
         },
@@ -638,8 +935,12 @@
             },
             "info": {
                 "date": "2025",
-                "category": ["Mobile"],
-                "role": ["Development"],
+                "category": [
+                    "Mobile"
+                ],
+                "role": [
+                    "Development"
+                ],
                 "stack": [
                     "React Native",
                     "Expo",
@@ -669,8 +970,14 @@
             },
             "info": {
                 "date": "2026",
-                "category": ["Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Next.js",
                     "TypeScript",
@@ -697,23 +1004,53 @@
             "image": [
                 {
                     "url": "/img/works/haru-kokuban-landing.jpg",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "서비스 소개 — 구독 신청",
+                        "en": "Landing — subscribe",
+                        "jp": "サービス紹介 — 購読申込"
+                    }
                 },
                 {
                     "url": "/img/works/haru-kokuban-reader-desktop.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "학생 — 오늘의 칠판(데스크톱)",
+                        "en": "Student — today's board (desktop)",
+                        "jp": "生徒 — 今日の黒板（デスクトップ）"
+                    }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-reader-today.webp"
+                    "url": "/img/works/haru-kokuban-reader-today.webp",
+                    "caption": {
+                        "ko": "학생 — 오늘의 칠판",
+                        "en": "Student — today's board",
+                        "jp": "生徒 — 今日の黒板"
+                    }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-reader-note.webp"
+                    "url": "/img/works/haru-kokuban-reader-note.webp",
+                    "caption": {
+                        "ko": "학생 — 칠판 글 따라 쓰기",
+                        "en": "Student — copying the board",
+                        "jp": "生徒 — 黒板の書き写し"
+                    }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-teacher-archive.webp"
+                    "url": "/img/works/haru-kokuban-teacher-archive.webp",
+                    "caption": {
+                        "ko": "선생님 — 지난 칠판 모아 보기",
+                        "en": "Teacher — past boards",
+                        "jp": "先生 — これまでの黒板"
+                    }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-teacher-editor.webp"
+                    "url": "/img/works/haru-kokuban-teacher-editor.webp",
+                    "caption": {
+                        "ko": "선생님 — 칠판 올리기·글 다듬기",
+                        "en": "Teacher — upload and edit a board",
+                        "jp": "先生 — 黒板の投稿・編集"
+                    }
                 }
             ]
         },
@@ -725,8 +1062,15 @@
             },
             "info": {
                 "date": "2026",
-                "category": ["Mobile", "Web"],
-                "role": ["Development", "Planning", "Design"],
+                "category": [
+                    "Mobile",
+                    "Web"
+                ],
+                "role": [
+                    "Development",
+                    "Planning",
+                    "Design"
+                ],
                 "stack": [
                     "Flutter",
                     "React",
@@ -774,39 +1118,89 @@
             "image": [
                 {
                     "url": "/img/works/kuru-mart-web-home.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "손님용 웹 — 홈",
+                        "en": "Customer web — home",
+                        "jp": "お客様向けWeb — ホーム"
+                    }
                 },
                 {
                     "url": "/img/works/kuru-mart-web-category.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "손님용 웹 — 카테고리",
+                        "en": "Customer web — category",
+                        "jp": "お客様向けWeb — カテゴリー"
+                    }
                 },
                 {
-                    "url": "/img/works/kuru-mart-app-product.webp"
+                    "url": "/img/works/kuru-mart-app-product.webp",
+                    "caption": {
+                        "ko": "발주 앱 — 상품 상세",
+                        "en": "Ordering app — product",
+                        "jp": "発注アプリ — 商品詳細"
+                    }
                 },
                 {
-                    "url": "/img/works/kuru-mart-app-cart.webp"
+                    "url": "/img/works/kuru-mart-app-cart.webp",
+                    "caption": {
+                        "ko": "발주 앱 — 장바구니",
+                        "en": "Ordering app — cart",
+                        "jp": "発注アプリ — カート"
+                    }
                 },
                 {
-                    "url": "/img/works/kuru-mart-app-orders.webp"
+                    "url": "/img/works/kuru-mart-app-orders.webp",
+                    "caption": {
+                        "ko": "발주 앱 — 주문 내역",
+                        "en": "Ordering app — order history",
+                        "jp": "発注アプリ — 注文履歴"
+                    }
                 },
                 {
-                    "url": "/img/works/kuru-mart-app-order-detail.webp"
+                    "url": "/img/works/kuru-mart-app-order-detail.webp",
+                    "caption": {
+                        "ko": "발주 앱 — 주문 상세·배송 상태",
+                        "en": "Ordering app — order detail and delivery status",
+                        "jp": "発注アプリ — 注文詳細・配送状況"
+                    }
                 },
                 {
                     "url": "/img/works/kuru-mart-hq-dashboard.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "본부 포탈 — 대시보드",
+                        "en": "HQ portal — dashboard",
+                        "jp": "本部ポータル — ダッシュボード"
+                    }
                 },
                 {
                     "url": "/img/works/kuru-mart-hq-home-sections.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "본부 포탈 — 앱 홈 화면 편집",
+                        "en": "HQ portal — app home editor",
+                        "jp": "本部ポータル — アプリのホーム編集"
+                    }
                 },
                 {
                     "url": "/img/works/kuru-mart-hq-items.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "본부 포탈 — 상품 관리",
+                        "en": "HQ portal — product management",
+                        "jp": "本部ポータル — 商品管理"
+                    }
                 },
                 {
                     "url": "/img/works/kuru-mart-backoffice-orders.webp",
-                    "fullSize": true
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "가맹점 백오피스 — 주문 관리",
+                        "en": "Franchise back office — orders",
+                        "jp": "加盟店バックオフィス — 注文管理"
+                    }
                 }
             ]
         }
