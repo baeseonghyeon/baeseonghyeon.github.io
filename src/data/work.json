@@ -663,110 +663,6 @@
         },
         {
             "title": {
-                "ko": "KURU 마트",
-                "en": "KURU Mart",
-                "jp": "KURUマート"
-            },
-            "info": {
-                "date": "2026",
-                "category": ["Mobile", "Web"],
-                "role": ["Development", "Planning", "Design"],
-                "stack": [
-                    "Flutter",
-                    "Riverpod",
-                    "ASP.NET Core",
-                    "Firebase",
-                    "GCP"
-                ],
-                "team": {
-                    "ko": "KURUマート",
-                    "en": "KURU Mart"
-                }
-            },
-            "description": {
-                "ko": "일본 음식점을 위한 식자재 발주 앱 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n자동 발주, 카드 결제와 추가금 정산, 거래처 직납, 검색·홈 매대·포인트 이벤트까지 기획·디자인·개발을 함께 맡았습니다.",
-                "en": "I build and run 'KURU Mart', an ordering app for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nI handled planning, design and development for auto-ordering, card payments and extra-charge settlement, direct delivery from suppliers, search, home shelves and point events.",
-                "jp": "日本の飲食店向け食材発注アプリ「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n自動発注、カード決済と追加金の精算、取引先からの直納、検索・ホーム売場・ポイントイベントまで、企画・デザイン・開発を担当しました。"
-            },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://kuru-mart.com/"
-                }
-            ],
-            "thumbUrl": "",
-            "image": []
-        },
-        {
-            "title": {
-                "ko": "KURU 운영 포탈",
-                "en": "KURU Operations Portals",
-                "jp": "KURU運営ポータル"
-            },
-            "info": {
-                "date": "2026",
-                "category": ["Web"],
-                "role": ["Development", "Planning", "Design"],
-                "stack": [
-                    "React",
-                    "TypeScript",
-                    "Flutter Web",
-                    "ASP.NET Core",
-                    "Firebase",
-                    "GCP"
-                ],
-                "team": {
-                    "ko": "KURUマート",
-                    "en": "KURU Mart"
-                }
-            },
-            "description": {
-                "ko": "KURUマート를 움직이는 웹 서비스들 — 가맹점 백오피스, 본부(HQ) 포탈, 가게·거래처 포탈, 사내 재무 포탈을 설계하고 개발했습니다.\n피킹·검품·납품서 출력 같은 물류 현장 도구와 카드 결제 대조, 정산 화면을 만들었습니다.\n색·규격을 한곳에서 관리하는 디자인 토큰 패키지를 만들어 여러 포탈의 화면을 통일했습니다.",
-                "en": "Designed and built the web services that run KURU Mart: the franchise back office, the headquarters portal, store and supplier portals, and an internal finance portal.\nBuilt warehouse tools for picking, inspection and delivery-slip printing, plus card payment reconciliation and settlement screens.\nCreated a shared design-token package so that every portal uses the same colors and specs.",
-                "jp": "KURUマートを支えるウェブサービス — 加盟店バックオフィス、本部(HQ)ポータル、店舗・取引先ポータル、社内財務ポータルを設計・開発しました。\nピッキング・検品・納品書出力などの物流現場ツールと、カード決済の照合・精算画面を作りました。\n色や規格を一か所で管理するデザイントークンパッケージを作り、複数ポータルの画面を統一しました。"
-            },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://kurubehind.com/"
-                }
-            ],
-            "thumbUrl": "",
-            "image": []
-        },
-        {
-            "title": {
-                "ko": "클라우드 비용·성능 개선과 AI 개발 환경",
-                "en": "Cloud Cost Optimization and AI Workflow",
-                "jp": "クラウドコスト最適化とAI開発環境"
-            },
-            "info": {
-                "date": "2026",
-                "category": ["Web"],
-                "role": ["Development", "Planning"],
-                "stack": [
-                    "GCP",
-                    "Cloud Run",
-                    "Firebase Realtime Database",
-                    "GitHub Actions",
-                    "Claude Code"
-                ],
-                "team": {
-                    "ko": "KURUマート",
-                    "en": "KURU Mart"
-                }
-            },
-            "description": {
-                "ko": "KURUマート 전 서비스의 클라우드 비용과 속도를 개선했습니다. 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62% 줄였습니다.\n웹 첫 방문 용량을 14MB에서 6MB로, 상품 썸네일을 장당 수백 KB에서 수십 KB로 줄였습니다.\n여러 저장소가 같은 규칙·스킬·검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.",
-                "en": "Improved cloud cost and speed across all KURU Mart services: cut the monthly bill to about half of its peak and reduced database download volume by 62%.\nReduced the first-visit web payload from 14MB to 6MB and product thumbnails from hundreds of KB to tens of KB each.\nBuilt an AI-agent-based development workflow in which every repository shares the same rules, skills and checks, covering design through review, QA and release.",
-                "jp": "KURUマート全サービスのクラウド費用と速度を改善しました。月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%削減しました。\nウェブ初回アクセスの容量を14MBから6MBへ、商品サムネイルを1枚あたり数百KBから数十KBへ削減しました。\n複数リポジトリが同じルール・スキル・検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。"
-            },
-            "link": [],
-            "thumbUrl": "",
-            "image": []
-        },
-        {
-            "title": {
                 "ko": "하루칠판",
                 "en": "Haru Kokuban",
                 "jp": "はる黒板"
@@ -797,10 +693,97 @@
                     "url": "https://haru-kokuban.vercel.app/"
                 }
             ],
-            "thumbUrl": "https://haru-kokuban.vercel.app/og.png",
+            "thumbUrl": "/img/works/haru-kokuban-og.png",
             "image": [
                 {
-                    "url": "https://haru-kokuban.vercel.app/og.png",
+                    "url": "/img/works/haru-kokuban-landing.jpg",
+                    "fullSize": true
+                },
+                {
+                    "url": "/img/works/haru-kokuban-landing-2.jpg"
+                },
+                {
+                    "url": "/img/works/haru-kokuban-mobile.jpg"
+                }
+            ]
+        },
+        {
+            "title": {
+                "ko": "KURU 마트",
+                "en": "KURU Mart",
+                "jp": "KURUマート"
+            },
+            "info": {
+                "date": "2026",
+                "category": ["Mobile", "Web"],
+                "role": ["Development", "Planning", "Design"],
+                "stack": [
+                    "Flutter",
+                    "React",
+                    "TypeScript",
+                    "ASP.NET Core",
+                    "Firebase",
+                    "GCP",
+                    "GitHub Actions",
+                    "Claude Code"
+                ],
+                "team": {
+                    "ko": "KURUマート",
+                    "en": "KURU Mart"
+                }
+            },
+            "description": {
+                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.",
+                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which every repository shares the same rules and checks, covering design through review, QA and release.",
+                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。"
+            },
+            "link": [
+                {
+                    "type": "Website",
+                    "url": "https://kuru-mart.com/"
+                },
+                {
+                    "type": "Reference",
+                    "name": {
+                        "ko": "서비스 소개",
+                        "en": "Service overview",
+                        "jp": "サービス紹介"
+                    },
+                    "url": "https://kurubehind.com/mart"
+                },
+                {
+                    "type": "App Store",
+                    "url": "https://apps.apple.com/jp/app/id1666451631"
+                },
+                {
+                    "type": "Google Play",
+                    "url": "https://play.google.com/store/apps/details?id=com.greenbear.kuru"
+                }
+            ],
+            "thumbUrl": "https://kurubehind.com/mart/device/web-home.webp",
+            "image": [
+                {
+                    "url": "https://kurubehind.com/mart/device/web-home.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "https://kurubehind.com/mobile-app/home-main-new.webp"
+                },
+                {
+                    "url": "https://kurubehind.com/mobile-app/product-detail-price.webp"
+                },
+                {
+                    "url": "https://kurubehind.com/mart/device/tablet-order.webp"
+                },
+                {
+                    "url": "https://kurubehind.com/mobile-app/order-detail.webp"
+                },
+                {
+                    "url": "https://kurubehind.com/backoffice/dashboard.webp",
+                    "fullSize": true
+                },
+                {
+                    "url": "https://kurubehind.com/backoffice/picking.webp",
                     "fullSize": true
                 }
             ]
