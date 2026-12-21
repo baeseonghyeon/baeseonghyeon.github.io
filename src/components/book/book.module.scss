@@ -164,8 +164,32 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         margin-left: auto;
         font-family: inherit;
         font-size: 12px;
+        line-height: 1;
         opacity: 0.85;
         white-space: nowrap;
+    }
+    // 다크 모드 토글·언어 — 같은 높이 상자에 세로 가운데로 맞추고, 아이콘 선 굵기와 글자 굵기를 이름(15px 보통 굵기)에 맞춘다
+    [class*="toggle__container"] {
+        top: 0;
+        gap: 8px;
+    }
+    [class*="toggle__wrapper"] {
+        height: 24px;
+        line-height: 1;
+    }
+    [class*="toggle__darkmode"] {
+        height: 24px;
+        svg {
+            width: 17px;
+            stroke-width: 1.6;
+        }
+    }
+    [class*="toggle__language"] {
+        padding: 0 !important;
+        font-size: 15px !important;
+        font-weight: 400 !important;
+        line-height: 1;
+        letter-spacing: 0.02em;
     }
     @include book-mobile {
         left: 16px;
@@ -568,7 +592,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .mPeek {
     position: absolute;
     z-index: 1;
-    background: linear-gradient(to left, rgba(0, 0, 0, 0.08), transparent 40px), #fff; // 책등 쪽 그늘(데스크톱 왼쪽 쪽과 같다)
+    // 책등 쪽 굴곡 그늘 — 화면에 보이는 조각(--peek, book.tsx) 폭 전체에 걸쳐 바깥으로 갈수록 옅게(끝에서 끊기지 않게)
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.04) calc(var(--peek, 16px) - 2px), rgba(0, 0, 0, 0.07) var(--peek, 16px), transparent calc(var(--peek, 16px) + 1px)), #fff;
     border: 1px solid rgba(34, 34, 34, 0.22);
     border-right: 0;
     box-sizing: border-box;
@@ -600,6 +625,21 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     // 덮인 책: 천 판지 위라 겉테두리가 필요 없다
     &--closed {
         border-color: transparent;
+        // 표지 장은 책등 홈(12px) 왼쪽이 잘려 있어, 그 자리로 밑의 흰 쪽이 비쳐 판지 왼쪽 테두리가 끊겨 보였다.
+        // 덮인 책에선 그 띠를 판지 천·책등 그늘·테두리로 덮는다(위아래 판지 모서리와 이어지게)
+        &::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            bottom: -1px;
+            left: -1px;
+            width: 13px;
+            background-color: var(--cloth);
+            background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0) 70%),
+                repeating-linear-gradient(0deg, var(--weave-hi) 0 1px, transparent 1px 3px),
+                repeating-linear-gradient(90deg, var(--weave-lo) 0 1px, transparent 1px 3px);
+            box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3);
+        }
     }
 }
 
@@ -727,6 +767,9 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     &--blank {
         background: #f6f6f4;
+        // 모바일 장의 빈 뒷면은 뒤집혀 안 보여도 브라우저 스크롤 판정에서 손가락을 가로챈다 —
+        // 그러면 앞면 쪽 안 글이 손가락으로 밀리지 않는다(차례·기술 쪽). 누를 것이 없으니 손가락을 통과시킨다
+        pointer-events: none;
     }
 }
 
@@ -862,6 +905,10 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     text-align: left;
     padding: calc(30px - var(--vis, 30px)) 0 0 16px !important; // 앞 9px 은 판지 밑
     color: $ink !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
     transition: transform 0.15s, right 0.6s $ease, left 0.6s $ease;
     &:hover {
         transform: translateX(4px);
@@ -884,6 +931,31 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
             transform: translateX(-4px);
         }
     }
+}
+
+// 탭 글 — 프로젝트 이름(넘치면 …) + 아래 작게 기간
+.tab__title,
+.tab__sub {
+    display: block;
+    max-width: 100%;
+    padding-right: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.tab__title {
+    font-size: 10.5px;
+    line-height: 12px;
+}
+.tab__sub {
+    font-size: 8.5px;
+    line-height: 10px;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+}
+.tab--l .tab__title,
+.tab--l .tab__sub {
+    padding: 0 0 0 6px;
 }
 
 .folio {
@@ -919,8 +991,26 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         font-size: 17px;
     }
 }
-.back__end {
+.back__body {
+    max-width: 330px;
+    margin: 12px 0 0;
+    font-size: 13.5px;
+    line-height: 1.75;
+    word-break: keep-all;
+    @include book-mobile {
+        max-width: 82%;
+        font-size: 12.5px;
+    }
+}
+.back__cta {
     margin-top: 14px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;
+    font-size: 14px;
+    color: $ink !important;
+}
+.back__end {
+    margin-top: 30px;
     font-size: 12px;
     letter-spacing: 0.24em;
 }
@@ -953,7 +1043,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         color: $gray;
     }
     &--contact {
-        justify-content: flex-end;
+        justify-content: flex-start;
     }
     @include book-mobile {
         padding: 24px 22px 40px;
@@ -1132,12 +1222,6 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         text-decoration: underline;
     }
 }
-.toc__no {
-    flex: none;
-    width: 26px;
-    font-family: $serif;
-    color: $blue;
-}
 .toc__title {
     color: $blue;
     white-space: nowrap;
@@ -1193,41 +1277,37 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .pg--workText {
     gap: 0;
 }
+// 머리 = 프로젝트 이름(큰 제목) 아래 기간·분류 한 줄, 밑줄
 .work__head {
     display: flex;
-    align-items: flex-end;
-    gap: 16px;
+    flex-direction: column;
+    gap: 10px;
     padding-bottom: 14px;
+    margin-bottom: 18px;
     border-bottom: 1px solid $ink;
-}
-.work__no {
-    font-family: $serif;
-    font-size: 88px;
-    font-weight: 300;
-    line-height: 0.8;
-    letter-spacing: -0.04em;
     @include book-mobile {
-        font-size: 64px;
+        margin-bottom: 12px;
+    }
+}
+.work__name {
+    margin: 0;
+    font-family: $serif;
+    font-size: 44px;
+    font-weight: 300;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    @include book-mobile {
+        font-size: 31px;
     }
 }
 .work__kicker {
     display: flex;
-    flex-direction: column;
+    gap: 14px;
     font-size: 12px;
     line-height: 1.6;
     letter-spacing: 0.08em;
     color: $gray;
-}
-.work__title {
-    margin: 22px 0 16px;
-    font-family: $serif;
-    font-size: 36px;
-    font-weight: 300;
-    line-height: 1.2;
-    @include book-mobile {
-        margin: 16px 0 12px;
-        font-size: 27px;
-    }
 }
 .work__body {
     flex: 1;
@@ -1443,24 +1523,9 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     gap: 6px;
     font-size: 15px;
 }
-.contact__coffee {
-    margin-top: 10px;
-    padding-top: 14px;
-    border-top: 1px solid $ink;
-    font-size: 13.5px;
-    line-height: 1.75;
-    word-break: keep-all;
-    p {
-        margin: 4px 0 6px !important;
-    }
-}
-.contact__coffeeTitle {
-    font-family: var(--font-pen), cursive;
-    font-size: 26px;
-    line-height: 1.1;
-}
+// 끝 페이지 맨 아래 — 만든 도구와 만든 이(흐름 안에 두어 짧은 화면에서도 위 글과 겹치지 않게)
 .colophon {
-    margin-top: 18px;
+    margin: 22px 0 0;
     font-size: 12px;
     line-height: 1.7;
     color: $gray;
@@ -1640,8 +1705,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
 }
 /* 손글씨 글꼴에는 가나가 없어 글꼴이 섞인다 → 일본어는 명조로 */
-.desk:lang(ja) .chat__title,
-.desk:lang(ja) .contact__coffeeTitle {
+.desk:lang(ja) .chat__title {
     font-family: $serif;
     font-size: 21px;
     line-height: 1.35;
@@ -1663,4 +1727,80 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 .desk:lang(en) .stage--mobile .cover__name {
     font-size: min(34px, calc(var(--m-h) * 0.062));
+}
+
+/* 404 — 덮인 책 표지에 테이프로 붙인 쪽지. 책을 펼치면 떼어진다 */
+.lost {
+    position: absolute;
+    z-index: 40;
+    left: calc(var(--lamp-x, 50%) + 20px);
+    top: 60%;
+    width: 268px;
+    padding: 28px 24px 22px;
+    background: #fbfaf5;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -10px rgba(0, 0, 0, 0.3);
+    color: $ink;
+    text-align: center;
+    transform: rotate(-4deg);
+    transition: opacity 0.25s $ease, transform 0.35s $ease, visibility 0s;
+    // 쪽지를 붙인 종이테이프
+    &::before {
+        content: "";
+        position: absolute;
+        top: -11px;
+        left: 50%;
+        width: 92px;
+        height: 24px;
+        margin-left: -46px;
+        background: rgba(214, 208, 192, 0.78);
+        transform: rotate(3deg);
+    }
+    &--gone {
+        opacity: 0;
+        visibility: hidden;
+        transform: rotate(-9deg) translate(30px, -20px);
+        transition: opacity 0.2s $ease, transform 0.3s $ease, visibility 0s linear 0.3s;
+    }
+    @include book-mobile {
+        left: 50%;
+        top: calc(var(--m-top, 52px) + var(--m-h, 640px) * 0.62);
+        width: min(280px, 76vw);
+        margin-left: calc(min(280px, 76vw) / -2);
+    }
+}
+.lost__no {
+    font-family: $serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: $gray;
+}
+.lost__title {
+    margin: 6px 0 6px;
+    font-family: var(--font-pen), cursive;
+    font-size: 34px;
+    line-height: 1.15;
+}
+.lost__body {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #555;
+    word-break: keep-all;
+}
+.lost__go {
+    margin-top: 14px;
+    padding: 0 0 2px !important;
+    border-bottom: 1px solid currentColor !important;
+    font-family: $serif;
+    font-size: 13.5px;
+    color: $blue !important;
+    cursor: pointer;
+}
+:global(.dark-theme) .desk .lost {
+    background: #f1efe8;
+}
+.desk:lang(ja) .lost__title {
+    font-family: $serif;
+    font-size: 22px;
+    line-height: 1.4;
 }

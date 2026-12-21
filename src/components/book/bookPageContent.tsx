@@ -19,7 +19,6 @@ interface Props {
     onGo: (pageIndex: number) => void;
 }
 
-const pad2 = (n?: number) => String(n ?? 0).padStart(2, "0");
 
 // imgur 원본(수 MB PNG) 대신 긴 변 1024px JPEG 를 받는다(h = huge thumbnail)
 const imageSrc = (url: string) => {
@@ -138,7 +137,6 @@ const BookPageContent = (props: Props) => {
                                     key={k}
                                     onClick={() => onGo(indexOf(k))}
                                 >
-                                    <span className={cn("toc__no")}>§</span>
                                     <span className={cn("toc__title")}>
                                         {t(k, language)}
                                     </span>
@@ -165,9 +163,6 @@ const BookPageContent = (props: Props) => {
                                         className={cn("toc__row")}
                                         onClick={() => onGo(i)}
                                     >
-                                        <span className={cn("toc__no")}>
-                                            {pad2(p.workNo)}
-                                        </span>
                                         <span className={cn("toc__title")}>
                                             {L(p.work!.title)}
                                         </span>
@@ -260,14 +255,14 @@ const BookPageContent = (props: Props) => {
                 .filter(Boolean);
             return (
                 <div className={cn("pg", "pg--workText")}>
+                    {/* 머리 = 프로젝트 이름(큰 제목) + 기간·분류 */}
                     <div className={cn("work__head")}>
-                        <span className={cn("work__no")}>{pad2(page.workNo)}</span>
+                        <h2 className={cn("work__name")}>{L(work.title)}</h2>
                         <div className={cn("work__kicker")}>
                             <span>{work.info.date}</span>
                             <span>{work.info.category.join(" · ")}</span>
                         </div>
                     </div>
-                    <h2 className={cn("work__title")}>{L(work.title)}</h2>
                     <div className={cn("work__body")} ref={fitRef}>
                         {lead && <p className={cn("work__lead")}>{lead}</p>}
                         {rest.map((line, i) => (
@@ -334,8 +329,11 @@ const BookPageContent = (props: Props) => {
 
         case "plates": {
             const title = L(page.work!.title);
+            // 무슨 화면인지 적은 설명, 없으면 「그림 N」
             const label = (p: PlateItem) =>
-                `${t(p.type === "video" ? "video" : "figure", language)} ${p.figNo}`;
+                p.media.caption
+                    ? L(p.media.caption)
+                    : `${t(p.type === "video" ? "video" : "figure", language)} ${p.figNo}`;
             return (
                 <div className={cn("pg", "pg--plates")}>
                     <div className={cn("plates", `plates--${page.layout}`)}>
@@ -353,7 +351,7 @@ const BookPageContent = (props: Props) => {
                         ))}
                     </div>
                     <div className={cn("plates__running")}>
-                        {pad2(page.workNo)} · {title}
+                        {title} · {page.work!.info.date}
                     </div>
                 </div>
             );
@@ -361,8 +359,6 @@ const BookPageContent = (props: Props) => {
 
         case "contact": {
             const list = profileList("contact");
-            const colophon = profileText("description");
-            const mail = list?.listData.find((x) => x.url?.startsWith("mailto:"))?.url;
             return (
                 <div className={cn("pg", "pg--contact")}>
                     <h2 className={cn("pg__title")}>{t("contact", language)}</h2>
@@ -378,29 +374,30 @@ const BookPageContent = (props: Props) => {
                             </a>
                         ))}
                     </div>
-                    {mail && (
-                        <div className={cn("contact__coffee")}>
-                            <div className={cn("contact__coffeeTitle")}>{t("coffeeTitle", language)}</div>
-                            <p>{t("coffeeBody", language)}</p>
-                            <a href={`${mail}?subject=${encodeURIComponent(t("coffeeSubject", language))}`}>{t("coffeeCta", language)}</a>
-                        </div>
-                    )}
-                    {colophon && (
-                        <p className={cn("colophon")}>{L(colophon)}</p>
-                    )}
                 </div>
             );
         }
 
-        case "back":
+        // 끝 페이지 = 맺음 문구 + 커피챗 권유 + 만든 이(콜로폰)를 한 흐름으로
+        case "back": {
+            const mail = profileList("contact")?.listData.find((x) => x.url?.startsWith("mailto:"))?.url;
+            const colophon = profileText("description");
             return (
                 <div className={cn("pg", "pg--back")}>
                     {/* 끝 페이지 삽화 — 아직 쓸 잉크가 남은 잉크병 */}
                     {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />}
                     <p className={cn("back__line")}>{t("nextChapter", language)}</p>
+                    <p className={cn("back__body")}>{t("coffeeBody", language)}</p>
+                    {mail && (
+                        <a className={cn("back__cta")} href={`${mail}?subject=${encodeURIComponent(t("coffeeSubject", language))}`}>
+                            {t("coffeeCta", language)}
+                        </a>
+                    )}
                     <span className={cn("back__end")}>{t("end", language)}</span>
+                    {colophon && <p className={cn("colophon")}>{L(colophon)}</p>}
                 </div>
             );
+        }
 
         default:
             return <div className={cn("pg")} />;

@@ -15,9 +15,9 @@
         {
             "sort": 10,
             "common": "description",
-            "ko": "이 웹사이트는 Next.js와 TypeScript로 개발되어 Firebase Hosting에 배포되었습니다. \n\n개발 및 디자인 (배성현).",
-            "en": "This website was developed using Next.js and TypeScript, and deployed on Firebase Hosting.\n\nDesigned and developed by Bae Seonghyeon.",
-            "jp": "このウェブサイトはNext.jsとTypeScriptで開発され、Firebase Hostingにデプロイされました。\n\n開発及びデザイン（ベ・ソンヒョン）。"
+            "ko": "Next.js·TypeScript로 만들고 Firebase Hosting으로 배포했습니다.\n기획·디자인·개발 배성현",
+            "en": "Built with Next.js and TypeScript, deployed on Firebase Hosting.\nPlanned, designed and developed by Bae Seonghyeon.",
+            "jp": "Next.js・TypeScriptで制作し、Firebase Hostingで公開しています。\n企画・デザイン・開発 ペ・ソンヒョン"
         }
     ],
     "list": [
