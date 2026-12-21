@@ -27,6 +27,13 @@ const TEXT = {
     skills: { ko: "기술", en: "Skills", jp: "スキル" },
     contact: { ko: "연락", en: "Contact", jp: "連絡" },
     end: { ko: "— 끝 —", en: "— The End —", jp: "— 終わり —" },
+    lostTitle: { ko: "찾는 쪽이 없어요", en: "That page isn't in this book", jp: "お探しのページはありません" },
+    lostBody: {
+        ko: "주소가 바뀌었거나, 아직 쓰지 않은 장이에요.",
+        en: "The address may have changed, or the chapter isn't written yet.",
+        jp: "アドレスが変わったか、まだ書いていない章です。",
+    },
+    lostGo: { ko: "차례부터 보기 →", en: "Start from the contents →", jp: "目次から見る →" },
     nextChapter: { ko: "다음 장은 함께 써요", en: "Let's write the next chapter together", jp: "次の章は一緒に書きましょう" },
     role: { ko: "역할", en: "Role", jp: "役割" },
     team: { ko: "팀", en: "Team", jp: "チーム" },

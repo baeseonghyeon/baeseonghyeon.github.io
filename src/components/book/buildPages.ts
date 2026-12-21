@@ -4,7 +4,8 @@ import { lowerCaseParser } from "libs/textParser";
 /**
  * 책의 쪽 목록.
  * - 0쪽 = 표지(첫 펼침면의 오른쪽). 이후 홀수 쪽 = 펼침면 왼쪽, 짝수 쪽 = 오른쪽.
- * - 작업물은 항상 왼쪽 쪽에서 시작하도록 빈 쪽으로 맞춘다(작업물 = 펼침면 단위).
+ * - 작업물은 항상 왼쪽 쪽에서 시작한다(작업물 = 펼침면 단위). 도판 쪽 수를 짝수로 맞춰 빈 쪽을 줄이고,
+ *   그래도 어긋나면(도판이 한 장뿐인 경우 등) 빈 쪽으로 맞춘다.
  * - 마지막 쪽(짝수) = 뒤표지.
  */
 export type BookPageKind =
@@ -69,6 +70,28 @@ export const getWorkId = (work: WorkData) =>
         work.info.category[0],
     )}`;
 
+type PlateGroup = { layout: PlateLayout; plates: PlateItem[] };
+
+// 도판 쪽 수를 짝수로 맞춰 다음 작업물 앞에 빈 쪽이 생기지 않게 한다.
+// 두 장짜리 쪽 하나를 한 장씩 둘로 나누고(넓은 그림 → 영상 → 좁은 그림 순), 없으면 같은 종류 한 장짜리 둘을 합친다
+const evenGroups = (groups: PlateGroup[]) => {
+    if (groups.length % 2 === 0) return;
+    for (const layout of ["stack", "videos", "pair"] as PlateLayout[]) {
+        const j = groups.findIndex((g) => g.layout === layout && g.plates.length === 2);
+        if (j < 0) continue;
+        const one: PlateLayout = layout === "stack" ? "wide" : layout;
+        groups.splice(j, 1, ...groups[j].plates.map((p) => ({ layout: one, plates: [p] })));
+        return;
+    }
+    for (let j = 0; j + 1 < groups.length; j++) {
+        const [a, b] = [groups[j], groups[j + 1]];
+        if (a.layout !== b.layout) continue;
+        const two: PlateLayout = a.layout === "wide" ? "stack" : a.layout;
+        groups.splice(j, 2, { layout: two, plates: [...a.plates, ...b.plates] });
+        return;
+    }
+};
+
 export const buildPages = (works: WorkData[]): BookPage[] => {
     const pages: BookPage[] = [
         { key: "cover", kind: "cover", route: "/" },
@@ -124,6 +147,7 @@ export const buildPages = (works: WorkData[]): BookPage[] => {
                 }
             });
         flush();
+        evenGroups(groups);
         groups.forEach((g, j) =>
             pages.push({ ...base, key: `${workId}-m${j}`, kind: "plates", ...g }),
         );

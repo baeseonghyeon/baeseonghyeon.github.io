@@ -51,4 +51,6 @@ export type WorkLinkType = "Github Repository" | "Website";
 export interface WorkMediaContent {
     url: string;
     fullSize?: boolean;
+    // 도판 아래 설명(무슨 화면인지)
+    caption?: MultilingualContent | null;
 }
