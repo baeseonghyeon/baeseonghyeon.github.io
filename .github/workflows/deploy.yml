@@ -48,10 +48,10 @@ jobs:
         steps:
             - uses: actions/checkout@v4
 
-            - name: Node.js 20 설정 (Firebase CLI용)
+            - name: Node.js 22 설정 (Firebase CLI 16 은 Node 22 이상)
               uses: actions/setup-node@v4
               with:
-                  node-version: 20
+                  node-version: 22
 
             - name: 빌드 결과물 다운로드
               uses: actions/download-artifact@v4
