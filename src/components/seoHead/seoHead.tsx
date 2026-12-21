@@ -5,6 +5,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { useRecoilValue } from "recoil";
 import { languageState } from "recoil/ui";
+import { t } from "components/book/bookText";
 
 export interface SeoHeadProps {
     title?: string;
@@ -19,24 +20,15 @@ const SeoHead = (props: SeoHeadProps) => {
     const isDarkMode = useDarkMode();
     const language = useRecoilValue(languageState);
 
-    const defaultTitle =
-        language === Language.ko
-            ? "배성현"
-            : language === Language.jp
-            ? "ペ・ソンヒョン"
-            : "Bae Seonghyeon";
-    const pageTitle = `${defaultTitle} - ${
+    const lang = language ?? Language.ko;
+    const name = t("name", lang);
+    // 첫 화면은 「이름 — 포트폴리오」, 그 밖은 「쪽 — 이름」 (책 화면이 넘길 때마다 같은 형식으로 갱신한다)
+    const pageTitle =
         (router && router.pathname === "/") || !title
-            ? language === Language.ko
-                ? "Bae Seonghyeon"
-                : language === Language.jp
-                ? "ペ・ソンヒョン"
-                : "배성현"
-            : title
-    }`;
+            ? `${name} — ${t("docPortfolio", lang)}`
+            : `${title} — ${name}`;
 
-    const defaultDescription =
-        "배성현은 프론트엔드 개발자 입니다. 아름답고 효과적인 서비스를 만들고 있습니다.";
+    const defaultDescription = t("docDescription", lang);
     const pageDescription =
         description != undefined ? description : defaultDescription;
 
@@ -62,8 +54,8 @@ const SeoHead = (props: SeoHeadProps) => {
                 />
             )}
             <meta property="og:description" content={pageDescription} />
-            <meta name="theme-color" content={isDarkMode ? "#272727" : "#fff"} />
-            <link rel="icon" href="/favicon.ico" />
+            <meta name="theme-color" content={isDarkMode ? "#121211" : "#fdfcf9"} />
+            <link rel="icon" href="/favicon.ico" sizes="48x48" />
             <link
                 rel="apple-touch-icon"
                 sizes="180x180"
@@ -82,13 +74,7 @@ const SeoHead = (props: SeoHeadProps) => {
                 href="/favicon/favicon-16x16.png"
             />
             <link rel="manifest" href="/favicon/site.webmanifest" />
-            <link
-                rel="mask-icon"
-                href="/favicon/safari-pinned-tab.svg"
-                color="#000000"
-            />
-            <meta name="/favicon/msapplication-TileColor" content="#ffffff" />
-            <meta name="theme-color" content="#ffffff" />
+            <meta name="msapplication-TileColor" content="#fdfcf9" />
 
             <script dangerouslySetInnerHTML={{ __html: googleAnalyticsScript }} />
             <script

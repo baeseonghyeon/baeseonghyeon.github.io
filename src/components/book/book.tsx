@@ -10,11 +10,14 @@ import { fetchProfile, fetchWork } from "libs/firestore";
 import { getLocalizedText } from "libs/languageHelper";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
+import DeskObjects, { DeskCard } from "./deskObjects";
+import { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
 import { BookPage, buildPages, pageOfRoute, spreadOfPage } from "./buildPages";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
+
 
 const sans = Noto_Sans_KR({ weight: ["400", "500"], subsets: ["latin"], display: "swap" });
 const serif = Noto_Serif_KR({
@@ -34,8 +37,13 @@ const pen = Nanum_Pen_Script({
 // 책 크기(디자인 기준값). 화면에 맞춰 통째로 줄인다.
 const PW = 540;
 const PH = 700;
-const TAB_W = 74;
+const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
 const MOBILE_MAX = 767;
+const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
+// 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
+const TURN_CROSS = 0.3;
+const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
+const ESC_WINDOW = 1500; // Esc 를 두 번 눌러 책을 덮는 간격(ms)
 
 interface BookProps {
     // 처음 펼칠 주소 (/, /profile, /works, /works/<id>)
@@ -58,6 +66,11 @@ const syncUrl = (route: string) => {
 const Book = ({ initialRoute }: BookProps) => {
     useDarkMode();
     const language = useRecoilValue(languageState);
+    // 언어별 줄바꿈 규칙(일본어 구 단위 등)과 읽기 도구가 알맞게 동작하도록 문서 언어를 맞춘다
+    const htmlLang = language === "jp" ? "ja" : language;
+    useEffect(() => {
+        document.documentElement.lang = htmlLang;
+    }, [htmlLang]);
     const [profile, setProfile] = useState<ProfileDTO | null>(null);
     const [works, setWorks] = useState<WorkData[]>([]);
     const [isMobile, setIsMobile] = useState(false);
@@ -65,9 +78,19 @@ const Book = ({ initialRoute }: BookProps) => {
     const [mobileSize, setMobileSize] = useState({ w: 360, h: 640 });
     // 펼침면(데스크톱) 또는 쪽(모바일) 번호. from = 넘기기 시작한 자리
     const [pos, setPos] = useState({ cur: 0, from: 0 });
-    const [mugTilt, setMugTilt] = useState(0);
+    const [card, setCard] = useState<DeskCard | null>(null); // 책상 물건 카드
+    const [reading, setReading] = useState(false); // 안경 → 크게 보기
+    const [view, setView] = useState({ w: 1440, h: 900 }); // 데스크톱 책 위치 계산용 화면 크기
+    const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
+    const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
+    const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
+    const [mobileRow, setMobileRow] = useState({ top: 52, row: 0 }); // 모바일: 쪽 위치·아래 물건 줄 높이
     const placed = useRef(false);
-    const touch = useRef<{ x: number; y: number } | null>(null);
+    const stageRef = useRef<HTMLDivElement>(null);
+    // 손으로 끄는 중인 장(p = 넘긴 정도 0~1)
+    const grab = useRef<{ x: number; y: number; t: number; dir: 1 | -1 | 0; moved: boolean; p: number } | null>(null);
+    const [drag, setDrag] = useState<{ leaf: number; angle: number } | null>(null);
+    const [peek, setPeek] = useState<"next" | "prev" | null>(null);
 
     useEffect(() => {
         fetchProfile().then(setProfile);
@@ -79,24 +102,48 @@ const Book = ({ initialRoute }: BookProps) => {
         const onResize = () => {
             const vw = window.innerWidth;
             const vh = window.innerHeight;
+            setView({ w: vw, h: vh });
             const mobile = vw <= MOBILE_MAX;
             setIsMobile(mobile);
             if (mobile) {
-                setMobileSize({ w: Math.min(vw - 32, 460), h: vh - 128 });
-            } else {
-                setScale(
-                    Math.min(
-                        (vw - 64) / (PW * 2 + TAB_W * 2 + 40),
-                        (vh - 150) / PH,
-                        1.15,
-                    ),
-                );
+                // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
+                // 자리가 모자라거나 크게 보기면 쪽을 화면 높이만큼 키운다
+                const w = Math.min(vw - 32, 460);
+                const full = vh - 128;
+                const ideal = Math.min(Math.round(w * 1.75), full - 116); // 글이 많은 쪽도 담기게 세로로 넉넉히
+                const fits = !reading && ideal >= w * 1.2;
+                const row = fits ? Math.min(full - ideal, 130) : 0;
+                const h = row ? ideal : full;
+                setMobileSize({ w, h });
+                setMobileRow({ top: 52 + Math.max(0, (full - h - row) / 2), row });
+                return;
             }
+            const span = PW * 2 + TAB_W * 2; // 양쪽 색인 탭까지 포함한 책 폭
+            if (reading) {
+                // 크게 보기: 물건 자리 없이 화면에 꽉 차게
+                setScale(Math.min((vw - 48) / span, (vh - 110) / PH, 1.5));
+                setShiftX(0);
+                return;
+            }
+            // 책은 늘 가운데. 양옆에 물건 자리가 남으면 물건을 다 펼치고, 모자라면 쪽지만 살짝 보이게
+            // 양옆에 물건 놓을 여백(150px)을 남기도록 책을 조금 줄이되, 글이 작아지지 않게 0.85배까지만
+            const next = Math.min(
+                (vh - 150) / PH,
+                1.15,
+                Math.max(0.85, (vw - 300) / span),
+                (vw - 64) / (span + 40),
+            );
+            setScale(next);
+            setShiftX(0);
+            const gutter = (vw - span * next) / 2;
+            setRoomy(gutter >= DESK_GUTTER);
+            // 안경·만년필은 치우지 않고 여백에 맞춰 작게 놓는다
+            setObjScale(Math.max(0.85, Math.min(1, (gutter - 16) / 200)));
         };
         onResize();
         window.addEventListener("resize", onResize);
         return () => window.removeEventListener("resize", onResize);
-    }, []);
+    }, [reading]);
 
     const pages: BookPage[] = useMemo(() => buildPages(works), [works]);
     const spreadCount = Math.floor((pages.length + 1) / 2); // 데스크톱 펼침면 수
@@ -171,38 +218,109 @@ const Book = ({ initialRoute }: BookProps) => {
                       : "about",
                   language,
               );
-        document.title = `${name} - ${section}`;
+        // 표지는 「이름 — 포트폴리오」, 나머지는 지금 쪽이 앞에 오게(탭이 좁아도 구분되도록)
+        document.title =
+            mainPage.kind === "cover" || mainPage.kind === "back"
+                ? `${name} — ${t("docPortfolio", language)}`
+                : `${section} — ${name}`;
     }, [mainPage, language, pos]);
 
-    // 키보드 ← →
+    // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 두 번 눌러 책을 덮는다
+    const [escHint, setEscHint] = useState(false);
+    const escAt = useRef(0);
+    useEffect(() => {
+        if (!escHint) return;
+        const id = window.setTimeout(() => setEscHint(false), ESC_WINDOW);
+        return () => window.clearTimeout(id);
+    }, [escHint]);
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                if (card || reading) {
+                    setCard(null);
+                    setReading(false);
+                    return;
+                }
+                if (pos.cur === 0) return;
+                const now = Date.now();
+                if (now - escAt.current < ESC_WINDOW) {
+                    escAt.current = 0;
+                    setEscHint(false);
+                    goTo(0);
+                } else {
+                    escAt.current = now;
+                    setEscHint(true);
+                }
+            }
             if (e.key === "ArrowRight") goTo(pos.cur + 1);
             if (e.key === "ArrowLeft") goTo(pos.cur - 1);
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
-    }, [goTo, pos.cur]);
+    }, [goTo, pos.cur, card, reading]);
 
     // 넘김: 사이 장들을 차례로 빠르게 넘긴다
     const leafCount = isMobile ? pages.length - 1 : spreadCount - 1;
     const { cur, from } = pos;
     const dist = Math.abs(cur - from) || 1;
-    const step = Math.min(0.14, 0.75 / dist);
-    const dur = dist > 2 ? 0.42 : 0.7;
+    // 한 장은 천천히 들어 올렸다 내려놓듯, 여러 장은 촤르륵 빠르게
+    // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
+    const step = isMobile ? 0 : Math.min(0.12, 0.8 / dist);
+    const dur = isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
+    const turnOrder = (i: number) => {
+        if (cur > from && i >= from && i < cur) return i - from;
+        if (cur < from && i >= cur && i < from) return from - 1 - i;
+        return -1;
+    };
     const leafStyle = (i: number) => {
         const flipped = i < cur;
-        let k = -1;
-        if (cur > from && i >= from && i < cur) k = i - from;
-        if (cur < from && i >= cur && i < from) k = from - 1 - i;
+        const k = turnOrder(i);
         const delay = k < 0 ? 0 : k * step;
+        // 손으로 끄는 장: 손을 그대로 따라가고 맨 위에
+        if (drag && drag.leaf === i)
+            return { transform: `rotateY(${drag.angle}deg)`, zIndex: 4 * leafCount, transition: "none" };
+        // 가장자리에 마우스를 올리면 귀퉁이가 살짝 들린다
+        const lift = !drag && ((peek === "next" && i === cur) || (peek === "prev" && i === cur - 1));
+        if (lift)
+            return {
+                transform: `rotateY(${flipped ? -174 : -6}deg)`,
+                zIndex: flipped ? i + 1 : 2 * leafCount - i,
+                transition: "transform .25s cubic-bezier(.3,.08,.2,1)",
+            };
         return {
             transform: `rotateY(${flipped ? -180 : 0}deg)`,
             zIndex: flipped ? i + 1 : 2 * leafCount - i,
-            transition: `transform ${dur}s cubic-bezier(.45,.05,.25,1) ${delay}s, z-index 0s linear ${
-                k < 0 ? 0 : delay + dur / 2
+            // 겹침 순서는 장이 한가운데(90°)를 지나는 순간에 바꾼다. 이 곡선은 시간의 30% 에 90° 를 지난다 —
+            // 절반(50%)에 바꾸면 뒤로 넘길 때 장이 오른쪽 더미 밑에 숨었다가 툭 튀어나온다
+            // 넘기지 않는 장(가장자리에서 살짝 들렸다 내려앉는 장 포함)은 짧게
+            transition: `transform ${k < 0 ? 0.25 : dur}s cubic-bezier(.3,.08,.2,1) ${delay}s, z-index 0s linear ${
+                k < 0 ? 0 : delay + dur * TURN_CROSS
             }s`,
+            // 넘어가는 동안 종이에 드리우는 그늘(scss 의 turn 애니메이션이 씀)
+            ["--turn-dur" as string]: `${dur}s`,
+            ["--turn-delay" as string]: `${delay}s`,
         };
+    };
+    // 왼쪽 쪽(바닥·테두리·책등): 표지를 넘길 땐 넘긴 장이 내려앉을 때, 덮을 땐 장이 일어설 때
+    const opening = from === 0 && cur > 0;
+    // 쪽 두께(옆면 줄무늬) 폭 — 판지는 이것까지 감싼다
+    const edgeL = Math.round(cur * 0.9);
+    const edgeR = Math.round((last - cur) * 0.9);
+    const leftSide = {
+        opacity: cur === 0 ? 0 : 1,
+        // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
+        transition: `opacity .12s linear ${cur === 0 ? dur * 0.15 : opening ? dur * 0.88 : 0}s`,
+        pointerEvents: cur === 0 ? ("none" as const) : undefined, // 덮인 책의 빈 왼쪽은 마우스를 가로채지 않게
+    };
+    // 넘어가는 장: 방향마다 다른 이름이라 같은 장이 되돌아갈 때도 그늘이 다시 돈다
+    // 여러 장을 촤르륵 넘길 땐 처음·마지막 장 사이의 장은 빈 종이로(깔끔하고 그릴 것도 줄어든다)
+    const leafClass = (i: number) => {
+        const k = turnOrder(i);
+        return cn(
+            "leaf",
+            k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
+            dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
+        );
     };
     // 화면 근처의 장만 내용을 그린다(그림을 한꺼번에 받지 않도록)
     const near = (pageIndex: number) =>
@@ -212,7 +330,9 @@ const Book = ({ initialRoute }: BookProps) => {
     const tabs = useMemo(() => {
         const list: { spread: number; label: string }[] = [];
         pages.forEach((p, i) => {
-            if (p.kind === "contents") list.push({ spread: spreadOfPage(i), label: t("contents", language) });
+            // 차례·소개는 한 펼침면, 경력·기술도 한 펼침면
+            if (p.kind === "contents") list.push({ spread: spreadOfPage(i), label: t("tabIntro", language) });
+            if (p.kind === "experience") list.push({ spread: spreadOfPage(i), label: t("tabCareer", language) });
             if (p.kind === "workLeft")
                 list.push({
                     spread: spreadOfPage(i),
@@ -251,30 +371,157 @@ const Book = ({ initialRoute }: BookProps) => {
         );
     };
 
+    // 포스트잇에 적을 연락처 (프로필 contact 목록)
+    const contacts = (profile?.list.find((x) => x.title.toLowerCase() === "contact")?.listData ?? [])
+        .filter((x) => x.url)
+        .map((x) => ({ url: x.url as string, label: getLocalizedText(x.title, language) }));
+
+    const mail = contacts.find((c) => c.url.startsWith("mailto:"))?.url;
+    const blog = contacts.find((c) => iconKindOf(c.label, c.url) === "velog")?.url;
+
     const folioText = isMobile
         ? `— ${cur + 1} / ${pages.length} —`
         : cur === 0
         ? t("cover", language)
         : `— ${visiblePages.join(" · ")} —`;
 
-    const onTouchStart = (e: React.TouchEvent) => {
-        touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    // ---------- 손으로 넘기기: 가장자리 누르기·끌기 ----------
+    // 가장자리(PC: 쪽 바깥 14%, 모바일: 오른쪽 22%·왼쪽 18%)나 덮인 표지를 누르면 넘기고,
+    // 모바일에서 쪽 안 글이 아래로 더 있으면 아래 가장자리를 흐리게(더 있다는 표시) — 끝까지 내리면 사라진다.
+    // 스크롤마다 React 상태를 바꾸지 않고 해당 쪽 요소에 표시만 단다
+    useEffect(() => {
+        const stage = stageRef.current;
+        if (!isMobile || !stage) return;
+        const pgClass = cn("pg");
+        const mark = (el: Element) => {
+            el.toggleAttribute("data-more", el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+        };
+        const markAll = () => stage.querySelectorAll(`.${pgClass}`).forEach(mark);
+        const onScroll = (e: Event) => {
+            const t = e.target;
+            if (t instanceof Element && t.classList.contains(pgClass)) mark(t);
+        };
+        const id = window.setTimeout(markAll, 60); // 그림·글꼴이 자리 잡은 뒤
+        stage.addEventListener("scroll", onScroll, true);
+        return () => {
+            window.clearTimeout(id);
+            stage.removeEventListener("scroll", onScroll, true);
+        };
+    }, [isMobile, pos.cur, mobileSize, language, works.length]);
+
+    // 쪽을 끌면 장이 손을 따라 들리다 놓는 자리에 따라 넘어가거나 제자리로 돌아온다.
+    // 책 크기는 transform scale 대신 zoom 으로 맞춘다. scale 은 쪽(3D 층)을 원래 크기로 그린 뒤 늘이거나 줄여서
+    // 글씨가 뿌옇게 되지만, zoom 은 실제 크기로 다시 그려 선명하다. zoom 은 left·top 에도 곱해지므로 배율로 나누고,
+    // 화면 위치는 정수 픽셀에 맞춰 반 픽셀 번짐을 없앤다
+    const stageBox: React.CSSProperties = {
+        zoom: scale,
+        left: Math.round(view.w / 2 + shiftX - PW * scale) / scale,
+        top: Math.round(view.h / 2 + 4 - (PH * scale) / 2) / scale,
     };
-    const onTouchEnd = (e: React.TouchEvent) => {
-        if (!touch.current) return;
-        const dx = e.changedTouches[0].clientX - touch.current.x;
-        const dy = e.changedTouches[0].clientY - touch.current.y;
-        touch.current = null;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-            goTo(cur + (dx < 0 ? 1 : -1));
+    const zoneOf = (x: number): 1 | -1 | 0 => {
+        const el = stageRef.current;
+        if (!el) return 0;
+        const r = el.getBoundingClientRect();
+        if (isMobile) {
+            if (cur < last && x > r.right - r.width * 0.22) return 1;
+            if (cur > 0 && x < r.left + r.width * 0.18) return -1;
+            return 0;
         }
+        const W = PW * scale;
+        const c = r.left + r.width / 2;
+        if (cur === 0) return x > c - W / 2 && x < c + W / 2 ? 1 : 0; // 덮인 책: 표지 어디든
+        if (cur < last && x > c + W * 0.86 && x < c + W + 4) return 1;
+        if (x < c - W * 0.86 && x > c - W - 4) return -1;
+        return 0;
+    };
+    const interactive = (t: EventTarget | null) =>
+        t instanceof Element && !!t.closest("a, button, iframe, input, textarea, video, [role=button]");
+    const onPointerDown = (e: React.PointerEvent) => {
+        if (e.button !== 0 || interactive(e.target)) return;
+        const el = stageRef.current;
+        let dir: 1 | -1 | 0 = 0;
+        if (!isMobile && el) {
+            const r = el.getBoundingClientRect();
+            dir = cur === 0 ? 1 : cur === last ? -1 : e.clientX > r.left + r.width / 2 ? 1 : -1;
+        }
+        grab.current = { x: e.clientX, y: e.clientY, t: performance.now(), dir, moved: false, p: 0 };
+    };
+    const onPointerMove = (e: React.PointerEvent) => {
+        const g = grab.current;
+        if (!g) {
+            // 마우스를 가장자리에 올리면 장 귀퉁이가 살짝 들린다(누를 수 있다는 표시)
+            if (e.pointerType === "mouse" && !reading) {
+                const z = interactive(e.target) ? 0 : zoneOf(e.clientX);
+                setPeek(z === 1 ? "next" : z === -1 ? "prev" : null);
+            }
+            return;
+        }
+        const dx = e.clientX - g.x;
+        const dy = e.clientY - g.y;
+        if (!g.moved) {
+            if (Math.abs(dx) < 8) return;
+            if (Math.abs(dy) > Math.abs(dx)) {
+                grab.current = null; // 세로로 미는 건 쪽 안 스크롤
+                return;
+            }
+            if (isMobile) g.dir = dx < 0 ? 1 : -1;
+            if ((g.dir === 1 && cur >= last) || (g.dir === -1 && cur <= 0) || g.dir === 0) {
+                grab.current = null;
+                return;
+            }
+            g.moved = true;
+            setPeek(null);
+            window.getSelection()?.removeAllRanges();
+            (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+        }
+        const el = stageRef.current;
+        const span = (isMobile ? el?.getBoundingClientRect().width ?? 300 : PW * scale * 2) * 0.9;
+        const p = Math.max(0, Math.min(1, (g.dir === 1 ? -dx : dx) / span));
+        g.p = p;
+        setDrag({ leaf: g.dir === 1 ? cur : cur - 1, angle: g.dir === 1 ? -180 * p : -180 + 180 * p });
+    };
+    const endPointer = (e: React.PointerEvent, cancel = false) => {
+        const g = grab.current;
+        grab.current = null;
+        if (!g) return;
+        if (!g.moved) {
+            if (cancel) return;
+            const z = zoneOf(e.clientX);
+            if (z) {
+                setPeek(null);
+                goTo(cur + z);
+            }
+            return;
+        }
+        // 3분의 1 넘게 넘겼거나 빠르게 튕기면 넘기고, 아니면 제자리로
+        const v = Math.abs(e.clientX - g.x) / Math.max(1, performance.now() - g.t);
+        const commit = !cancel && (g.p > 0.33 || (v > 0.6 && g.p > 0.05));
+        setDrag(null);
+        if (commit) goTo(cur + g.dir);
+    };
+    const handDrag = {
+        onPointerDown,
+        onPointerMove,
+        onPointerUp: (e: React.PointerEvent) => endPointer(e),
+        onPointerCancel: (e: React.PointerEvent) => endPointer(e, true),
+        onPointerLeave: () => !grab.current && setPeek(null),
+        onDragStart: (e: React.DragEvent) => e.preventDefault(),
     };
 
     return (
         <div
+            lang={htmlLang}
             className={cn("desk", sans.className, serif.variable, pen.variable)}
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
+            // 다크 모드 조명은 책 가운데를 비춘다(책을 옆으로 민 만큼 따라감)
+            style={
+                {
+                    "--lamp-x": `calc(50% + ${shiftX}px)`,
+                    "--obj-s": objScale,
+                    "--m-top": `${mobileRow.top}px`,
+                    "--m-h": `${mobileSize.h}px`,
+                    "--m-row": `${mobileRow.row}px`,
+                } as React.CSSProperties
+            }
         >
             <header className={cn("head")}>
                 <button type="button" className={cn("head__name")} onClick={() => goTo(0)}>
@@ -286,33 +533,39 @@ const Book = ({ initialRoute }: BookProps) => {
                         ? `${String(mainPage.workNo).padStart(2, "0")} · ${getLocalizedText(mainPage.work.title, language)}`
                         : null}
                 </span>
-                <span className={cn("head__hint")}>{t("hint", language)}</span>
+                <span className={cn("head__hint", escHint && "head__hint--esc")} aria-live="polite">
+                    {t(escHint ? "escAgain" : "hint", language)}
+                </span>
                 <DarkModeLanguageToggle />
             </header>
 
-            {/* 책상 위 물건 */}
-            <button
-                type="button"
-                className={cn("obj", "obj--mug")}
-                aria-label={t("coffee", language)}
-                style={{ transform: `rotate(${mugTilt}deg)` }}
-                onClick={() => setMugTilt((v) => (v > 0 ? -18 : 18))}
-            >
-                <img src="/img/book/mug.webp" alt="" />
-            </button>
-            <button
-                type="button"
-                className={cn("obj", "obj--note")}
-                onClick={() => goPage(pages.findIndex((p) => p.kind === "contact"))}
-            >
-                <img src="/img/book/note.webp" alt="" />
-                <span>{t("note", language)}</span>
-            </button>
+            {/* 책상 위 물건 — 저마다 하는 일이 있다(카드로 뜻을 말한다) */}
+            <DeskObjects
+                language={language}
+                isMobile={isMobile}
+                tight={!roomy}
+                hidden={reading || (isMobile && !mobileRow.row)}
+                reading={reading}
+                onToggleReading={() => setReading((v) => !v)}
+                card={card}
+                setCard={setCard}
+                mail={mail}
+                blog={blog}
+                contacts={contacts}
+            />
+            {reading && (
+                <button type="button" className={cn("readingOff")} onClick={() => setReading(false)}>
+                    {t("glassesOff", language)}
+                    {!isMobile && " (Esc)"}
+                </button>
+            )}
 
             {isMobile ? (
                 <div
-                    className={cn("stage", "stage--mobile")}
-                    style={{ width: mobileSize.w, height: mobileSize.h }}
+                    ref={stageRef}
+                    className={cn("stage", "stage--mobile", drag && "stage--drag", peek && "stage--peek")}
+                    {...handDrag}
+                    style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: Math.round((view.w - mobileSize.w) / 2) }}
                 >
                     <div className={cn("base")} style={{ width: mobileSize.w, height: mobileSize.h }}>
                         {renderPage(pages.length - 1)}
@@ -320,7 +573,7 @@ const Book = ({ initialRoute }: BookProps) => {
                     {pages.slice(0, -1).map((p, i) => (
                         <div
                             key={p.key}
-                            className={cn("leaf")}
+                            className={leafClass(i)}
                             style={{ ...leafStyle(i), left: 0, width: mobileSize.w, height: mobileSize.h }}
                         >
                             <div className={cn("face", "face--front")}>{renderPage(i)}</div>
@@ -329,24 +582,37 @@ const Book = ({ initialRoute }: BookProps) => {
                     ))}
                 </div>
             ) : (
-                <div className={cn("stage")} style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+                <div
+                    ref={stageRef}
+                    className={cn("stage", drag && "stage--drag", peek && "stage--peek")}
+                    {...handDrag}
+                    style={stageBox}
+                >
                     <div
                         className={cn("book")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
+                            transition: `transform ${dur}s cubic-bezier(.3,.08,.2,1)`,
                         }}
                     >
+                        {/* 양장본 판지: 쪽(과 쪽 두께)보다 BOARD_SQ 만큼 크게, 쪽 밑에 깐다. 덮인 책은 앞판지만 보인다 */}
                         <div
-                            className={cn("frame")}
-                            style={{
-                                left: cur === 0 ? PW : 0,
-                                width: cur === 0 ? PW : PW * 2,
-                            }}
+                            className={cn("board")}
+                            style={{ left: -(edgeL + BOARD_SQ), width: PW + edgeL + BOARD_SQ + 1, ...leftSide }}
                         />
-                        {cur !== 0 && <div className={cn("spine")} />}
-                        <div className={cn("edge")} style={{ left: -Math.round(cur * 0.9), width: Math.round(cur * 0.9) }} />
-                        <div className={cn("edge")} style={{ left: PW * 2, width: Math.round((last - cur) * 0.9) }} />
-                        {cur > 0 && <div className={cn("base", "base--l")} />}
+                        <div
+                            className={cn("board")}
+                            style={{ left: PW - 1, width: PW + (cur === 0 ? 0 : edgeR) + BOARD_SQ + 1 }}
+                        />
+                        <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
+                        <div className={cn("frame")} style={{ left: 0, width: PW, ...leftSide }} />
+                        <div className={cn("spine")} style={leftSide} />
+                        <div className={cn("edge")} style={{ left: -edgeL, width: edgeL }} />
+                        <div
+                            className={cn("edge", cur === 0 && "edge--hidden")}
+                            style={{ left: PW * 2, width: edgeR }}
+                        />
+                        <div className={cn("base", "base--l")} style={leftSide} />
                         <div className={cn("base", "base--r")}>
                             {renderPage(pages.length - 1)}
                             {(() => {
@@ -366,7 +632,10 @@ const Book = ({ initialRoute }: BookProps) => {
                         {Array.from({ length: leafCount }, (_, i) => {
                             const tab = tabFor(i);
                             return (
-                                <div key={i} className={cn("leaf")} style={leafStyle(i)}>
+                                <div key={i} className={leafClass(i)} style={leafStyle(i)}>
+                                    {/* 앞판지: 표지 장과 함께 넘어가 펼치면 왼쪽 판지가 된다(앞·뒤에서 각각 쪽 뒤에 깔림) */}
+                                    {i === 0 && <div className={cn("leafBoard", "leafBoard--front")} aria-hidden />}
+                                    {i === 0 && <div className={cn("leafBoard", "leafBoard--back")} aria-hidden />}
                                     <div className={cn("face", "face--front")}>
                                         {renderPage(i * 2)}
                                         <div className={cn("shade", "shade--r")} />

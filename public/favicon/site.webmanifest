@@ -1,21 +1,21 @@
 {
-    "name": "배성현 - BaeSeongHyeon",
-    "short_name": "배성현 - BaeSeongHyeon",
+    "name": "배성현 — 포트폴리오",
+    "short_name": "배성현",
     "icons": [
         {
-            "src": "/web-app-manifest-192x192.png",
+            "src": "/favicon/web-app-manifest-192x192.png",
             "sizes": "192x192",
             "type": "image/png",
-            "purpose": "maskable"
+            "purpose": "any maskable"
         },
         {
-            "src": "/web-app-manifest-512x512.png",
+            "src": "/favicon/web-app-manifest-512x512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "maskable"
+            "purpose": "any maskable"
         }
     ],
-    "theme_color": "#ffffff",
-    "background_color": "#ffffff",
+    "theme_color": "#fdfcf9",
+    "background_color": "#fdfcf9",
     "display": "standalone"
 }

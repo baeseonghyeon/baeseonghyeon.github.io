@@ -15,8 +15,7 @@ export type BookPageKind =
     | "skills"
     | "workLeft"
     | "workRight"
-    | "image"
-    | "video"
+    | "plates"
     | "blank"
     | "contact"
     | "back";
@@ -28,9 +27,41 @@ export interface BookPage {
     work?: WorkData;
     workNo?: number;
     workId?: string;
-    media?: WorkMediaContent;
-    figNo?: number;
+    plates?: PlateItem[];
+    layout?: PlateLayout;
 }
+
+// 도판 한 장(그림 또는 영상)
+export interface PlateItem {
+    type: "image" | "video";
+    media: WorkMediaContent;
+    figNo: number;
+}
+// 도판 쪽 배치: 넓은 화면 1장 / 넓은 화면 위아래 2장 / 좁은 화면(모바일) 나란히 2장 / 영상 위아래 2개
+export type PlateLayout = "wide" | "stack" | "pair" | "videos";
+
+// 유튜브 주소 → 영상 id (embed·watch·youtu.be 모두)
+export const youtubeId = (url: string) => {
+    const m = url.match(/(?:embed\/|watch\?v=|youtu\.be\/)([\w-]{6,})/);
+    return m ? m[1] : null;
+};
+export const youtubePoster = (url: string) => {
+    const id = youtubeId(url);
+    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
+};
+
+// 주소처럼 생긴 값만 그림으로 쓴다(옛 데이터의 드라이브 파일 id 등은 건너뜀)
+const isImageUrl = (url?: string | null): url is string =>
+    !!url && (/^https?:\/\//.test(url) || url.startsWith("/"));
+
+// 작업물 대표 그림: 썸네일 → 첫 그림 → 첫 영상 표지
+export const workCover = (work: WorkData): { src: string; video: boolean } | null => {
+    if (isImageUrl(work.thumbUrl)) return { src: work.thumbUrl, video: false };
+    const img = work.image?.find((m) => isImageUrl(m.url));
+    if (img) return { src: img.url, video: false };
+    const poster = work.video?.[0] && youtubePoster(work.video[0].url);
+    return poster ? { src: poster, video: true } : null;
+};
 
 // 작업물 주소: 기존 상세 주소 규칙 그대로 (제목 영문-첫 분류)
 export const getWorkId = (work: WorkData) =>
@@ -60,27 +91,42 @@ export const buildPages = (works: WorkData[]): BookPage[] => {
         }
         pages.push({ ...base, key: `${workId}-l`, kind: "workLeft" });
         pages.push({ ...base, key: `${workId}-r`, kind: "workRight" });
+        // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
         let fig = 0;
-        (work.video ?? []).forEach((media, j) => {
-            fig += 1;
-            pages.push({
-                ...base,
-                key: `${workId}-v${j}`,
-                kind: "video",
-                media,
-                figNo: fig,
+        const groups: { layout: PlateLayout; plates: PlateItem[] }[] = [];
+        const videos = (work.video ?? []).filter((m) => youtubeId(m.url));
+        for (let j = 0; j < videos.length; j += 2) {
+            groups.push({
+                layout: "videos",
+                plates: videos.slice(j, j + 2).map((media) => ({ type: "video" as const, media, figNo: ++fig })),
             });
-        });
-        (work.image ?? []).forEach((media, j) => {
-            fig += 1;
-            pages.push({
-                ...base,
-                key: `${workId}-i${j}`,
-                kind: "image",
-                media,
-                figNo: fig,
+        }
+        let narrow: PlateItem[] = [];
+        let wide: PlateItem[] = [];
+        const flush = () => {
+            if (narrow.length) groups.push({ layout: "pair", plates: narrow });
+            if (wide.length) groups.push({ layout: wide.length > 1 ? "stack" : "wide", plates: wide });
+            narrow = [];
+            wide = [];
+        };
+        (work.image ?? [])
+            .filter((m) => isImageUrl(m.url))
+            .forEach((media) => {
+                const item = { type: "image" as const, media, figNo: ++fig };
+                if (media.fullSize) {
+                    if (narrow.length) flush();
+                    wide.push(item);
+                    if (wide.length === 2) flush();
+                } else {
+                    if (wide.length) flush();
+                    narrow.push(item);
+                    if (narrow.length === 2) flush();
+                }
             });
-        });
+        flush();
+        groups.forEach((g, j) =>
+            pages.push({ ...base, key: `${workId}-m${j}`, kind: "plates", ...g }),
+        );
     });
 
     // 연락 = 왼쪽 쪽, 뒤표지 = 마지막 오른쪽 쪽
