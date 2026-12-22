@@ -317,6 +317,14 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     };
     // 왼쪽 쪽(바닥·테두리·책등): 표지를 넘길 땐 넘긴 장이 내려앉을 때, 덮을 땐 장이 일어설 때
     const opening = from === 0 && cur > 0;
+    // 모바일: 표지가 넘어가는 동안만 쪽 무대 밖(판지 가장자리)도 보이게 — 끝나면 넘긴 장이 왼쪽 엿보는 쪽을 덮지 않게 다시 자른다
+    const [coverTurning, setCoverTurning] = useState(false);
+    useEffect(() => {
+        if (!isMobile || !opening) return;
+        setCoverTurning(true);
+        const id = window.setTimeout(() => setCoverTurning(false), dur * 1000 + 80);
+        return () => window.clearTimeout(id);
+    }, [isMobile, opening, dur]);
     // 쪽 두께(옆면 줄무늬) 폭 — 판지는 이것까지 감싼다
     const edgeL = Math.round(cur * 0.9);
     const edgeR = Math.round((last - cur) * 0.9);
@@ -663,7 +671,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
             {isMobile ? (
                 <div
                     ref={stageRef}
-                    className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", drag && "stage--drag", peek && "stage--peek")}
+                    className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", (cur === 0 || coverTurning || drag?.leaf === 0) && "stage--cover", drag && "stage--drag", peek && "stage--peek")}
                     {...handDrag}
                     style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: mStageLeft }}
                 >
@@ -676,6 +684,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                             className={leafClass(i)}
                             style={{ ...leafStyle(i), left: 0, width: mobileSize.w, height: mobileSize.h }}
                         >
+                            {/* 표지 판지: 표지 쪽과 함께 넘어간다(판지만 남고 속 쪽만 열려 보이지 않게) */}
+                            {i === 0 && <div className={cn("leafBoard", "leafBoard--front", "leafBoard--m")} aria-hidden />}
                             <div className={cn("face", "face--front")}>{renderPage(i)}</div>
                             <div className={cn("face", "face--back", "face--blank")} />
                         </div>

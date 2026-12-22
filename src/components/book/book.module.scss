@@ -592,6 +592,20 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .stage--mobile .leaf--cover .face--front {
     clip-path: none;
 }
+// 모바일 표지 판지 — 쪽보다 MOBILE_SQ(6px, book.tsx) 크게, 표지 장과 함께 넘어간다. 무대가 판지 가장자리를 자르지 않게 표지 동안만 넘침을 연다
+.stage--mobile.stage--cover {
+    overflow: visible;
+}
+.leafBoard.leafBoard--m {
+    top: -6px;
+    bottom: -6px;
+    right: -6px;
+    border-radius: 0 6px 6px 0;
+    &::after {
+        left: 6px !important;
+        width: 14px !important;
+    }
+}
 // 표지 쪽의 왼쪽 안쪽 선은 판지 테두리와 1px 옆에 나란히 서서 두 겹으로 보인다 — 모바일에선 판지 선 하나만
 .stage--mobile .pg--cover {
     box-shadow: none;
