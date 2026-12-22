@@ -187,6 +187,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     [class*="toggle__darkmode"] {
         height: 24px;
+        // 해·달 아이콘 그림은 빛살 끝까지 상자를 채워 글자보다 1px 남짓 높아 보인다 — 잉크 중심을 글자(안내·EN)에 맞춤
+        top: 1px;
         svg {
             width: 17px;
             stroke-width: 1.6;
