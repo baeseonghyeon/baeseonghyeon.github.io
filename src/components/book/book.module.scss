@@ -78,7 +78,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 /* 다크 모드 = 불 꺼진 책상: 바탕·나무 결은 어둡게, 종이는 밝게 */
 // 다크 모드 = 불 끈 방의 스탠드: 책 가운데로 둥근 빛이 떨어지고 바깥은 어둠
 :global(.dark-theme) .desk {
-    --lamp: var(--lamp-x, 50%) 47%;
+    --lamp: var(--lamp-x, 50%) 55%;
     // 책상 바탕: 판화 빗금(책 아래 층이라 글은 덮지 않는다) + 빛 중심에서 어두워지는 바닥
     background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 5px),
         radial-gradient(circle at var(--lamp), #57534b 0, #46433d 24vmax, #2a2825 36vmax, #121211 50vmax, #070707 70vmax);
@@ -99,7 +99,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         z-index: 5;
         pointer-events: none;
         background: radial-gradient(
-            ellipse 58vmax 48vmax at var(--lamp-x, 50%) 32%,
+            ellipse 58vmax 48vmax at var(--lamp-x, 50%) 40%,
             rgba(255, 226, 170, 0.06) 0 52%,
             rgba(0, 0, 0, 0.28) 52% 70%,
             rgba(0, 0, 0, 0.52) 70%
@@ -2075,4 +2075,17 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     * {
         pointer-events: none;
     }
+}
+
+// 갈피 탭(지금 장 말고): 글자를 바깥 끝에 맞춘다 — 연도 두 자리는 가로로 묶어 한 칸에
+.mtab:not(.mtab--on) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 0 3px !important;
+}
+.mtab__yr {
+    text-combine-upright: all;
+    -webkit-text-combine: horizontal;
+    letter-spacing: 0;
 }
