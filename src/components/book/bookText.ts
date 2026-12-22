@@ -3,7 +3,8 @@ import { Language } from "interface/enums";
 // 책 화면의 고정 문구 (한국어·영어·일본어)
 const TEXT = {
     name: { ko: "배성현", en: "Bae Seonghyeon", jp: "ペ・ソンヒョン" },
-    nameSub: { ko: "Bae Seonghyeon", en: "배성현", jp: "Bae Seonghyeon" },
+    nameSub: { ko: "테크리드 · 프로덕트 엔지니어", en: "Tech Lead · Product Engineer", jp: "テックリード／プロダクトエンジニア" },
+    early: { ko: "대학 시절 작업", en: "University years", jp: "大学時代の作品" },
     cover: { ko: "표지", en: "Cover", jp: "表紙" },
     // 브라우저 탭 제목·검색 설명
     docPortfolio: { ko: "포트폴리오", en: "Portfolio", jp: "ポートフォリオ" },
@@ -51,15 +52,15 @@ const TEXT = {
     swipe: { ko: "밀어서 넘기기", en: "Swipe to turn", jp: "スワイプでめくる" },
     play: { ko: "영상 재생", en: "Play video", jp: "動画を再生" },
     links: { ko: "링크", en: "Links", jp: "リンク" },
-    coffee: { ko: "커피챗", en: "Coffee chat", jp: "コーヒーチャット" },
+    coffee: { ko: "커피챗", en: "Coffee chat", jp: "カジュアル面談" },
     coffeeTitle: { ko: "커피 한 잔 할까요?", en: "Coffee, maybe?", jp: "コーヒーでもいかがですか" },
     coffeeBody: {
         ko: "만드는 서비스, 함께 일하는 방식, 개발 이야기 — 어떤 주제든 좋아요. 커피 한 잔 하며 편하게 이야기 나눠요.",
         en: "Products, teams, engineering — any topic is welcome. Let's have a relaxed chat over coffee.",
         jp: "プロダクト、チームの働き方、開発の話 — どんなテーマでも歓迎です。コーヒーを片手に気軽にお話ししましょう。",
     },
-    coffeeCta: { ko: "메일로 커피챗 청하기 →", en: "Ask for a coffee chat →", jp: "メールで申し込む →" },
-    coffeeSubject: { ko: "커피챗 요청", en: "Coffee chat", jp: "コーヒーチャットのお願い" },
+    coffeeCta: { ko: "메일로 커피챗 청하기 →", en: "Ask for a coffee chat →", jp: "カジュアル面談を申し込む →" },
+    coffeeSubject: { ko: "커피챗 요청", en: "Coffee chat", jp: "カジュアル面談のお願い" },
     close: { ko: "닫기", en: "Close", jp: "閉じる" },
     // 책상 물건 카드 — 물건이 무엇을 뜻하는지
     noteLabel: { ko: "연락처", en: "Contact", jp: "連絡先" },

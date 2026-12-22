@@ -929,41 +929,6 @@
         },
         {
             "title": {
-                "ko": "Suitup3D",
-                "en": "Suitup3D",
-                "jp": "Suitup3D"
-            },
-            "info": {
-                "date": "2025",
-                "category": [
-                    "Mobile"
-                ],
-                "role": [
-                    "Development"
-                ],
-                "stack": [
-                    "React Native",
-                    "Expo",
-                    "TypeScript",
-                    "Zustand",
-                    "TanStack Query"
-                ],
-                "team": {
-                    "ko": "RNSE",
-                    "en": "RNSE"
-                }
-            },
-            "description": {
-                "ko": "카지노 게임 플랫폼 모바일 앱을 개발했습니다.\nReact Native와 Expo로 크로스 플랫폼을 구축했습니다.\n실시간 게임 데이터 처리와 게임 애니메이션을 구현했습니다.",
-                "en": "Developed a mobile app for a casino game platform.\nBuilt a cross-platform solution with React Native and Expo.\nOptimized real-time game data processing and animations.",
-                "jp": "カジノゲームプラットフォームのモバイルアプリを開発しました。\nReact NativeとExpoでクロスプラットフォームを構築しました。\nリアルタイムゲームデータ処理とアニメーションを最適化しました。"
-            },
-            "link": [],
-            "thumbUrl": "",
-            "image": []
-        },
-        {
-            "title": {
                 "ko": "하루칠판",
                 "en": "Haru Kokuban",
                 "jp": "はる黒板"

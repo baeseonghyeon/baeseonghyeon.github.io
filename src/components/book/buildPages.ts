@@ -20,6 +20,7 @@ export type BookPageKind =
     | "workLeft"
     | "workRight"
     | "plates"
+    | "early"
     | "blank"
     | "contact"
     | "back";
@@ -35,7 +36,14 @@ export interface BookPage {
     layout?: PlateLayout;
     // 이어지는 글 쪽: 같은 글의 몇 번째 조각인지(0 = 첫 쪽)
     part?: number;
+    // 초기 작업 쪽: 한 쪽에 묶은 작업물들(최신순)과, 그 작업물들의 옛 주소(들어오면 이 쪽을 펼친다)
+    early?: WorkData[];
+    alias?: string[];
 }
+
+// 이 해까지 시작한 작업물은 「초기 작업」 한 쪽에 묶는다
+export const EARLY_UNTIL = 2020;
+export const isEarlyWork = (work: WorkData) => parseInt(work.info.date.slice(0, 4), 10) <= EARLY_UNTIL;
 
 // 도판 한 장(그림 또는 영상)
 export interface PlateItem {
@@ -106,9 +114,11 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
         { key: "skills", kind: "skills", route: "/profile" },
     ];
 
-    // 최신 작업물부터
+    // 최신 작업물부터. 초기 작업은 따로 모아 마지막에 한 쪽으로
     const ordered = works.slice(0).reverse();
+    const early = ordered.filter(isEarlyWork);
     ordered.forEach((work, i) => {
+        if (isEarlyWork(work)) return;
         const workNo = works.length - i;
         const workId = getWorkId(work);
         const route = `/works/${workId}`;
@@ -161,6 +171,25 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
         );
     });
 
+    if (early.length) {
+        const ids = early.map(getWorkId);
+        // 작업물처럼 왼쪽 쪽에서 시작(펼침면 왼쪽 쪽 키로 위치를 옮겨 잡기 때문에, 오른쪽에 두면 옛 주소로 들어올 때 엉뚱한 펼침면이 열렸다)
+        if (pages.length % 2 === 0) {
+            pages.push({ key: "pad-early", kind: "blank", route: `/works/${ids[0]}` });
+        }
+        // 펼침면 하나에 왼쪽 3개·오른쪽 나머지(빈 쪽 없이)
+        pages.push({
+            key: "early",
+            kind: "early",
+            route: `/works/${ids[0]}`,
+            alias: ids.map((id) => `/works/${id}`),
+            early: early.slice(0, 3),
+        });
+        if (early.length > 3) {
+            pages.push({ key: "early-2", kind: "early", route: `/works/${ids[0]}`, early: early.slice(3) });
+        }
+    }
+
     // 연락 = 왼쪽 쪽, 뒤표지 = 마지막 오른쪽 쪽
     if (pages.length % 2 === 0) {
         pages.push({ key: "pad-contact", kind: "blank", route: "/profile" });
@@ -200,5 +229,7 @@ export const pageOfRoute = (pages: BookPage[], route: string) => {
         );
         if (withHash >= 0) return withHash;
     }
-    return pages.findIndex((p) => p.route === path && p.kind !== "blank");
+    return pages.findIndex(
+        (p) => (p.route === path || p.alias?.includes(path)) && p.kind !== "blank",
+    );
 };

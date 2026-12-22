@@ -209,7 +209,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 </a>
             )}
 
-            {/* 안경 = 크게 보기 — PC 는 누르면 켜고 끈다 */}
+            {/* 안경 = 크게 보기 — 누르면 카드를 거치지 않고 바로 켜고 끈다(PC 는 올렸을 때 설명 카드만 뜬다) */}
             <button
                 type="button"
                 className={cn("obj", "obj--glasses", card === "glasses" && "is-open")}
@@ -217,14 +217,10 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 aria-pressed={reading}
                 aria-controls="desk-card"
                 {...trigger("glasses")}
-                {...(isMobile
-                    ? {}
-                    : {
-                          onClick: () => {
-                              setCard(null);
-                              onToggleReading();
-                          },
-                      })}
+                onClick={() => {
+                    setCard(null);
+                    onToggleReading();
+                }}
             >
                 <img src="/img/book/glasses.webp" alt="" />
             </button>

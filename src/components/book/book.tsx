@@ -40,12 +40,15 @@ const PW = 540;
 const PH = 700;
 const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
 const MOBILE_MAX = 767;
+// PC 책 양옆 물건 자리(책 배율 1 기준 px) — 장면 폭 = 책+탭 + 양옆 이 폭
+const DESK_SIDE = 300;
 const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
 const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
+const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
 const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
 const M_TABS = 30; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
@@ -133,6 +136,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [view, setView] = useState({ w: 1440, h: 900 }); // 데스크톱 책 위치 계산용 화면 크기
     const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
     const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
+    const uiScale = useRef(1); // 머리글·넘김 줄 배율(크게 보기 전 값을 유지)
     const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
     const [lampK, setLampK] = useState(1); // 다크 모드 빛 타원 배율 — 크게 보기로 책이 커진 만큼 빛도 키운다
     const [mobileRow, setMobileRow] = useState({ top: 52, row: 0, tabs: true, short: false }); // 모바일: 쪽 위치·아래 물건 줄 높이·갈피 탭 자리·키 작은 폰
@@ -181,31 +185,42 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             if (mobile) {
                 // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
                 // 자리가 모자라거나 크게 보기면 쪽을 화면 높이만큼 키운다
-                const w = Math.min(vw - 32, 460);
+                // 크게 보기는 세로만이 아니라 좌우도 화면 가까이까지 넓힌다
+                const w = reading ? Math.min(vw - 22, 560) : Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
                 const full = vh - 128;
                 // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
-                const ideal = Math.min(Math.round(w * 1.75), full - 116 - M_TABS); // 글이 많은 쪽도 담기게 세로로 넉넉히
+                // 쪽 넘김 줄을 없앴으니(2026-12-22) 머리글(52) 아래부터 물건 줄(M_OBJ) 위까지를 책·갈피가 쓴다
+                const room = vh - 52 - M_OBJ;
+                const ideal = Math.min(Math.round(w * 1.75), room - M_TABS - 8); // 글이 많은 쪽도 담기게 세로로 넉넉히
                 const fits = !reading && ideal >= w * 1.2;
                 // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다(크게 보기만 접는다)
-                const tabs = !reading;
+                // 크게 보기에서도 갈피 탭은 남긴다 — 지금 어느 쪽인지 보이게
+                const tabs = true;
                 // 키 작은 폰: 앞 쪽·다음 쪽 글자를 빼고(밀기·가장자리·왼쪽 조각·갈피로 넘긴다) 쪽 번호만 맨 아래 작게,
                 // 그 자리(탐색줄 높이 중 SHORT_ROW)에 물건을 작게 놓는다 — 쪽 크기는 그대로
                 const short = !fits && tabs;
-                const row = fits ? Math.min(full - ideal - M_TABS, 130) : short ? SHORT_ROW : 0;
+                const row = fits ? M_OBJ : short ? SHORT_ROW : 0;
                 const h = fits ? ideal : full - (tabs ? M_TABS : 0);
                 setMobileSize({ w, h });
-                setMobileRow({ top: 52 + Math.max(0, (full - h - row - (tabs ? M_TABS : 0)) / 2), row, tabs, short });
+                // 남는 높이는 머리글과 물건 줄 사이 가운데로 나눠 책을 내린다(갈피 아래에 빈 띠가 남지 않게)
+                const top = fits
+                    ? 52 + Math.max(0, (room - h - M_TABS) / 2)
+                    : 52 + Math.max(0, (full - h - row - (tabs ? M_TABS : 0)) / 2);
+                setMobileRow({ top, row, tabs, short });
                 setLampK(1);
                 return;
             }
             const span = PW * 2 + TAB_W * 2; // 양쪽 색인 탭까지 포함한 책 폭
             // 책은 늘 가운데. 양옆에 물건 자리가 남으면 물건을 다 펼치고, 모자라면 쪽지만 살짝 보이게
             // 양옆에 물건 놓을 여백(150px)을 남기도록 책을 조금 줄이되, 글이 작아지지 않게 0.85배까지만
+            // 큰 화면에서도 책과 양옆 물건 자리(DESK_SIDE)를 한 장면으로 보고 그 비율대로 키운다 —
+            // 책만 1.15배에서 멈추면 큰 화면에선 물건이 책에서 멀고 작아 보였다(2026-12-22)
+            // 세로로 긴 태블릿(아이패드 세로 등)은 물건을 책 위아래에 두므로 양옆 여백 없이 폭을 거의 다 쓴다
+            const tall = vw / vh <= 0.8;
             const next = Math.min(
                 (vh - 150) / PH,
-                1.15,
-                Math.max(0.85, (vw - 300) / span),
-                (vw - 64) / (span + 40),
+                tall ? (vw - 24) / span : Math.max(0.85, Math.min((vw - 300) / span, vw / (span + DESK_SIDE * 2))),
+                tall ? (vw - 24) / span : (vw - 64) / (span + 40),
             );
             if (reading) {
                 // 크게 보기: 물건 자리 없이 화면에 꽉 차게. 빛 타원도 책이 커진 만큼 키운다
@@ -246,7 +261,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 처음 펼친 자리·주소. 그 펼침면에 머무는 동안은 들어온 주소를 그대로 둔다
     // (예: /profile 로 들어오면 차례·소개 펼침이지만 주소는 /profile 유지)
-    const landing = useRef<{ at: number; route: string } | null>(null);
+    const landing = useRef<{ at: number; route: string; key?: string } | null>(null);
 
     // 데스크톱 ↔ 모바일 전환 시 같은 쪽 유지(아래 효과). 처음 펼칠 때 쓴 화면 종류도 여기 적는다
     const prevMobile = useRef(isMobile);
@@ -261,7 +276,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         prevMobile.current = isMobile; // 이 화면 종류로 펼쳤으니 아래 전환 효과가 다시 바꾸지 않게
         const p = Math.max(0, pageOfRoute(pages, initialRoute + window.location.hash));
         const at = isMobile ? mIndexOf(p) : spreadOfPage(p);
-        landing.current = { at, route: pages[p].route };
+        landing.current = { at, route: pages[p].route, key: pages[p].key };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
@@ -518,7 +533,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (lift)
             return {
                 // 숨쉬기도 가장자리에 올렸을 때만큼 연다(작게 열면 눈에 띄지 않는다) — 숨쉬기는 조금 천천히
-                ...coverTurn(i, flipped ? -174 : isMobile ? -14 : -20),
+                // 안쪽 쪽은 표지의 70% 만 든다 — 얇은 종이가 표지만큼 들리면 과해 보였다(2026-12-22)
+                ...coverTurn(i, flipped ? (i === 0 ? -174 : -175.8) : (isMobile ? -14 : -20) * (i === 0 ? 1 : 0.7)),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
                 // 내려앉을 땐 열릴 때보다 조금 더 천천히(급하게 닫혀 보이지 않게)
                 transition: peek
@@ -595,6 +611,9 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             i === 0 && !isMobile && "leaf--cover",
             k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
+            // 들린 장 아래로 드러나는 뒷 쪽은 종이색을 조금 진하게(들린 앞 장은 그대로)
+            !drag && (peek === "next" || nudge) && i === cur + 1 && "leaf--underF",
+            !drag && peek === "prev" && i === cur - 2 && "leaf--underB",
         );
     };
     // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
@@ -621,6 +640,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     label: getLocalizedText(p.work!.title, language),
                     sub: p.work!.info.date,
                 });
+            if (p.key === "early") {
+                const years = pages.filter((q) => q.kind === "early").flatMap((q) => q.early!).map((w) => w.info.date.slice(0, 4)).sort();
+                list.push({ spread: spreadOfPage(i), page: i, label: t("early", language), sub: `${years[0]}-${years[years.length - 1]}` });
+            }
             if (p.kind === "contact") list.push({ spread: spreadOfPage(i), page: i, label: t("contact", language) });
         });
         return list;
@@ -807,10 +830,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             if (Array.from(keys).every((k) => (parts[k] ?? 1) === (deskParts[k] ?? 1))) return;
             const next = buildPages(works, parts);
             const old = pagesRef.current;
-            const map = (s: number) => spreadOfPage(pageIndexLike(next, old[s <= 0 ? 0 : s * 2 - 1]));
+            // 처음 펼친 자리는 들어온 쪽(키)으로 다시 찾는다 — 펼침면 왼쪽 쪽으로 옮기면 그 쪽이 오른쪽에 있던 경우 한 펼침면 어긋났다
+            const land = landing.current;
+            const landIdx = land?.key ? next.findIndex((p) => p.key === land.key) : -1;
+            const map = (s: number) =>
+                land && landIdx >= 0 && s === land.at
+                    ? spreadOfPage(landIdx)
+                    : spreadOfPage(pageIndexLike(next, old[s <= 0 ? 0 : s * 2 - 1]));
             setDeskParts(parts);
-            if (landing.current) landing.current = { ...landing.current, at: map(landing.current.at) };
             setPos(({ cur: c, from: f0 }) => ({ cur: map(c), from: map(f0) }));
+            if (land) landing.current = { ...land, at: map(land.at) };
         };
         const id = window.setTimeout(measure, 80);
         document.fonts?.ready.then(() => window.setTimeout(measure, 0));
@@ -1040,6 +1069,13 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     "--lamp-x": `calc(50% + ${shiftX}px)`,
                     "--lamp-k": lampK,
                     "--obj-s": objScale,
+                    // PC 물건은 책 기준으로 놓고 책과 같은 비율로 키운다(scss .objs:not(.objs--mobile))
+                    "--bs": scale,
+                    // 머리글·아래 넘김 줄 배율: 큰 화면에서 책이 커진 만큼(크게 보기 배율은 따르지 않는다). 모바일·작은 화면은 1
+                    "--ui": isMobile || reading ? uiScale.current : (uiScale.current = Math.max(1, scale)),
+                    "--bw": `${((PW * 2 + TAB_W * 2) * scale) / 2}px`,
+                    "--bh": `${(PH * scale) / 2}px`,
+                    "--cx": `${shiftX}px`,
                     "--m-top": `${mobileRow.top}px`,
                     "--m-h": `${mobileSize.h}px`,
                     "--m-row": `${mobileRow.row}px`,

@@ -146,6 +146,12 @@ const BookPageContent = (props: Props) => {
         page.kind === "workLeft",
     );
 
+    // 초기 작업 연도 범위 (예: 2018 — 2020)
+    const earlyYears = (() => {
+        const ys = pages.filter((p) => p.kind === "early").flatMap((p) => p.early ?? []).map((w) => w.info.date.slice(0, 4)).sort();
+        return ys.length ? `${ys[0]} — ${ys[ys.length - 1]}` : "";
+    })();
+
     switch (page.kind) {
         case "cover": {
             // 표지는 책 부제목처럼 짧게 — 긴 소개 문장은 소개 쪽 첫 줄에 그대로 둔다
@@ -170,9 +176,11 @@ const BookPageContent = (props: Props) => {
         }
 
         case "contents": {
+            const earlyPage = pages.findIndex((p) => p.kind === "early");
             const workLefts = pages
                 .map((p, i) => ({ p, i }))
-                .filter(({ p }) => p.kind === "workLeft");
+                // 이어지는 글 쪽(part)은 같은 작업물이라 차례에 한 번만
+                .filter(({ p }) => p.kind === "workLeft" && !p.part);
             let lastYear = "";
             return (
                 <div className={cn("pg", "pg--flow")}>
@@ -227,7 +235,55 @@ const BookPageContent = (props: Props) => {
                                 </Fragment>
                             );
                         })}
+                        {earlyPage >= 0 && (
+                            <>
+                                <div className={cn("toc__year")}>{earlyYears}</div>
+                                <a
+                                    href={hrefOfRoute(pages[earlyPage].route)}
+                                    className={cn("toc__row")}
+                                    onClick={(e) => followInBook(e, () => onGo(earlyPage))}
+                                >
+                                    <span className={cn("toc__title")}>{t("early", language)}</span>
+                                    <span className={cn("leader")} />
+                                    <span className={cn("toc__page")}>{num(earlyPage)}</span>
+                                </a>
+                            </>
+                        )}
                     </div>
+                    </Flow>
+                </div>
+            );
+        }
+
+        case "early": {
+            // 초기 작업: 작업마다 이름·연도, 한 줄 설명, 쓴 기술만
+            return (
+                <div className={cn("pg", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
+                        {/* 이어지는 오른쪽 쪽은 제목 없이 목록만 */}
+                        {page.key === "early" && <h2 className={cn("pg__title")}>{t("early", language)}</h2>}
+                        {page.key === "early" && <div className={cn("pg__hint")}>{earlyYears}</div>}
+                        <div className={cn("early")}>
+                            {page.early!.map((w) => (
+                                <div className={cn("early__item")} key={w.title.en}>
+                                    {/* 작은 대표 사진(썸네일 → 첫 그림 → 영상 표지) */}
+                                    <div className={cn("early__thumb")}>
+                                        {isNear && workCover(w) && (
+                                            <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
+                                        )}
+                                    </div>
+                                    <div className={cn("early__body")}>
+                                    <div className={cn("row")}>
+                                        <span>{L(w.title)}</span>
+                                        <span className={cn("leader")} />
+                                        <span className={cn("row__meta")}>{w.info.date}</span>
+                                    </div>
+                                    <p className={cn("early__desc")}>{L(w.description).split("\n")[0]}</p>
+                                    <div className={cn("early__stack")}>{w.info.stack.join(" · ")}</div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     </Flow>
                 </div>
             );
@@ -236,12 +292,15 @@ const BookPageContent = (props: Props) => {
         case "about": {
             const lead = profileText("bae-seonghyeon");
             const about = profileText("about");
+            const where = profileText("location");
             return (
                 <div className={cn("pg", "pg--flow")}>
                     <Flow part={part} pageIndex={self}>
                         <h2 className={cn("pg__title")}>{t("about", language)}</h2>
                         {lead && <p className={cn("about__lead")}>{L(lead)}</p>}
                         {about && <p className={cn("body")}>{L(about)}</p>}
+                        {/* 사는 곳 — 소개 글 아래 따로 작은 단락으로 */}
+                        {where && <p className={cn("about__where")}>{L(where)}</p>}
                     </Flow>
                 </div>
             );
