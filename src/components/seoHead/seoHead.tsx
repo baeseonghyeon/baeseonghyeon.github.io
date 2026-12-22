@@ -78,6 +78,7 @@ const SeoHead = (props: SeoHeadProps) => {
             <Head>
                 <title>{pageTitle}</title>
                 <meta name="description" content={pageDescription} />
+                {isNotFound && <meta name="robots" content="noindex" />}
                 {url && <link rel="canonical" href={url} />}
                 {/* 같은 쪽의 다른 언어 주소 — 검색엔진이 언어별로 알맞은 주소를 보여 주게. 기본(x-default)은 한국어 */}
                 {!isNotFound &&

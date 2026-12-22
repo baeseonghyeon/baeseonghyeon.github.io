@@ -4,8 +4,6 @@ import { useRecoilState } from "recoil";
 import { darkModeState, languageState } from "recoil/ui";
 import styles from "./darkModeLanguageToggle.module.scss";
 import { FiSun, FiMoon } from "react-icons/fi";
-import moment from "moment";
-import "moment/locale/ko";
 import { Language } from "interface/enums";
 import {
     darkModeStateCookieKey,
@@ -20,6 +18,10 @@ const cn = cb.bind(styles);
 
 // 전역 플래그로 최초 1회만 초기화 (페이지 이동 시에도 유지)
 let hasInitialized = false;
+
+// 화면 읽기용 단추 이름
+const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
+const NEXT_LABEL = { ko: "EN — Switch to English", en: "JP — 日本語に切り替える", jp: "KO — 한국어로 바꾸기" };
 
 const DarkModeLanguageToggle: NextPage = () => {
     const [darkMode, setDarkMode] = useRecoilState(darkModeState);
@@ -103,7 +105,7 @@ const DarkModeLanguageToggle: NextPage = () => {
         if (!hasInitialized) {
             // 다크모드 초기화
             const darkModeCookie = getCookie(darkModeStateCookieKey);
-            if (darkModeCookie !== null) {
+            if (darkModeCookie !== null && darkModeCookie !== undefined) {
                 setDarkMode(darkModeCookie === "true");
             } else {
                 // 쿠키가 없으면 시스템 설정 사용
@@ -133,9 +135,12 @@ const DarkModeLanguageToggle: NextPage = () => {
     return (
         <div className={cn("container", !isInitialized && "hidden")}>
             <span className={cn("toggle__container")}>
-                <span
+                <button
+                    type="button"
                     className={cn("toggle__wrapper")}
                     onClick={toggleDarkMode}
+                    aria-label={DARK_LABEL[language]}
+                    aria-pressed={!!darkMode}
                 >
                     <span
                         className={cn(
@@ -146,10 +151,12 @@ const DarkModeLanguageToggle: NextPage = () => {
                     >
                         {darkMode ? <FiSun size="20" /> : <FiMoon size="20" />}
                     </span>
-                </span>
-                <span
+                </button>
+                <button
+                    type="button"
                     className={cn("toggle__wrapper")}
                     onClick={toggleLanguage}
+                    aria-label={NEXT_LABEL[language]}
                 >
                     <span
                         className={cn(
@@ -160,7 +167,7 @@ const DarkModeLanguageToggle: NextPage = () => {
                     >
                         {languageLabel}
                     </span>
-                </span>
+                </button>
             </span>
         </div>
     );

@@ -7,7 +7,7 @@ import { BookStaticProps, bookStaticProps } from "libs/bookStaticData";
 const Profile: NextPage<BookStaticProps> = ({ initialProfile, initialWorks }) => {
     return (
         <>
-            <SeoHead title="Profile" />
+            <SeoHead title={{ ko: "소개", en: "About", jp: "自己紹介" }} />
             <Book initialRoute="/profile" initialProfile={initialProfile} initialWorks={initialWorks} />
         </>
     );

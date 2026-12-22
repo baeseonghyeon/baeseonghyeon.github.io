@@ -242,7 +242,10 @@ $lamp-hatch: false;
     }
     // 연락처 쪽지는 읽혀야 하니 그림자 위로
     .obj--note {
-        z-index: 2;
+        z-index: 6; // 등불 그늘(.lamp, 5)보다 위
+    }
+    .readingOff {
+        color: #ddd !important;
     }
     .obj:focus-visible {
         outline-color: #ddd;
@@ -466,7 +469,8 @@ $lamp-hatch: false;
     .obj--note {
         bottom: -96px;
         --rot: -4deg;
-        &:hover,
+        // 손가락은 hover 가 남으니 연 때만 올라온다
+        &.is-open,
         &:focus-within {
             z-index: 20;
             bottom: -26px;
@@ -499,8 +503,14 @@ $lamp-hatch: false;
         img {
             width: 100%;
         }
+        // 손가락은 올리기(hover)·누르는 중(:active)이 남아 PC 몸짓이 먼저 나왔다가 열림 몸짓으로 다시 움직여
+        // 두세 번 덜컥였다 — 모바일은 열림(is-open) 하나로만 움직인다
+        &:hover,
+        &:focus-visible,
+        &:active {
+            transform: rotate(var(--rot, 0deg));
+        }
         // 누른 물건은 맨 위로 — 옆 물건(안경 등)에 가리지 않게
-        &:active,
         &.is-open {
             translate: 0 0;
             z-index: 20;
@@ -529,7 +539,7 @@ $lamp-hatch: false;
         bottom: -8px;
         width: 38%;
         --rot: 0deg;
-        &.is-open {
+        &.obj.is-open {
             transform: rotate(-8deg);
         }
     }
@@ -1052,6 +1062,17 @@ $lamp-hatch: false;
 }
 .leaf--fwd .face::after {
     animation: turn-shade-fwd var(--turn-dur) ease-in-out var(--turn-delay) both;
+}
+// 여러 장을 한꺼번에 넘길 때 스쳐 가는 빈 장은 움직이는 그늘 대신 고정 음영을 종이에 바로 그린다 —
+// 움직이는 그늘은 장마다 그림 층이 하나씩 더 생겨 메모리를 크게 먹었다
+.leaf--fwd.leaf--blank .face::after {
+    animation: none;
+}
+.leaf--fwd.leaf--blank .face--front {
+    background-image: linear-gradient(to right, rgba(34, 34, 34, 0.2), rgba(34, 34, 34, 0.07) 60%, rgba(34, 34, 34, 0.14));
+}
+.leaf--fwd.leaf--blank .face--back {
+    background-image: linear-gradient(to left, rgba(34, 34, 34, 0.2), rgba(34, 34, 34, 0.05) 60%, rgba(34, 34, 34, 0.12));
 }
 // 되넘길 때(덮을 때)는 그늘을 드리우지 않는다 — 표지 전체가 회색으로 짙게 덮여 보였다
 .leaf--back .face::after {
@@ -2172,8 +2193,33 @@ $lamp-hatch: false;
         }
         .toc,
         .rows,
-        .skills {
+        .skills,
+        .early {
             display: block;
+        }
+        // 대학 시절 작업: 사파리는 flex·grid 를 쪽 사이에서 나누지 못해 목록이 통째로 다음 쪽으로 넘어갔다 —
+        // 보통 글 흐름으로 풀고 사진은 왼쪽에 띄워, 넘치는 줄부터 다음 쪽으로 이어지게 한다
+        .early__item {
+            display: block;
+            position: relative;
+            break-inside: auto;
+            padding-left: 78px;
+            + .early__item {
+                margin-top: 10px;
+            }
+            .row {
+                break-after: avoid;
+            }
+        }
+        .early__thumb {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        .early__desc,
+        .early__stack {
+            orphans: 1;
+            widows: 1;
         }
         .toc__row,
         .row,
@@ -2252,7 +2298,7 @@ $lamp-hatch: false;
     display: block;
     margin: 0 auto;
     writing-mode: vertical-rl;
-    text-orientation: mixed;
+    text-orientation: upright; // 영어 머리글자가 옆으로 눕지 않게
     white-space: nowrap;
     line-height: 1;
     letter-spacing: 0.02em;
@@ -2385,7 +2431,8 @@ $lamp-hatch: false;
 .stage--mobile {
     z-index: 4;
     overflow: visible;
-    clip-path: inset(0 0 -160px 0);
+    // 위도 자르지 않는다 — 넘어가는 장은 들리면서 원근으로 위아래가 커져 윗변에서 잘렸다(왼쪽만 넘긴 장을 숨기려 자른다)
+    clip-path: inset(-200px 0 -160px 0);
 }
 .stage--mobile.stage--cover {
     clip-path: none;
@@ -2438,6 +2485,15 @@ $lamp-hatch: false;
 .desk--zoom .stage--mobile .pg {
     overflow: hidden;
 }
+// 모바일: 넘어가는·끄는 장은 네 변 모두 쪽 아래 선과 같은 연한 선 — 멈춰 있을 땐 밑 종이 더미가 경계가 되지만
+// 들리면 흰 쪽 위 흰 장이라 위·왼쪽 경계가 사라졌다
+.stage--mobile .leaf--moving > .face {
+    outline: 1px solid rgba(34, 34, 34, 0.22);
+    outline-offset: -1px;
+}
+.stage--mobile .leaf--moving > .leafBoard ~ .face--front {
+    outline: none; // 표지 앞면은 판지가 가장자리
+}
 // 모바일 표지 장(판지 붙은 장)에는 쪽 아래 선을 긋지 않는다
 .stage--mobile .leafBoard ~ .face--front::before {
     display: none;
@@ -2455,9 +2511,20 @@ $lamp-hatch: false;
 }
 // 모바일은 아래 쪽 넘김 줄(앞 쪽·쪽 번호·다음 쪽)을 두지 않는다 — 그 자리에 물건이 걸친다
 @include book-mobile {
+    // 화면에서만 숨긴다 — 화면 읽기 기능으로는 앞·다음 쪽 단추를 쓸 수 있게
     .stage--mobile ~ .nav,
     .desk .nav {
-        display: none;
+        display: block;
+        position: absolute;
+        left: 0;
+        right: auto;
+        bottom: 0;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 // 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
@@ -2551,7 +2618,7 @@ $lamp-hatch: false;
     .obj--pen {
         --rot: 28deg;
         width: calc(340 * var(--u));
-        left: calc(var(--L) - 360 * var(--u));
+        left: max(calc(-220 * var(--u)), calc(var(--L) - 360 * var(--u))); // 가로 태블릿에서 화면 밖으로 다 나가지 않게
         top: calc(var(--T) + 250 * var(--u));
     }
     // 쪽지는 연락처 글씨까지 함께 커지게 통째로 키운다(왼쪽 아래 모서리 기준)
@@ -2623,9 +2690,14 @@ $lamp-hatch: false;
             bottom: -150px;
         }
         .chat--pen {
-            left: calc(var(--R) - 330 * var(--u));
+            left: min(calc(var(--R) - 330 * var(--u)), calc(100% - 358px)); // 오른쪽이 잘리지 않게
             top: calc(var(--T) - 40 * var(--u));
         }
+    }
+    // 왼쪽 아래 쪽지와 「앞 쪽」 단추가 겹치지 않게 넘김 줄을 오른쪽으로
+    .nav {
+        justify-content: flex-end;
+        padding-right: 28px;
     }
 }
 
@@ -2649,11 +2721,25 @@ $lamp-hatch: false;
 
 // 지금 펼친 곳에서 먼 장은 그리지 않는다(갈피 탭만 남긴다) — 장마다 입체 층을 그려 두면
 // 사파리가 다크 모드 전환·확대 때 메모리가 모자라 새로고침됐다. 넘기는 장·들리는 장·그 밑 장은 그대로 그린다.
-// 갈피는 PC(.tab)·모바일(.mtab, 쪽 면 안에 붙어 있다) 둘 다 남긴다
+// 모바일 갈피(.mtab)는 먼 장에서 면 밖(장 바로 아래)에 그려 숨은 면이 층을 잡지 않게 한다(book.tsx)
 .leaf--far > .face {
     visibility: hidden;
 }
-.leaf--far .tab,
-.leaf--far .mtab {
+.leaf--far .tab {
     visibility: visible;
+}
+.leaf--far > .mtab {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+// 기기에서 「동작 줄이기」를 켰으면 움직임을 없앤다
+@media (prefers-reduced-motion: reduce) {
+    .desk,
+    .desk * {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+    }
 }

@@ -1,8 +1,9 @@
 import cb from "classnames/bind";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProfileDTO } from "interface/dto/profile";
 import { Language } from "interface/enums";
 import { getLocalizedText } from "libs/languageHelper";
+import { safeUrl } from "libs/safeUrl";
 import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
 import styles from "./book.module.scss";
@@ -321,7 +322,7 @@ const BookPageContent = (props: Props) => {
                             <div className={cn("row")} key={i}>
                                 {item.url ? (
                                     <a
-                                        href={item.url}
+                                        href={safeUrl(item.url)}
                                         target="_blank"
                                         rel="noreferrer"
                                     >
@@ -447,7 +448,7 @@ const BookPageContent = (props: Props) => {
                                 <dt>{t("links", language)}</dt>
                                 <dd className={cn("facts__links")}>
                                     {work.link.map((link) => (
-                                        <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                                        <a key={link.url} href={safeUrl(link.url)} target="_blank" rel="noreferrer">
                                             {link.name ? L(link.name) : link.type} ↗
                                         </a>
                                     ))}
@@ -520,7 +521,7 @@ const BookPageContent = (props: Props) => {
                         {list?.listData.map((item, i) => (
                             <a
                                 key={i}
-                                href={item.url}
+                                href={safeUrl(item.url)}
                                 target="_blank"
                                 rel="noreferrer"
                             >
@@ -558,4 +559,5 @@ const BookPageContent = (props: Props) => {
     }
 };
 
-export default BookPageContent;
+// 책장을 끄는 동안(움직일 때마다) 60쪽 내용을 다시 그리지 않게 — 받는 값이 같으면 건너뛴다
+export default memo(BookPageContent);

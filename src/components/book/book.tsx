@@ -6,7 +6,6 @@ import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLa
 import useDarkMode from "hooks/useDarkMode";
 import { ProfileDTO } from "interface/dto/profile";
 import { WorkData } from "interface/dto/work";
-import { fetchProfile, fetchWork } from "libs/firestore";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
 import { withLang } from "libs/langRoute";
@@ -168,13 +167,18 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     if (nudge) nudgeSeen.current = true;
     const turns = useRef(0);
 
-    // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다
+    // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다.
+    // 읽는 데 쓰는 코드가 커서 첫 화면 묶음에 넣지 않고 따로 받는다
     useEffect(() => {
-        fetchProfile()
-            .then((p) => setProfile((prev) => (sameData(prev, p) ? prev : p)))
-            .catch(() => undefined);
-        fetchWork()
-            .then((w) => setWorks((prev) => (sameData(prev, w.data) ? prev : w.data)))
+        import("libs/firestore")
+            .then(({ fetchProfile, fetchWork }) => {
+                fetchProfile()
+                    .then((p) => setProfile((prev) => (sameData(prev, p) ? prev : p)))
+                    .catch(() => undefined);
+                fetchWork()
+                    .then((w) => setWorks((prev) => (sameData(prev, w.data) ? prev : w.data)))
+                    .catch(() => undefined);
+            })
             .catch(() => undefined);
     }, []);
 
@@ -188,16 +192,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             setIsMobile(mobile);
             if (mobile) {
                 // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
-                // 자리가 모자라거나 크게 보기면 쪽을 화면 높이만큼 키운다
-                // 크게 보기는 세로만이 아니라 좌우도 화면 가까이까지 넓힌다
-                const w = reading ? Math.min(vw - 22, 560) : Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
+                // 자리가 모자라면 쪽을 화면 높이만큼 키운다.
+                // 크게 보기도 쪽 크기는 그대로다 — 종이를 키우면 글이 다시 흘러 쪽 수·구성이 달라졌다. 책째 확대만 한다(아래 mZoom)
+                const w = Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
                 const full = vh - 128;
                 // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
                 // 쪽 넘김 줄을 없앴으니(2026-12-22) 머리글(52) 아래부터 물건 줄(M_OBJ) 위까지를 책·갈피가 쓴다
                 const room = vh - 52 - M_OBJ;
                 const ideal = Math.min(Math.round(w * 1.75), room - M_TABS - 8); // 글이 많은 쪽도 담기게 세로로 넉넉히
-                const fits = !reading && ideal >= w * 1.2;
-                // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다(크게 보기만 접는다)
+                const fits = ideal >= w * 1.2;
+                // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다
                 // 크게 보기에서도 갈피 탭은 남긴다 — 지금 어느 쪽인지 보이게
                 const tabs = true;
                 // 키 작은 폰: 앞 쪽·다음 쪽 글자를 빼고(밀기·가장자리·왼쪽 조각·갈피로 넘긴다) 쪽 번호만 맨 아래 작게,
@@ -205,7 +209,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 const short = !fits && tabs;
                 const row = fits ? M_OBJ : short ? SHORT_ROW : 0;
                 const h = fits ? ideal : full - (tabs ? M_TABS : 0);
-                setMobileSize({ w, h });
+                setMobileSize((p) => (p.w === w && p.h === h ? p : { w, h })); // 같으면 그대로 — 크게 보기를 켤 때 쪽을 다시 재지 않는다
                 // 남는 높이는 머리글과 물건 줄 사이 가운데로 나눠 책을 내린다(갈피 아래에 빈 띠가 남지 않게)
                 const top = fits
                     ? 52 + Math.max(0, (room - h - M_TABS) / 2)
@@ -228,7 +232,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             );
             if (reading) {
                 // 크게 보기: 물건 자리 없이 화면에 꽉 차게. 빛 타원도 책이 커진 만큼 키운다
-                const big = Math.min((vw - 48) / span, (vh - 110) / PH, 1.5);
+                // 세로 태블릿은 이미 폭을 다 쓰고 있어, 여백 차이로 오히려 작아지지 않게 한다
+                const big = Math.max(next, Math.min((vw - 60) / span, (vh - 110) / PH, 1.5));
                 setScale(big);
                 setLampK(big / next);
                 setShiftX(0);
@@ -249,7 +254,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 데스크톱: 작업 설명이 몇 쪽에 걸치는지(잰 값, 작업 id → 쪽 수). 넘치면 이어지는 쪽을 끼운다(모바일은 아래 flowParts 로 따로 나눈다)
     const [deskParts, setDeskParts] = useState<Record<string, number>>({});
-    const pages: BookPage[] = useMemo(() => buildPages(works, isMobile ? undefined : deskParts), [works, isMobile, deskParts]);
+    const pages: BookPage[] = useMemo(() => buildPages(works, isMobile ? undefined : deskParts, isMobile), [works, isMobile, deskParts]);
     const pagesRef = useRef(pages);
     const spreadCount = Math.floor((pages.length + 1) / 2); // 데스크톱 펼침면 수
     // 모바일: 글 쪽마다 몇 조각으로 나눌지(잰 값), 조금만 넘쳐 간격을 좁혀 한 쪽에 담는 쪽
@@ -280,13 +285,17 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         prevMobile.current = isMobile; // 이 화면 종류로 펼쳤으니 아래 전환 효과가 다시 바꾸지 않게
         const p = Math.max(0, pageOfRoute(pages, initialRoute + window.location.hash));
         const at = isMobile ? mIndexOf(p) : spreadOfPage(p);
-        landing.current = { at, route: pages[p].route, key: pages[p].key };
+        // 여러 작업이 한 쪽에 모인 대학 시절 작업은 쪽 주소가 첫 작업 것이라, 들어온 주소를 그대로 둔다
+        const route = pages[p].alias?.includes(initialRoute) ? initialRoute : pages[p].route;
+        landing.current = { at, route, key: pages[p].key };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
     const [boot, setBoot] = useState<"hide" | "in" | "done">("hide");
+    const [calm, setCalm] = useState(false);
+    useEffect(() => setCalm(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches), []);
     useEffect(() => {
         if (boot !== "hide") return;
         let alive = true;
@@ -361,6 +370,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (land && pos.cur === land.at) {
             // 404: 표지에 머무는 동안은 잘못 들어온 주소를 그대로 둔다(주소를 확인·복사할 수 있게)
             if (!notFound) syncUrl(land.route, language);
+            return; // 제목도 그 주소의 것(SeoHead 가 언어별로 그린다)을 그대로 둔다
         } else {
             landing.current = null;
             syncUrl(mainPage.route, language);
@@ -375,6 +385,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                       ? "contents"
                       : mainPage.kind === "contact"
                       ? "contact"
+                      : mainPage.kind === "early"
+                      ? "early"
                       : "about",
                   language,
               );
@@ -481,9 +493,15 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     }, [pos.cur, last, zoom, card, reading, !!drag, isMobile]);
 
     const deskDown = useRef(false);
+    const deskOverlay = useRef(false);
+    // 빈 책상: 책상·카메라 층 자체, 또는 모바일 물건 줄의 물건 사이 빈 곳(물건 줄 상자 자체가 눌린 경우)
+    const isDeskTarget = (target: EventTarget, desk: EventTarget) =>
+        target === desk || target === camRef.current || (target as Element).classList?.contains(cn("objs--mobile"));
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            // Alt+← (뒤로 가기) 같은 브라우저 단축키는 건드리지 않는다
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             if (zoom) {
                 if (e.key === "Escape") setZoom(null);
                 if (e.key === "ArrowRight") zoomStep(1);
@@ -512,8 +530,19 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const dist = Math.abs(cur - from) || 1;
     // 한 장은 천천히 들어 올렸다 내려놓듯, 여러 장은 촤르륵 빠르게
     // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
-    const step = isMobile ? 0 : Math.min(0.12, 0.8 / dist);
-    const dur = isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
+    // 기기에서 「동작 줄이기」를 켰으면 넘김 연출 없이 바로 바뀐다
+    const step = isMobile || calm ? 0 : Math.min(0.12, 0.8 / dist);
+    const dur = calm ? 0.01 : isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
+    // 다 넘어가면 「넘기는 중」을 푼다 — 풀지 않으면 멀리 건너뛴 뒤 사이의 장 수십 장이 다음에 넘길 때까지
+    // 모두 그려진 채 남아, 이어서 크게 보기·다크 모드를 누르면 사파리가 메모리가 모자라 새로고침됐다
+    useEffect(() => {
+        if (cur === from) return;
+        const id = window.setTimeout(
+            () => setPos((p) => (p.cur === cur && p.from === from ? { cur, from: cur } : p)),
+            (step * (dist - 1) + dur) * 1000 + 150,
+        );
+        return () => window.clearTimeout(id);
+    }, [cur, from, step, dist, dur]);
     const turnOrder = (i: number) => {
         if (cur > from && i >= from && i < cur) return i - from;
         if (cur < from && i >= cur && i < from) return from - 1 - i;
@@ -599,6 +628,19 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const mEdgeR = cur === 0 ? 0 : edgeW(mpages.length - 1 - cur);
     const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
     const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
+    // 모바일 크게 보기: 쪽 나눔은 그대로 두고 책(판지·쪽·갈피)을 통째로 확대한다. 좌우는 쪽이 화면 끝 4px 까지,
+    // 아래는 「크게 보기 끄기」 단추(64px) 위까지 — 남는 높이는 가운데로
+    const mZoom = (() => {
+        if (!isMobile || !reading) return undefined;
+        const tabsH = mobileRow.tabs ? M_TABS : 0;
+        const room = view.h - 52 - 64;
+        const z = Math.max(1, Math.min(1.5, (view.w - 8) / mobileSize.w, room / (mobileSize.h + tabsH)));
+        const top = 52 + Math.max(0, (room - (mobileSize.h + tabsH) * z) / 2);
+        return {
+            transform: `translateY(${Math.round(top - mobileRow.top)}px) scale(${z})`,
+            transformOrigin: `50% ${Math.round(mobileRow.top)}px`,
+        };
+    })();
     const leftSide = {
         opacity: cur === 0 ? 0 : 1,
         // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
@@ -608,18 +650,24 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     };
     // 넘어가는 장: 방향마다 다른 이름이라 같은 장이 되돌아갈 때도 그늘이 다시 돈다
     // 여러 장을 촤르륵 넘길 땐 처음·마지막 장 사이의 장은 빈 종이로(깔끔하고 그릴 것도 줄어든다)
+    // 모바일은 몇 장을 건너든 겹쳐서 한 번에 넘어가 앞뒤 몇 장만 보인다 — 사이의 장은 넘기는 중에도 그리지 않는다
+    // (표지로 덮거나 갈피로 멀리 건너뛸 때 60장 가까이를 한꺼번에 그려 사파리가 새로고침됐다)
+    const isFar = (i: number) =>
+        i !== 0 && (isMobile || turnOrder(i) < 0) && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2;
     const leafClass = (i: number) => {
-        const k = turnOrder(i);
+        const k = isFar(i) ? -1 : turnOrder(i);
         return cn(
             "leaf",
             i === 0 && !isMobile && "leaf--cover",
             k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
+            // 넘어가거나 손으로 끄는 장 — 모바일은 흰 쪽 위에 흰 장이 들려 위·왼쪽 경계가 안 보여 테두리를 두른다(scss)
+            (k >= 0 || drag?.leaf === i) && "leaf--moving",
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
             // 들린 장 아래로 드러나는 뒷 쪽은 종이색을 조금 진하게(들린 앞 장은 그대로)
             !drag && (peek === "next" || nudge) && i === cur + 1 && "leaf--underF",
             !drag && peek === "prev" && i === cur - 2 && "leaf--underB",
             // 지금 펼친 곳·떠나온 곳에서 세 장 넘게 떨어져 있고 넘기는 중도 아닌 장은 그리지 않는다(사파리 메모리)
-            i !== 0 && k < 0 && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2 && "leaf--far",
+            isFar(i) && "leaf--far",
         );
     };
     // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
@@ -731,26 +779,34 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 화면에 적는 쪽 번호: 모바일은 나눈 조각까지 센 번호
     const numOf = useCallback((p: number) => (isMobile ? mIndexOf(p) : p), [isMobile, mIndexOf]);
 
+    // 쪽 내용을 끌 때마다 다시 그리지 않도록 늘 같은 함수를 넘긴다(알맹이는 아래에서 매번 갈아 끼운다)
+    const zoomClick = useRef<(el: HTMLElement) => void>(() => undefined);
+    const zoomByClick = useCallback((el: HTMLElement) => zoomClick.current(el), []);
+
     const renderPage = (pageIndex: number, part = 0, mNo?: number) => {
         const page = pages[pageIndex];
         if (!page) return null;
         const no = mNo ?? pageIndex;
+        const shown = isMobile ? mNo === pos.cur : visiblePages.includes(pageIndex);
         // 데스크톱의 이어지는 글 쪽은 쪽 자체에 조각 번호가 있다
         if (!isMobile) part = page.part ?? 0;
         return (
             <>
-                <BookPageContent
-                    page={page}
-                    pages={pages}
-                    profile={profile}
-                    language={language}
-                    isNear={near(pageIndex)}
-                    isShown={visiblePages.includes(pageIndex)}
-                    onGo={goPage}
-                    part={part}
-                    num={numOf}
-                    onZoom={zoomByClick}
-                />
+                {/* 지금 보이지 않는 쪽의 링크로 키보드 초점·화면 읽기가 들어가지 않게 한다(빌드된 HTML 에는 달지 않는다) */}
+                <div style={{ display: "contents" }} {...(boot !== "hide" && !shown ? { inert: "" } : {})}>
+                    <BookPageContent
+                        page={page}
+                        pages={pages}
+                        profile={profile}
+                        language={language}
+                        isNear={near(pageIndex)}
+                        isShown={visiblePages.includes(pageIndex)}
+                        onGo={goPage}
+                        part={part}
+                        num={numOf}
+                        onZoom={zoomByClick}
+                    />
+                </div>
                 {pageIndex > 0 && page.kind !== "back" && (
                     <div className={cn("folio", no % 2 ? "folio--l" : "folio--r")}>
                         {no}
@@ -768,6 +824,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                       ? "experience"
                                       : page.kind === "skills"
                                       ? "skills"
+                                      : page.kind === "early"
+                                      ? "early"
                                       : "about",
                                   language,
                               )}
@@ -878,10 +936,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 parts[i] = n;
                 if (n === 2 && !tight[i]) {
                     const box = f.getBoundingClientRect();
+                    const k = box.width / w || 1; // 크게 보기로 확대한 배율 — 화면 좌표를 쪽 크기로 되돌려 잰다
                     let fill = 0;
                     f.querySelectorAll("*").forEach((el) => {
                         Array.from(el.getClientRects()).forEach((r) => {
-                            if (r.left >= box.left + w + gap / 2 && r.height > 0) fill = Math.max(fill, r.bottom - box.top);
+                            if ((r.left - box.left) / k >= w + gap / 2 && r.height > 0) fill = Math.max(fill, (r.bottom - box.top) / k);
                         });
                     });
                     if (fill > 0 && fill <= 64) nextTight[i] = true;
@@ -957,7 +1016,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const onPlate = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-zoom]");
     // 방금 끌어서 넘겼으면 손을 뗄 때 따라오는 클릭으로 확대하지 않는다
     const dragged = useRef(false);
-    const zoomByClick = (el: HTMLElement) => {
+    zoomClick.current = (el) => {
         if (dragged.current) return;
         zoomTo(el);
     };
@@ -1050,19 +1109,24 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
             // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
             onPointerDown={(e) => {
-                deskDown.current = e.target === e.currentTarget || e.target === camRef.current;
+                deskDown.current = isDeskTarget(e.target, e.currentTarget);
+                // 누를 때 카드·크게 보기가 열려 있었으면 그것만 닫는다 — 카드는 누르는 순간(deskObjects) 먼저 닫혀서 뗄 때는 이미 없다
+                deskOverlay.current = !!(card || reading);
             }}
             onClick={(e) => {
-                if (!deskDown.current || (e.target !== e.currentTarget && e.target !== camRef.current)) return;
+                if (!deskDown.current || !isDeskTarget(e.target, e.currentTarget)) return;
                 deskDown.current = false;
-                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다
+                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다.
+                // 모바일은 책 바로 위아래까지 책상으로 치되, 책 높이 안의 좌우 좁은 띠는 넘기려고 끝을 누른 것이라 덮지 않는다
                 const near = Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
                     const r = el.getBoundingClientRect();
                     const m = 48;
+                    if (isMobile) return r.height > 0 && e.clientY > r.top && e.clientY < r.bottom;
                     return r.width > 0 && Number(getComputedStyle(el).opacity) > 0 &&
                         e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
                 });
-                if (card || reading) {
+                if (card || reading || deskOverlay.current) {
+                    deskOverlay.current = false;
                     setCard(null);
                     setReading(false);
                     return;
@@ -1145,12 +1209,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     </a>
                 </div>
             )}
-            {isMobile && (
-                // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
-                // 펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
-                // 왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
-                // 판지 폭을 늘였다 줄이면 덮을 때 판지 끝이 화면을 가로질러 미끄러져 어색하다
-                <>
+            {isMobile ? (
+                <div style={mZoom}>
+                {/* 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
+                    펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
+                    왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
+                    판지 폭을 늘였다 줄이면 덮을 때 판지 끝이 화면을 가로질러 미끄러져 어색하다 */}
                     <div className={cn("mLeft")} style={leftSide} aria-hidden>
                         <div
                             className={cn("board", "board--mobile", "board--l")}
@@ -1186,9 +1250,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         className={cn("edge", "edge--mobile", cur === 0 && "edge--hidden")}
                         style={{ left: mStageLeft + mobileSize.w, width: mEdgeR, top: Math.round(mobileRow.top) + 2, height: mobileSize.h - 4 }}
                     />
-                </>
-            )}
-            {isMobile ? (
                 <div
                     ref={stageRef}
                     className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", (cur === 0 || coverTurning || drag?.leaf === 0) && "stage--cover", drag && "stage--drag", peek && "stage--peek")}
@@ -1217,12 +1278,15 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             {k === 0 && <div className={cn("leafBoard", "leafBoard--front", "leafBoard--m")} aria-hidden />}
                             <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
                                 {renderPage(mp.i, mp.part, k)}
-                                {renderMTab(k)}
+                                {!isFar(k) && renderMTab(k)}
                                 {k === cur && <div className={cn("turnHint", k === 0 && "turnHint--cover")} aria-hidden />}
                             </div>
                             <div className={cn("face", "face--back", "face--blank")} />
+                            {/* 먼 장의 갈피는 숨긴 면 밖에 — 면 안에 보이는 것이 있으면 사파리가 면 전체 크기의 층을 다시 잡는다 */}
+                            {isFar(k) && renderMTab(k)}
                         </div>
                     ))}
+                </div>
                 </div>
             ) : (
                 <div
@@ -1310,6 +1374,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", cur === i && "tab--on")}
+                                                {...(i < cur ? { tabIndex: -1, "aria-hidden": true } : {})}
                                                 style={{ top: tab.top, ...tabDepth(i - cur) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
@@ -1326,6 +1391,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", "tab--l")}
+                                                {...(i >= cur ? { tabIndex: -1, "aria-hidden": true } : {})}
                                                 style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
@@ -1347,7 +1413,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 </div>
             )}
 
-            <nav className={cn("nav")}>
+            <nav className={cn("nav")} aria-label={t("contents", language)}>
                 <button type="button" onClick={() => goTo(cur - 1)} disabled={cur === 0}>
                     {t("prev", language)}
                 </button>

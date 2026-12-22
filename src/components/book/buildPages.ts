@@ -110,7 +110,8 @@ const evenGroups = (groups: PlateGroup[], odd = false) => {
     }
 };
 
-export const buildPages = (works: WorkData[], textParts: Record<string, number> = {}): BookPage[] => {
+// single = 한 쪽씩 보는 모바일 — 펼침면을 맞추려고 나누거나 끼우는 쪽(대학 시절 3·2 나눔, 빈 쪽)을 두지 않는다
+export const buildPages = (works: WorkData[], textParts: Record<string, number> = {}, single = false): BookPage[] => {
     const pages: BookPage[] = [
         { key: "cover", kind: "cover", route: "/" },
         { key: "contents", kind: "contents", route: "/works" },
@@ -182,24 +183,24 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
     if (early.length) {
         const ids = early.map(getWorkId);
         // 작업물처럼 왼쪽 쪽에서 시작(펼침면 왼쪽 쪽 키로 위치를 옮겨 잡기 때문에, 오른쪽에 두면 옛 주소로 들어올 때 엉뚱한 펼침면이 열렸다)
-        if (pages.length % 2 === 0) {
+        if (!single && pages.length % 2 === 0) {
             pages.push({ key: "pad-early", kind: "blank", route: `/works/${ids[0]}` });
         }
-        // 펼침면 하나에 왼쪽 3개·오른쪽 나머지(빈 쪽 없이)
+        // 펼침면 하나에 왼쪽 3개·오른쪽 나머지(빈 쪽 없이). 모바일은 한 흐름으로 이어 넘치는 줄부터 다음 쪽에
         pages.push({
             key: "early",
             kind: "early",
             route: `/works/${ids[0]}`,
             alias: ids.map((id) => `/works/${id}`),
-            early: early.slice(0, 3),
+            early: single ? early : early.slice(0, 3),
         });
-        if (early.length > 3) {
+        if (!single && early.length > 3) {
             pages.push({ key: "early-2", kind: "early", route: `/works/${ids[0]}`, early: early.slice(3) });
         }
     }
 
     // 연락 = 왼쪽 쪽, 뒤표지 = 마지막 오른쪽 쪽
-    if (pages.length % 2 === 0) {
+    if (!single && pages.length % 2 === 0) {
         pages.push({ key: "pad-contact", kind: "blank", route: "/profile" });
     }
     pages.push({ key: "contact", kind: "contact", route: "/profile#contact" });

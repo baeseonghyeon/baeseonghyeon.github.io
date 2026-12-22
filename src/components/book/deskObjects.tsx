@@ -1,4 +1,5 @@
 import cb from "classnames/bind";
+import { safeUrl } from "libs/safeUrl";
 import { useEffect, useRef } from "react";
 import { Language } from "interface/enums";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
@@ -93,7 +94,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
             {contacts.map((c) => {
                 const kind = iconKindOf(c.label, c.url);
                 return (
-                    <a key={c.url} href={c.url} target="_blank" rel="noreferrer">
+                    <a key={c.url} href={safeUrl(c.url)} target="_blank" rel="noreferrer">
                         {kind && <EngravedIcon kind={kind} size={20} />}
                         <span>{c.label}</span>
                     </a>
@@ -119,7 +120,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
             title: L("penTitle"),
             body: L("penBody"),
             cta: blog && (
-                <a className={cn("chat__cta")} href={blog} target="_blank" rel="noreferrer">
+                <a className={cn("chat__cta")} href={safeUrl(blog)} target="_blank" rel="noreferrer">
                     <EngravedIcon kind="velog" size={18} />
                     <span>{L("penCta")}</span>
                 </a>
@@ -153,6 +154,24 @@ const DeskObjects = (props: DeskObjectsProps) => {
     const shown = useRef<DeskCard>("coffee");
     if (card) shown.current = card;
     const c = cards[shown.current];
+
+    // 카드 제목의 손글씨 글꼴을 미리 받아 둔다 — 닫힌 카드는 숨겨져 있어 처음 열 때에야 손글씨 글꼴을 받기 시작해,
+    // 열린 뒤 글씨가 바뀌어 보였다. 첫 화면을 늦추지 않게 한가할 때, 카드 네 장에 쓰는 글자만
+    useEffect(() => {
+        const el = cardRef.current;
+        if (!el || !document.fonts?.load) return;
+        const load = () => {
+            const node = el.querySelector(`.${cn("chat__title")}`);
+            if (!node) return;
+            const st = getComputedStyle(node);
+            const text = Object.values(cards).map((x) => x.title).join("");
+            // 대체 글꼴까지 적으면 안 쓰는 것도 받으므로 맨 앞 글꼴(손글씨)만
+            document.fonts.load(`${st.fontWeight} ${st.fontSize} ${st.fontFamily.split(",")[0]}`, text).catch(() => undefined);
+        };
+        const id = window.setTimeout(load, 1200);
+        return () => window.clearTimeout(id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [language]);
 
     return (
         <div
@@ -199,7 +218,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
             {blog && (
                 <a
                     className={cn("obj", "obj--pen", card === "pen" && "is-open")}
-                    href={blog}
+                    href={safeUrl(blog)}
                     target="_blank"
                     rel="noreferrer"
                     aria-label={L("pen")}

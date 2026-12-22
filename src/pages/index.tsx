@@ -16,7 +16,7 @@ const Home: NextPage<HomeProps> = ({ sameAs, initialProfile, initialWorks }) => 
         "@context": "https://schema.org",
         "@type": "Person",
         name: "배성현",
-        alternateName: "Bae Seonghyeon",
+        alternateName: ["Bae Seonghyeon", "ペ・ソンヒョン"],
         url: `${SITE_URL}/`,
         jobTitle: "Software Engineer / Technical Lead",
         sameAs,
