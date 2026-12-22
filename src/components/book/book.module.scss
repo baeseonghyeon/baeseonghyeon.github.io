@@ -2089,3 +2089,22 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     -webkit-text-combine: horizontal;
     letter-spacing: 0;
 }
+
+/* 모바일 갈피 탭은 장(쪽)에 붙어 함께 넘어간다 — 쪽 무대가 아래로 나온 탭은 자르지 않고,
+   왼쪽(넘긴 장이 놓이는 쪽)·위·오른쪽만 자른다. 탭이 아래 물건 줄 위에 오도록 무대를 물건보다 위에 */
+.stage--mobile {
+    z-index: 4;
+    overflow: visible;
+    clip-path: inset(0 0 -160px 0);
+}
+.stage--mobile.stage--cover {
+    clip-path: none;
+}
+.stage--mobile .mtab {
+    position: absolute;
+    z-index: 1;
+}
+.desk--card .mtab {
+    opacity: 0;
+    pointer-events: none;
+}
