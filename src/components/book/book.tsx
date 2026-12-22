@@ -45,6 +45,7 @@ const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
 const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
+const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
 const M_TABS = 30; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
@@ -111,7 +112,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
     const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
     const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
-    const [mobileRow, setMobileRow] = useState({ top: 52, row: 0, tabs: true }); // 모바일: 쪽 위치·아래 물건 줄 높이·갈피 탭 자리
+    const [mobileRow, setMobileRow] = useState({ top: 52, row: 0, tabs: true, short: false }); // 모바일: 쪽 위치·아래 물건 줄 높이·갈피 탭 자리·키 작은 폰
     const placed = useRef(false);
     const stageRef = useRef<HTMLDivElement>(null);
     // 손으로 끄는 중인 장(p = 넘긴 정도 0~1)
@@ -140,12 +141,15 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                 // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
                 const ideal = Math.min(Math.round(w * 1.75), full - 116 - M_TABS); // 글이 많은 쪽도 담기게 세로로 넉넉히
                 const fits = !reading && ideal >= w * 1.2;
-                const row = fits ? Math.min(full - ideal - M_TABS, 130) : 0;
                 // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다(크게 보기만 접는다)
                 const tabs = !reading;
-                const h = row ? ideal : full - (tabs ? M_TABS : 0);
+                // 키 작은 폰: 앞 쪽·다음 쪽 글자를 빼고(밀기·가장자리·왼쪽 조각·갈피로 넘긴다) 쪽 번호만 맨 아래 작게,
+                // 그 자리(탐색줄 높이 중 SHORT_ROW)에 물건을 작게 놓는다 — 쪽 크기는 그대로
+                const short = !fits && tabs;
+                const row = fits ? Math.min(full - ideal - M_TABS, 130) : short ? SHORT_ROW : 0;
+                const h = fits ? ideal : full - (tabs ? M_TABS : 0);
                 setMobileSize({ w, h });
-                setMobileRow({ top: 52 + Math.max(0, (full - h - row - (tabs ? M_TABS : 0)) / 2), row, tabs });
+                setMobileRow({ top: 52 + Math.max(0, (full - h - row - (tabs ? M_TABS : 0)) / 2), row, tabs, short });
                 return;
             }
             const span = PW * 2 + TAB_W * 2; // 양쪽 색인 탭까지 포함한 책 폭
@@ -807,7 +811,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", reading && "desk--reading", card && "desk--card")}
+            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card")}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
