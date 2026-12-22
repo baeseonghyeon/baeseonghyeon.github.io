@@ -153,16 +153,21 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     font-size: 15px;
     color: $ink;
     text-shadow: 0 0 3px #fff, 0 0 10px #fff;
+    // 이름은 줄바꿈 없이 그대로 두고, 긴 작업 제목 쪽만 줄인다(…)
     &__name {
+        flex: none;
         font-size: 15px;
+        white-space: nowrap;
     }
     &__bar {
+        flex: none;
         width: 1px;
         height: 14px;
         background: currentColor;
         opacity: 0.7;
     }
     &__section {
+        min-width: 0;
         opacity: 0.65;
         white-space: nowrap;
         overflow: hidden;
@@ -596,13 +601,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .stage--mobile.stage--cover {
     overflow: visible;
 }
+// 장은 쪽 무대 테두리(1px) 안쪽에서 시작해 무대보다 1px 아래·오른쪽에 놓인다 — 그만큼 당겨 밑의 판지(.board--r)와
+// 테두리를 같은 자리에 겹친다(1px 어긋나면 덮인 책 위·옆 테두리가 두 줄로 보였다)
 .leafBoard.leafBoard--m {
-    top: -6px;
-    bottom: -6px;
-    right: -6px;
+    top: -7px;
+    bottom: -5px;
+    left: -1px;
+    right: -5px;
     border-radius: 0 6px 6px 0;
     &::after {
-        left: 6px !important;
+        left: 7px !important;
         width: 14px !important;
     }
 }
@@ -1368,7 +1376,12 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .work__body {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow: hidden auto; // 가장 작은 글자로도 넘치면 상자 안 스크롤(아무 표시 없이 잘리지 않게)
+    overscroll-behavior: contain;
+    &[data-more] {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    }
     display: flex;
     flex-direction: column;
     gap: 0.55em;
@@ -2107,4 +2120,95 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .desk--card .mtab {
     opacity: 0;
     pointer-events: none;
+}
+
+// 붙인 플래그: 지금 장 탭도 다른 탭과 같은 모양(글자 끝맞춤·윗선 있음) — 색만 다르다
+.stage--mobile .mtab {
+    border-top: 1px solid $ink !important;
+}
+.stage--mobile .mtab--on {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 0 3px !important;
+    border-top-color: $blue !important;
+}
+
+// 모바일: 왼쪽에 엿보이는 넘긴 쪽 — 누르면 앞 쪽으로(묶음 .mLeft 는 손가락을 통과시키니 이 조각만 받는다)
+.mPeek--go {
+    pointer-events: auto;
+    cursor: pointer;
+}
+// 연락 장 갈피: 글자 대신 편지 봉투
+.mtab__icon {
+    display: block;
+    margin: 0 auto;
+}
+// 모바일 쪽 아래 테두리 — 붙인 갈피(쪽 안에서 10px 올라와 붙는다)가 쪽 테두리를 덮어 아래 선이 사라졌다.
+// 탭 위로 쪽 가장자리 선을 다시 긋는다(표지는 판지라 빼고)
+.stage--mobile .leaf > .face--front::before,
+.stage--mobile > .base::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: rgba(34, 34, 34, 0.22);
+    z-index: 2;
+    pointer-events: none;
+}
+// 가까이 보는 중엔 쪽 스크롤을 막는다 — 스크롤하면 적어 둔 도판 자리가 어긋나 ← → 이동이 빗나간다
+.desk--zoom .stage--mobile .pg {
+    overflow: hidden;
+}
+// 모바일 표지 장(판지 붙은 장)에는 쪽 아래 선을 긋지 않는다
+.stage--mobile .leafBoard ~ .face--front::before {
+    display: none;
+}
+// 모바일: 키 큰 도판(폰 화면 캡처)이 쪽보다 길면 설명·쪽 번호를 덮었다(작은 폰) — 쪽 높이 안에 담는다
+.stage--mobile .plate__frame:not(.plate__frame--main) img {
+    max-height: min(var(--plate-max, 520px), calc(var(--m-h) - 170px));
+}
+// 키 작은 모바일: 앞 쪽·다음 쪽 글자를 빼고 쪽 번호만 맨 아래 작게 — 그 위 줄(SHORT_ROW, book.tsx)에 물건을 작게
+.desk--short {
+    .nav {
+        bottom: 2px;
+        justify-content: center;
+        button {
+            display: none;
+        }
+    }
+    .nav__folio {
+        font-size: 11px;
+    }
+    // 줄이 낮아 물건을 줄 높이에 맞추고, 커피잔은 화면 안쪽으로
+    .objs--mobile .obj--mug {
+        right: -8px;
+        bottom: -18%;
+    }
+}
+// 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
+@include book-mobile {
+    .back__art {
+        width: calc(var(--m-h) * 0.22);
+    }
+    .pg--back {
+        gap: 10px;
+    }
+    .pg--back .colophon {
+        margin-top: 8px;
+    }
+    .back__line {
+        margin-top: 12px;
+    }
+    .back__end {
+        margin-top: 16px;
+    }
+}
+// 아주 작은 폰(높이 700 미만): 맺음 쪽 삽화를 더 작게
+@media screen and (max-width: 767px) and (max-height: 700px) {
+    .back__art {
+        width: calc(var(--m-h) * 0.15);
+    }
 }
