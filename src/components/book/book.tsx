@@ -612,7 +612,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 차례·소개는 한 펼침면, 경력·기술도 한 펼침면
             if (p.kind === "contents") list.push({ spread: spreadOfPage(i), page: i, label: t("tabIntro", language) });
             if (p.kind === "experience") list.push({ spread: spreadOfPage(i), page: i, label: t("tabCareer", language) });
-            if (p.kind === "workLeft")
+            // 이어지는 글 쪽(part)은 같은 작업물이라 탭을 따로 달지 않는다(달면 탭 줄에 빈 칸이 생겼다)
+            if (p.kind === "workLeft" && !p.part)
                 list.push({
                     spread: spreadOfPage(i),
                     page: i,
