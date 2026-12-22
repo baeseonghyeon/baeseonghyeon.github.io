@@ -459,8 +459,10 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const edgeL = Math.round(cur * 0.9);
     const edgeR = Math.round((last - cur) * 0.9);
     // 모바일: 쪽은 늘 가운데. 펼친 뒤에는 왼쪽 넘긴 쪽이 화면 밖까지 이어져 왼쪽 여백에 끝자락이 보인다
-    const mEdgeL = Math.min(6, Math.round(cur * 0.1));
-    const mEdgeR = cur === 0 ? 0 : Math.min(6, Math.round((mpages.length - 1 - cur) * 0.1));
+    // 쪽 옆면 줄무늬(2px 에 한 줄): 남은 쪽이 몇 장뿐이어도 한 줄은 보이게(끝 가까이에서 폭이 0 이 되어 판지만 보였다)
+    const edgeW = (n: number) => (n <= 0 ? 0 : Math.max(2, Math.min(6, Math.round(n * 0.1))));
+    const mEdgeL = edgeW(cur);
+    const mEdgeR = cur === 0 ? 0 : edgeW(mpages.length - 1 - cur);
     const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
     const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
     const leftSide = {
@@ -532,16 +534,17 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const mTabStyle = (tb: (typeof mTabs)[number]) => {
         const on = tb.n === mTabOn;
         const d = tb.at - cur; // + 앞으로 넘길 장, - 이미 넘긴 장
-        // 쪽 아래 끝에서 내려오는 플래그: 지금 장이어도 길이·글자는 그대로(색만). 쪽 위로 겹치지 않게 쪽 끝에서 바로 시작해
-        // 쪽 아래 선이 그대로 탭 윗변이 된다(겹쳐 붙이면 쪽 선이 탭을 가로질러 두 줄로 보였다). 깊을수록 조금 짧게
+        // 쪽 아래 끝에 겹쳐 붙인 포스트잇 플래그: 지금 장이어도 길이·글자는 그대로(색만). 탭이 쪽 아래 선을 덮어
+        // 선이 탭을 가로지르지 않는다(선은 탭 사이·바깥에만). 깊을수록 조금 짧게
         const hang = 27 + tabJitter(tb.n) - Math.min(3, Math.floor(Math.max(0, d) / 12));
         const slot = (mobileSize.w - 12) / Math.max(1, mTabs.length);
         const tw = Math.min(22, slot - 2);
+        const GLUE = 14; // 쪽 위에 겹쳐 붙인 길이 — 탭이 쪽 아래 선 위에 그려져 선이 탭을 가로지르지 않는다
         return {
-            height: hang + MOBILE_SQ - 2,
+            height: hang + GLUE,
             width: tw,
             left: Math.round(5 + tb.n * slot + (slot - tw) / 2),
-            top: "100%",
+            top: `calc(100% + ${MOBILE_SQ - 2 - GLUE}px)`,
             ["--d" as string]: on ? 0 : Math.abs(d),
         } as React.CSSProperties;
     };
@@ -592,6 +595,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                     profile={profile}
                     language={language}
                     isNear={near(pageIndex)}
+                    isShown={visiblePages.includes(pageIndex)}
                     onGo={goPage}
                     part={part}
                     num={numOf}

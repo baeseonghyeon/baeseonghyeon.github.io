@@ -16,6 +16,8 @@ interface Props {
     language: Language;
     // 화면 근처 쪽만 그림·영상을 불러온다
     isNear: boolean;
+    // 지금 화면에 펼쳐진 쪽인지 — 넘기면 재생 중인 영상을 멈춘다
+    isShown?: boolean;
     onGo: (pageIndex: number) => void;
     // 모바일: 한 쪽에 다 담기지 않는 글 쪽을 이어지는 쪽으로 나눌 때 몇 번째 조각인지(0부터)
     part?: number;
@@ -74,23 +76,28 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
 };
 
 // 영상 도판: 표지 그림을 먼저 보이고, 누르면 그 자리에서 재생
-const VideoPlate = ({ url, title, isNear, language }: { url: string; title: string; isNear: boolean; language: Language }) => {
+const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; title: string; isNear: boolean; isShown: boolean; language: Language }) => {
     const [playing, setPlaying] = useState(false);
+    // 쪽을 넘기면(화면에서 벗어나면) 재생을 끝내고 표지 그림으로 되돌린다 — 넘긴 뒤에도 소리가 이어지지 않게
     useEffect(() => {
-        if (!isNear) setPlaying(false);
-    }, [isNear]);
+        if (!isShown) setPlaying(false);
+    }, [isShown]);
     const id = youtubeId(url);
     const poster = youtubePoster(url);
     if (!id || !isNear) return <div className={cn("plate__frame", "plate__frame--video")} />;
     return (
         <div className={cn("plate__frame", "plate__frame--video")}>
             {playing ? (
+                <>
+                    {/* 표지 그림을 자리 잡이로 남긴다 — 영상 창은 기본 크기(300px)라 그대로 두면 재생하는 순간 도판이 작아진다 */}
+                    {poster && <img className={cn("plate__sizer")} src={poster} alt="" aria-hidden />}
                 <iframe
                     src={`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`}
                     title={title}
                     allow="autoplay; encrypted-media; picture-in-picture"
                     allowFullScreen
                 />
+                </>
             ) : (
                 <button type="button" className={cn("plate__play")} onClick={() => setPlaying(true)} aria-label={t("play", language)}>
                     {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
@@ -109,7 +116,7 @@ const Flow = ({ part, pageIndex, children }: { part: number; pageIndex: number; 
 );
 
 const BookPageContent = (props: Props) => {
-    const { page, pages, profile, language, isNear, onGo, part = 0, onZoom } = props;
+    const { page, pages, profile, language, isNear, isShown = true, onGo, part = 0, onZoom } = props;
     const num = props.num ?? ((i: number) => i);
     const self = pages.indexOf(page);
     const L = (c: Parameters<typeof getLocalizedText>[0]) =>
@@ -385,7 +392,7 @@ const BookPageContent = (props: Props) => {
                         {page.plates!.map((p) => (
                             <figure key={p.figNo} className={cn("plate", "plate--item")}>
                                 {p.type === "video" ? (
-                                    <VideoPlate url={p.media.url} title={`${label(p)}. ${title}`} isNear={isNear} language={language} />
+                                    <VideoPlate url={p.media.url} title={`${label(p)}. ${title}`} isNear={isNear} isShown={isShown} language={language} />
                                 ) : (
                                     <div
                                         className={cn("plate__frame", onZoom && "plate__frame--zoom")}
