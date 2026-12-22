@@ -7,6 +7,7 @@ import { useRouter } from "next/router";
 import { useRecoilValue } from "recoil";
 import { languageState } from "recoil/ui";
 import { t } from "components/book/bookText";
+import { HREFLANG, LANGS, OG_LOCALE, stripLang, withLang } from "libs/langRoute";
 
 // 사이트 주소(운영 Firebase Hosting). 검색엔진·공유 미리보기에 쓰는 주소는 모두 이 주소 기준의 절대 주소로 적는다
 export const SITE_URL = "https://baesh.web.app";
@@ -15,9 +16,14 @@ const DEFAULT_OG_IMAGE = "/og/default.png";
 // GA4 측정 ID (옛 유니버설 애널리틱스 UA-174985234-1 은 지원이 끝나 뺐다)
 const GA_ID = "G-EZJMTYC9MW";
 
+// 언어마다 다른 글은 { ko, en, jp } 로 넘긴다(지금 언어 글을 쓴다)
+type Localized = string | Partial<Record<Language, string>>;
+const pick = (v: Localized | undefined, lang: Language) =>
+    v === undefined || typeof v === "string" ? v : v[lang] ?? v[Language.ko];
+
 export interface SeoHeadProps {
-    title?: string;
-    description?: string;
+    title?: Localized;
+    description?: Localized;
     image?: string;
     // 구조화 데이터(JSON-LD). 첫 화면의 Person 정보 등
     jsonLd?: Record<string, unknown>;
@@ -32,20 +38,24 @@ const absoluteImage = (image?: string) => {
     return SITE_URL + DEFAULT_OG_IMAGE;
 };
 
-// 지금 주소 → 대표 주소(끝 / 포함, 쿼리·# 제외). Firebase Hosting 이 trailingSlash 로 / 붙은 주소를 쓰므로 그것에 맞춘다
-const canonicalOf = (asPath: string) => {
-    const path = asPath.split(/[?#]/)[0] || "/";
-    return SITE_URL + (path.endsWith("/") ? path : `${path}/`);
+// 지금 주소 → 언어 접두어를 뗀 책 안 주소(끝 / 포함, 쿼리·# 제외). Firebase Hosting 이 trailingSlash 로 / 붙은 주소를 쓰므로 그것에 맞춘다
+const routeOf = (asPath: string) => {
+    const path = stripLang(asPath.split(/[?#]/)[0] || "/");
+    return path.endsWith("/") ? path : `${path}/`;
 };
+// 그 언어의 대표 주소
+const urlIn = (route: string, lang: Language) => SITE_URL + withLang(route, lang);
 
 // 페이지 제목·설명·OG 태그. 기존 Layout 의 <Head> 를 그대로 옮겨 책 화면과 함께 쓴다.
 const SeoHead = (props: SeoHeadProps) => {
-    const { title, description, image, jsonLd } = props;
+    const { image, jsonLd } = props;
     const router = useRouter();
     const isDarkMode = useDarkMode();
     const language = useRecoilValue(languageState);
 
     const lang = language ?? Language.ko;
+    const title = pick(props.title, lang);
+    const description = pick(props.description, lang);
     const name = t("name", lang);
     // 첫 화면은 「이름 — 포트폴리오」, 그 밖은 「쪽 — 이름」 (책 화면이 넘길 때마다 같은 형식으로 갱신한다)
     const pageTitle =
@@ -59,7 +69,8 @@ const SeoHead = (props: SeoHeadProps) => {
 
     // 없는 주소(404)는 대표 주소를 적지 않는다
     const isNotFound = router.pathname === "/404";
-    const url = isNotFound ? undefined : canonicalOf(router.asPath);
+    const route = routeOf(router.asPath);
+    const url = isNotFound ? undefined : urlIn(route, lang);
     const ogImage = absoluteImage(image);
 
     return (
@@ -68,6 +79,11 @@ const SeoHead = (props: SeoHeadProps) => {
                 <title>{pageTitle}</title>
                 <meta name="description" content={pageDescription} />
                 {url && <link rel="canonical" href={url} />}
+                {/* 같은 쪽의 다른 언어 주소 — 검색엔진이 언어별로 알맞은 주소를 보여 주게. 기본(x-default)은 한국어 */}
+                {!isNotFound &&
+                    LANGS.map((l) => <link key={l} rel="alternate" hrefLang={HREFLANG[l]} href={urlIn(route, l)} />)}
+                {!isNotFound && <link rel="alternate" hrefLang="x-default" href={urlIn(route, Language.ko)} />}
+                <meta property="og:locale" content={OG_LOCALE[lang]} />
                 <meta property="og:type" content="website" />
                 {url && <meta property="og:url" content={url} />}
                 <meta property="og:title" content={pageTitle} />

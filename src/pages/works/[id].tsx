@@ -1,14 +1,22 @@
 import { GetStaticPaths, GetStaticProps, NextPage } from "next";
 import { WorkDTO } from "interface/dto/work";
+import { Language } from "interface/enums";
 import { lowerCaseParser } from "libs/textParser";
 import workJson from "data/work.json";
 import Book from "components/book/book";
 import SeoHead from "components/seoHead/seoHead";
 import { BookStaticProps, bookStaticProps } from "libs/bookStaticData";
 
+// 제목·설명은 언어별({ ko, en, jp }) — 주소 언어(/en·/ja)와 화면 언어에 맞는 글을 SeoHead 가 고른다
+type LangText = Partial<Record<Language, string>>;
 interface WorkDetailProps extends BookStaticProps {
-    work: { id: string; title?: string; content?: string; image?: string };
+    work: { id: string; title?: LangText; content?: LangText; image?: string };
 }
+const summary = (text?: LangText) =>
+    text &&
+    (Object.fromEntries(
+        Object.entries(text).map(([k, v]) => [k, v && v.length > 80 ? v.substring(0, 80).trimEnd() + "..." : v]),
+    ) as LangText);
 
 // 작업물 상세 = 책의 그 작업물 쪽을 펼친 상태 (주소·OG 정보는 빌드 때 만든다)
 const WorkDetail: NextPage<WorkDetailProps> = ({ work, initialProfile, initialWorks }) => {
@@ -16,11 +24,7 @@ const WorkDetail: NextPage<WorkDetailProps> = ({ work, initialProfile, initialWo
         <>
             <SeoHead
                 title={work.title}
-                description={
-                    work.content
-                        ? work.content.substring(0, 80).trimEnd() + "..."
-                        : undefined
-                }
+                description={summary(work.content)}
                 image={work.image}
             />
             <Book initialRoute={`/works/${work.id}`} initialProfile={initialProfile} initialWorks={initialWorks} />
@@ -62,8 +66,14 @@ export const getStaticProps: GetStaticProps = async (context) => {
                 item.info.category[0]?.toLowerCase() === category,
         )
         .map((item) => {
-            workDescription = item.description.ko;
-            workTitle = item.title.ko;
+            // 빈 언어는 한국어로 — 값이 undefined 면 빌드가 멈춘다(props 는 JSON 이어야 한다)
+            const langs = (t: { ko?: string; en?: string; jp?: string }) => ({
+                ko: t.ko ?? "",
+                en: t.en ?? t.ko ?? "",
+                jp: t.jp ?? t.ko ?? "",
+            });
+            workDescription = langs(item.description);
+            workTitle = langs(item.title);
 
             // 이미지가 있으면 사용, 없으면 생성된 OG 이미지
             if (item.thumbUrl) {

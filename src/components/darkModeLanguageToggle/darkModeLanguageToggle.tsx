@@ -13,6 +13,7 @@ import {
     languageStateCookieKey,
     setCookie,
 } from "libs/cookies";
+import { langOfPath } from "libs/langRoute";
 import { useEffect, useCallback, useMemo, useState } from "react";
 
 const cn = cb.bind(styles);
@@ -112,9 +113,12 @@ const DarkModeLanguageToggle: NextPage = () => {
                 setDarkMode(isSystemThemeDark);
             }
 
-            // 언어 초기화
+            // 언어 초기화 — /en·/ja 주소로 들어오면 주소 언어가 우선(공유받은 링크는 그 언어로). 한국어 주소면 고른 적 있는 언어(쿠키)로
+            const pathLang = langOfPath(window.location.pathname);
             const languageCookie = getCookie(languageStateCookieKey);
-            if (languageCookie !== undefined && languageCookie !== null) {
+            if (pathLang !== Language.ko) {
+                setLanguage(pathLang);
+            } else if (languageCookie !== undefined && languageCookie !== null) {
                 let langValue = Language.ko;
                 if (languageCookie === "en") langValue = Language.en;
                 else if (languageCookie === "jp") langValue = Language.jp;
