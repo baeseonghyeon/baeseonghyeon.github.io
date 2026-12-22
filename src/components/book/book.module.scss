@@ -2237,11 +2237,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     opacity: 0;
     transition: opacity 0.25s;
 }
-// 표지는 판지가 쪽보다 바깥으로 나와 있어(PC 8px·모바일 5px) 쪽 끝에서 멈추면 오른쪽에 빈 틈이 보였다 — 판지 끝까지
+// 표지 판지는 위아래로도 나와 있어(PC 9px·모바일 위 7px·아래 5px) 판지 모서리까지 덮는다
 .turnHint--cover {
-    right: -8px;
+    top: -9px;
+    bottom: -9px;
+    right: -9px;
+    border-radius: 0 6px 6px 0;
 }
 .stage--mobile .turnHint--cover {
+    top: -7px;
+    bottom: -5px;
     right: -5px;
 }
 .stage--peek .turnHint {
