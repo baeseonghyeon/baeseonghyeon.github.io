@@ -1680,11 +1680,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         border-bottom: 1px solid $ink;
     }
 }
+// 카드 꼬리(위에서 39px)가 물건 한가운데를 가리키게 — 물건은 화면 높이(vh)로 놓이니 카드도 같은 기준으로
+// (고정 px 이면 창 높이에 따라 꼬리가 물건 위·아래로 어긋났다). 한가운데 = 실측 18vh+43px·s, 46vh+74px·s(꼬리 위치 보정 -32px)
 .chat--glasses {
-    top: calc(64px + 20px * var(--obj-s, 1));
+    top: calc(18vh + 43px * var(--obj-s, 1) - 32px);
 }
 .chat--pen {
-    top: calc(70px + 250px * var(--obj-s, 1));
+    top: calc(46vh + 74px * var(--obj-s, 1) - 32px);
 }
 // 카드 안 단추(크게 보기 켜기)도 글자 단추처럼
 .chat__cta:is(button) {
