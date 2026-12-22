@@ -1015,8 +1015,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .tab {
     --shift: calc(min(var(--d, 0), 40) * var(--k, 0.9px)); // 덮인 책은 쪽 옆면이 숨으니 조금만
     position: absolute;
+    // 바깥 끝은 그대로 두고 안쪽만 종이 안으로 --in 만큼 늘린다 — 펼친 장의 탭만 종이 위에 걸쳐 보이고,
+    // 아래 장의 탭은 늘어난 부분이 위 장 종이에 덮여 가려진다
+    --in: 12px;
     right: calc(-#{$tab-w} - var(--shift));
-    width: $tab-w;
+    width: calc(#{$tab-w} + var(--shift) + var(--in));
     height: 30px;
     background: color-mix(in srgb, var(--tab-bg, #fff), #c9c9c9 calc(min(var(--d, 0), 12) * 1.6%)) !important;
     border: 1px solid $ink !important;
@@ -1025,7 +1028,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     font-family: $serif;
     font-size: 11px;
     text-align: left;
-    padding: calc(30px - var(--vis, 30px)) 0 0 16px !important; // 앞 9px 은 판지 밑
+    padding: calc(30px - var(--vis, 30px)) 0 0 calc(16px + var(--shift) + var(--in)) !important; // 글자 자리는 그대로
     color: $ink !important;
     display: flex;
     flex-direction: column;
@@ -1034,7 +1037,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     transition: width 0.15s, margin 0.15s, right 0.6s $ease, left 0.6s $ease;
     // 호버: 옆으로 밀려 나와 판지와 사이가 뜨지 않게, 붙은 쪽은 그대로 두고 종이가 바깥으로 4px 더 나온다
     &:hover {
-        width: $tab-w + 4px;
+        width: calc(#{$tab-w} + var(--shift) + var(--in) + 4px);
         margin-right: -4px;
     }
     &--on {
@@ -1050,7 +1053,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         border-right: 0 !important;
         box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.13);
         text-align: right;
-        padding: 0 16px calc(30px - var(--vis, 30px)) 0 !important;
+        padding: 0 calc(16px + var(--shift) + var(--in)) calc(30px - var(--vis, 30px)) 0 !important;
         &:hover {
             margin-right: 0;
             margin-left: -4px;
