@@ -65,6 +65,9 @@ const tabJitter = (n: number) => [0, 2, -1, 1, -2, 1, 0, -1][n % 8];
 interface BookProps {
     // 처음 펼칠 주소 (/, /profile, /works, /works/<id>)
     initialRoute: string;
+    // 빌드 때 넣은 처음 데이터(저장소 JSON) — 이것으로 HTML 에 책 내용을 미리 그리고, 브라우저에서 Firestore 로 새로 고친다
+    initialProfile?: ProfileDTO | null;
+    initialWorks?: WorkData[];
     // 없는 주소로 들어왔을 때(404): 덮인 책 위에 「찾는 쪽이 없어요」 쪽지를 붙인다
     notFound?: boolean;
 }
@@ -92,7 +95,18 @@ const TabLabel = ({ tab, compact }: { tab: { label: string; sub?: string }; comp
     </>
 );
 
-const Book = ({ initialRoute, notFound = false }: BookProps) => {
+// 두 데이터가 같은지(키 순서는 무시) — Firestore 에서 받은 값이 처음 데이터와 같으면 상태를 바꾸지 않아 다시 그리지 않는다
+const sameData = (a: unknown, b: unknown): boolean => {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const ka = Object.keys(a as object);
+    const kb = Object.keys(b as object);
+    if (ka.length !== kb.length) return false;
+    return ka.every((k) => sameData((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+};
+
+const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWorks = [] }: BookProps) => {
     useDarkMode();
     const language = useRecoilValue(languageState);
     // 언어별 줄바꿈 규칙(일본어 구 단위 등)과 읽기 도구가 알맞게 동작하도록 문서 언어를 맞춘다
@@ -100,8 +114,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     useEffect(() => {
         document.documentElement.lang = htmlLang;
     }, [htmlLang]);
-    const [profile, setProfile] = useState<ProfileDTO | null>(null);
-    const [works, setWorks] = useState<WorkData[]>([]);
+    const [profile, setProfile] = useState<ProfileDTO | null>(initialProfile);
+    const [works, setWorks] = useState<WorkData[]>(initialWorks);
     const [isMobile, setIsMobile] = useState(false);
     const [scale, setScale] = useState(1);
     const [mobileSize, setMobileSize] = useState({ w: 360, h: 640 });
@@ -124,9 +138,14 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const [nudge, setNudge] = useState(false);
     const turns = useRef(0);
 
+    // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다
     useEffect(() => {
-        fetchProfile().then(setProfile);
-        fetchWork().then((w) => setWorks(w.data));
+        fetchProfile()
+            .then((p) => setProfile((prev) => (sameData(prev, p) ? prev : p)))
+            .catch(() => undefined);
+        fetchWork()
+            .then((w) => setWorks((prev) => (sameData(prev, w.data) ? prev : w.data)))
+            .catch(() => undefined);
     }, []);
 
     // 화면 크기 → 데스크톱 배율 / 모바일 쪽 크기
@@ -200,18 +219,23 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     // (예: /profile 로 들어오면 차례·소개 펼침이지만 주소는 /profile 유지)
     const landing = useRef<{ at: number; route: string } | null>(null);
 
+    // 데스크톱 ↔ 모바일 전환 시 같은 쪽 유지(아래 효과). 처음 펼칠 때 쓴 화면 종류도 여기 적는다
+    const prevMobile = useRef(isMobile);
+
     // 데이터가 오면 주소에 맞는 쪽으로 한 번 펼친다(넘김 연출 없이)
     useEffect(() => {
         if (placed.current || works.length === 0) return;
+        // 처음 데이터가 빌드 때 들어와 첫 효과에서 바로 펼치게 되었다 — 화면 크기를 재어 모바일 여부가
+        // 상태에 반영된 뒤에 펼친다(아직 데스크톱 값이면 펼침면 번호로 잡혀 모바일에서 한 쪽 앞이 열렸다)
+        if ((window.innerWidth <= MOBILE_MAX) !== isMobile) return;
         placed.current = true;
+        prevMobile.current = isMobile; // 이 화면 종류로 펼쳤으니 아래 전환 효과가 다시 바꾸지 않게
         const p = Math.max(0, pageOfRoute(pages, initialRoute + window.location.hash));
         const at = isMobile ? mIndexOf(p) : spreadOfPage(p);
         landing.current = { at, route: pages[p].route };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
-    // 데스크톱 ↔ 모바일 전환 시 같은 쪽 유지
-    const prevMobile = useRef(isMobile);
     useEffect(() => {
         if (prevMobile.current === isMobile) return;
         prevMobile.current = isMobile;
