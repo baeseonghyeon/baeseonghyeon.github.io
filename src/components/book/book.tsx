@@ -443,6 +443,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     };
     // 왼쪽 쪽(바닥·테두리·책등): 표지를 넘길 땐 넘긴 장이 내려앉을 때, 덮을 땐 장이 일어설 때
     const opening = from === 0 && cur > 0;
+    const closing = cur === 0 && from > 0;
     // 모바일: 표지가 넘어가는 동안만 쪽 무대 밖(판지 가장자리)도 보이게 — 끝나면 넘긴 장이 왼쪽 엿보는 쪽을 덮지 않게 다시 자른다
     const [coverTurning, setCoverTurning] = useState(false);
     useEffect(() => {
@@ -1017,7 +1018,10 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         className={cn("book")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
-                            transition: `transform ${dur}s cubic-bezier(.3,.08,.2,1)`,
+                            // 덮을 땐 제자리에서 다 덮은 뒤 가운데로 옮긴다(옮기면서 덮으면 표지가 미끄러지며 닫혀 어색했다). 펼칠 땐 옮기면서 펼친다
+                            transition: closing
+                                ? `transform .5s cubic-bezier(.3,.08,.2,1) ${dur}s`
+                                : `transform ${dur}s cubic-bezier(.3,.08,.2,1)`,
                         }}
                     >
                         {/* 양장본 판지: 쪽(과 쪽 두께)보다 BOARD_SQ 만큼 크게, 쪽 밑에 깐다. 덮인 책은 앞판지만 보인다 */}
