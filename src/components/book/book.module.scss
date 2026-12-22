@@ -39,11 +39,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     --hinge: linear-gradient(
         90deg,
         rgba(0, 0, 0, 0) 0%,
-        rgba(0, 0, 0, 0.025) 18%,
-        rgba(255, 255, 255, 0.9) 34%,
-        rgba(0, 0, 0, 0.05) 46%,
-        rgba(0, 0, 0, 0.11) 58%,
-        rgba(0, 0, 0, 0.035) 78%,
+        rgba(0, 0, 0, 0.02) 22%,
+        rgba(255, 255, 255, 0.4) 40%,
+        rgba(0, 0, 0, 0.04) 54%,
+        rgba(0, 0, 0, 0.075) 66%,
+        rgba(0, 0, 0, 0.025) 84%,
         rgba(0, 0, 0, 0) 100%
     );
     position: fixed;
@@ -461,7 +461,7 @@ $lamp-hatch: false;
     transform-origin: 100% 100%;
 }
 // 책상이 좁을 때: 쪽지는 아래로 내려 위쪽 줄만 보이고, 올리면 올라온다
-.objs--tight {
+.objs--mobile.objs--tight {
     .obj--note {
         bottom: -96px;
         --rot: -4deg;
@@ -556,10 +556,17 @@ $lamp-hatch: false;
 .readingOff {
     position: absolute;
     z-index: 10;
-    left: 28px;
+    // 아래 쪽 넘김 줄(.nav 단추: 15px·위아래 6px, bottom 22px, 크기 zoom)과 같은 상자로 두어 한 줄에 맞춘다
+    left: 18px;
     bottom: 22px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 6px 10px;
     font-family: $serif;
-    font-size: 14px;
+    font-size: 15px;
+    zoom: var(--ui, 1);
     color: $blue !important;
     &:hover {
         text-decoration: underline;
@@ -817,7 +824,7 @@ $lamp-hatch: false;
             left: -1px;
             width: 13px;
             background-color: var(--cloth);
-            background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0) 70%),
+            background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.025) 45%, rgba(0, 0, 0, 0) 100%),
                 repeating-linear-gradient(0deg, var(--weave-hi) 0 1px, transparent 1px 3px),
                 repeating-linear-gradient(90deg, var(--weave-lo) 0 1px, transparent 1px 3px);
             box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3);
@@ -944,6 +951,9 @@ $lamp-hatch: false;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     background: #fff;
+    // 밑 쪽 그늘(.leaf--underF/B)이 빠질 땐 들렸던 장이 내려앉는 속도·곡선(book.tsx unpeek .55s)에 맞춘다 —
+    // 짧게 두면 장이 아직 열려 있는데 밑 쪽이 먼저 밝아졌다
+    transition: box-shadow 0.55s cubic-bezier(0.35, 0.1, 0.25, 1);
     &--back {
         transform: rotateY(180deg);
     }
@@ -965,9 +975,10 @@ $lamp-hatch: false;
     .cover__rule {
         background: #f1efea;
     }
-    // 어두운 책상 위에서 판지 가장자리가 묻히지 않게
+    // 어두운 책상 위 판지: 그림자만 짙게. 테두리는 표지 판지(.leafBoard)와 같은 어두운 선 —
+    // 흰 선이면 덮인 책 왼쪽 책등 띠(판지)만 밝게 테두리져 위아래 모서리가 하얗게 떠 보였다
     .board {
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(0, 0, 0, 0.3);
     }
     .face--blank {
         background: #e6e3dc;
@@ -1066,6 +1077,14 @@ $lamp-hatch: false;
     }
 }
 
+// 장이 들리면 그 아래로 드러나는 뒷 쪽: 그림자 대신 종이색만 조금 진하게(글·그림은 그대로 — 안쪽 그늘은 내용 아래에 칠해진다)
+.leaf--underF > .face--front,
+.leaf--underB > .face--back {
+    box-shadow: inset 0 0 0 100vmax rgba(34, 34, 34, 0.05);
+    // 들릴 땐 장이 열리는 속도(.3s)에 맞춘다
+    transition: box-shadow 0.3s cubic-bezier(0.3, 0.08, 0.2, 1);
+}
+
 /* 색인 탭 = 경력 연표 */
 // 탭마다 붙은 장이 다르다 — --d(펼친 면에서 몇 장 아래인지, book.tsx)만큼 쪽 두께(장당 0.9px)를 따라 바깥으로 밀리고,
 // 깊을수록 살짝 어둡다. 위 장의 탭은 아래 장 탭 위로 그림자를 드리운다. 겹치면 글자는 가려지지 않은 아래쪽(--vis)에
@@ -1092,6 +1111,8 @@ $lamp-hatch: false;
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
+    // 아래 장 탭(--d ≥ 1)은 종이 안으로 늘린 뿌리(--in)를 잘라 둔다 — 위 장이 들리면(가장자리 넘김) 그 뿌리의 테두리가 종이 위에 드러났다
+    clip-path: inset(-6px -6px -6px min(var(--d, 0) * 100px, var(--in)));
     transition: width 0.15s, margin 0.15s, right 0.6s $ease, left 0.6s $ease;
     // 호버: 옆으로 밀려 나와 판지와 사이가 뜨지 않게, 붙은 쪽은 그대로 두고 종이가 바깥으로 4px 더 나온다
     &:hover {
@@ -1438,6 +1459,11 @@ $lamp-hatch: false;
     font-weight: 300;
     line-height: 1.5;
 }
+.about__where {
+    margin-top: 18px;
+    font-size: 13px;
+    color: $gray;
+}
 .body {
     font-size: 15px;
     line-height: 1.85;
@@ -1455,6 +1481,45 @@ $lamp-hatch: false;
 .row__meta {
     font-family: $serif;
     white-space: nowrap;
+}
+/* 초기 작업: 작업마다 이름·연도 한 줄, 설명 한 줄, 기술 */
+.early {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.early__item {
+    break-inside: avoid;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    .row {
+        padding: 0;
+    }
+}
+// 작은 대표 사진: 정사각 칸에 꽉 채우고, 가는 테두리만
+.early__thumb {
+    width: 64px;
+    height: 64px;
+    margin-top: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+}
+.early__desc {
+    margin: 4px 0 2px;
+    font-size: 13.5px;
+    line-height: 1.6;
+}
+.early__stack {
+    font-size: 12px;
+    color: $gray;
 }
 .skills {
     display: grid;
@@ -2413,9 +2478,7 @@ $lamp-hatch: false;
     width: 22px;
     pointer-events: none;
     z-index: 3;
-    background: repeating-linear-gradient(135deg, rgba(34, 34, 34, 0.2) 0 1px, transparent 1px 5px);
-    -webkit-mask-image: linear-gradient(to left, #000, transparent);
-    mask-image: linear-gradient(to left, #000, transparent);
+    // 들린 앞 장에는 아무것도 칠하지 않는다 — 진해지는 건 그 아래로 드러나는 뒷 쪽(.leaf--underF/B)
     // 평소엔 숨겨 두고, 가장자리에 올렸을 때(쪽이 더 열릴 때)만 옅게 나타나 누를 자리를 알린다
     opacity: 0;
     transition: opacity 0.25s;
@@ -2440,8 +2503,6 @@ $lamp-hatch: false;
 .turnHint--l {
     right: auto;
     left: 0;
-    -webkit-mask-image: linear-gradient(to right, #000, transparent);
-    mask-image: linear-gradient(to right, #000, transparent);
 }
 .turnHint--coverL {
     top: -9px;
@@ -2450,3 +2511,110 @@ $lamp-hatch: false;
     border-radius: 6px 0 0 6px;
 }
 
+
+/* PC 책상 물건: 책 기준 자리·실제 크기 비율(쪽 폭 540px ≈ 15cm → 1cm ≈ 36px, 책 배율 --bs 만큼 함께 커진다).
+   안경 13cm·만년필 14cm·머그(손잡이 포함) 11cm·포스트잇 7.5cm. 화면이 좁으면 바깥쪽이 화면 끝에 잘린다 */
+.objs:not(.objs--mobile) {
+    --u: calc(var(--bs, 1) * 1px);
+    --L: calc(50% + var(--cx, 0px) - var(--bw, 620px));
+    --R: calc(50% + var(--cx, 0px) + var(--bw, 620px));
+    --T: calc(50% + 4px - var(--bh, 350px));
+    --B: calc(50% + 4px + var(--bh, 350px));
+    .obj {
+        scale: none;
+        right: auto;
+        bottom: auto;
+    }
+    // 안경과 만년필이 같은 쪽으로 기울어 나란해 보이지 않게 — 안경은 거의 수평, 만년필은 더 세워 엇갈리게
+    .obj--glasses {
+        --rot: -3deg;
+        width: calc(440 * var(--u));
+        left: calc(var(--L) - 470 * var(--u));
+        top: calc(var(--T) + 10 * var(--u));
+    }
+    .obj--pen {
+        --rot: 28deg;
+        width: calc(340 * var(--u));
+        left: calc(var(--L) - 360 * var(--u));
+        top: calc(var(--T) + 250 * var(--u));
+    }
+    // 쪽지는 연락처 글씨까지 함께 커지게 통째로 키운다(왼쪽 아래 모서리 기준)
+    .obj--note {
+        top: auto;
+        width: 270px;
+        // 책이 작아져도 연락처 글씨는 원래 크기 아래로 줄이지 않는다
+        scale: max(1, var(--bs, 1));
+        transform-origin: 0 100%;
+        // 늘 책 왼쪽 아래에 붙어 있고(화면 크기로 자리를 바꾸지 않는다), 아주 좁을 때만 화면 안으로 붙는다
+        left: max(8px, calc(var(--L) - 320 * var(--u)));
+        // 화면 아래에 놓고 아랫부분은 감춰 윗줄만 보이게 — 올리면(또는 안의 링크에 초점이 가면) 올라온다
+        bottom: -110px;
+        transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), bottom 0.35s $ease;
+        &:hover,
+        &:focus-within {
+            z-index: 20;
+            bottom: -20px;
+        }
+    }
+    .obj--mug {
+        width: calc(390 * var(--u));
+        left: calc(var(--R) + 10 * var(--u));
+        top: calc(var(--B) - 330 * var(--u));
+    }
+    // 카드도 물건 자리를 따라간다: 커피는 머그 위(꼬리가 머그로), 안경·만년필은 물건 오른쪽 끝(꼬리가 물건 한가운데로)
+    .chat--coffee {
+        right: max(16px, calc(100% - var(--R) - 330 * var(--u)));
+        bottom: calc(100% - var(--B) + 330 * var(--u) + 14px);
+    }
+    .chat--glasses {
+        left: calc(var(--L) - 40 * var(--u) + 14px);
+        top: calc(var(--T) + 105 * var(--u) - 36px);
+    }
+    .chat--pen {
+        left: calc(var(--L) - 30 * var(--u) + 14px);
+        top: calc(var(--T) + 376 * var(--u) - 36px);
+    }
+}
+
+// 세로로 긴 태블릿(아이패드 세로 등): 책 양옆에 자리가 없어 물건이 화면 밖으로 잘렸다 —
+// 책 위아래 빈 자리로 옮긴다. 안경·만년필은 책 위, 머그는 책 아래 오른쪽(쪽지는 그대로 왼쪽 아래)
+@media screen and (min-width: 768px) and (max-aspect-ratio: 4/5) {
+    .objs:not(.objs--mobile) {
+        .obj--glasses {
+            --rot: -6deg;
+            left: calc(var(--L) + 60 * var(--u));
+            top: calc(var(--T) - 300 * var(--u));
+        }
+        .obj--pen {
+            --rot: 12deg;
+            left: calc(var(--R) - 420 * var(--u));
+            top: calc(var(--T) - 220 * var(--u));
+        }
+        .obj--mug {
+            left: calc(var(--R) - 420 * var(--u));
+            top: calc(var(--B) + 50 * var(--u));
+        }
+        .chat--coffee {
+            right: max(16px, calc(100% - var(--R) + 40 * var(--u)));
+            bottom: calc(100% - var(--B) - 50 * var(--u) + 14px);
+        }
+        .chat--glasses {
+            left: calc(var(--L) + 180 * var(--u));
+            top: calc(var(--T) - 60 * var(--u));
+        }
+        // 쪽지는 크기 그대로 두고 조금 더 아래로 — 윗줄(메일·LinkedIn)만 보이게
+        .obj--note {
+            bottom: -150px;
+        }
+        .chat--pen {
+            left: calc(var(--R) - 330 * var(--u));
+            top: calc(var(--T) - 40 * var(--u));
+        }
+    }
+}
+
+// 큰 화면: 머리글·아래 넘김 줄도 책이 커진 만큼 키운다(--ui, 모바일·작은 화면은 1)
+.head,
+.nav {
+    zoom: var(--ui, 1);
+}

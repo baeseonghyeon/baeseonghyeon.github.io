@@ -2,9 +2,9 @@
     "text": [
         {
             "common": "bae-seonghyeon",
-            "ko": "웹·앱·서버를 직접 만들고, 기획·브랜딩·운영까지 이어서 서비스를 사업으로 키웁니다.",
-            "en": "I build web, apps and servers myself, and carry planning, branding and operations through to grow services into businesses.",
-            "jp": "Web・アプリ・サーバーを自ら作り、企画・ブランディング・運用までつなげてサービスを事業に育てます。"
+            "ko": "테크리드·프로덕트 엔지니어. 웹·앱·서버를 직접 만들고 기획부터 운영·비용까지 책임지며, 지금은 일본 음식점을 위한 식자재 발주 서비스를 이끌고 있습니다.",
+            "en": "Tech Lead & Product Engineer. I build web, apps and servers and own everything from planning to operations and cost — currently leading a food-ordering platform for restaurants in Japan.",
+            "jp": "テックリード／プロダクトエンジニア。Web・アプリ・サーバーを自ら作り、企画から運用・コストまで一貫して担っています。現在は飲食店向け食材発注サービスをリードしています。"
         },
         {
             "common": "cover-subtitle",
@@ -16,7 +16,13 @@
             "common": "about",
             "ko": "좋은 서비스는 코드만으로 완성되지 않는다고 생각합니다. 무엇을 왜 만들지 정하는 기획부터 브랜드와 화면, 개발과 배포, 출시 뒤의 운영과 비용까지 한 흐름으로 책임집니다. 현장의 불편을 직접 듣고 숫자로 확인하며, 서비스가 실제로 쓰이고 사업에 보탬이 되는지를 기준으로 판단합니다. 기획자·디자이너·운영팀과 같은 말로 이야기하는 것을 즐기고, 함께 일하기 편한 구조와 문화를 만드는 데도 힘을 씁니다.",
             "en": "A good service isn't finished by code alone. I own the whole flow: deciding what to build and why, shaping the brand and screens, building and shipping, then running it and keeping costs in check. I listen to the people who use it, check the numbers, and judge my work by whether it helps the business. I enjoy speaking the same language as planners, designers and operations teams, and building a culture that makes working together easy.",
-            "jp": "良いサービスはコードだけでは完成しないと考えています。何をなぜ作るかを決める企画から、ブランドと画面、開発とリリース、公開後の運用とコストまで、ひと続きで責任を持ちます。現場の声を直接聞き、数字で確かめながら、実際に使われ事業の役に立っているかを基準に判断します。企画・デザイン・運用チームと同じ言葉で話すことを楽しみ、一緒に働きやすい仕組みと文化づくりにも力を注いでいます。"
+            "jp": "良いサービスはコードだけでは完成しないと考えています。何をなぜ作るかを決める企画から、ブランドと画面、開発とリリース、公開後の運用とコストまで、一貫して責任を持ちます。現場の声を直接聞き、数字で確かめながら、実際に使われ事業の役に立っているかを基準に判断します。企画・デザイン・運用チームと共通言語で議論できることを強みとし、一緒に働きやすい仕組みと文化づくりにも力を注いでいます。"
+        },
+        {
+            "common": "location",
+            "ko": "도쿄에서 살며 일하고 있습니다.",
+            "en": "Based in Tokyo.",
+            "jp": "東京在住。"
         },
         {
             "sort": 10,
@@ -75,7 +81,7 @@
                 {
                     "title": {
                         "ko": "프리랜서 프론트엔드 엔지니어",
-                        "en": "Freelancer Frontend Engineer",
+                        "en": "Freelance Frontend Engineer",
                         "jp": "フリーランスフロントエンドエンジニア",
                         "common": "2025"
                     },
@@ -142,6 +148,22 @@
             "listData": [
                 {
                     "title": {
+                        "ko": "언어",
+                        "en": "Languages",
+                        "jp": "言語",
+                        "common": "TypeScript, Dart, C#"
+                    }
+                },
+                {
+                    "title": {
+                        "ko": "앱",
+                        "en": "Mobile",
+                        "jp": "アプリ",
+                        "common": "Flutter, React Native"
+                    }
+                },
+                {
+                    "title": {
                         "ko": "웹",
                         "en": "Web",
                         "jp": "ウェブ",
@@ -150,50 +172,26 @@
                 },
                 {
                     "title": {
-                        "ko": "앱",
-                        "en": "Mobile",
-                        "jp": "アプリ",
-                        "common": "React Native, Flutter"
+                        "ko": "서버",
+                        "en": "Backend",
+                        "jp": "サーバー",
+                        "common": "ASP.NET Core, Node.js"
                     }
                 },
                 {
                     "title": {
-                        "ko": "언어",
-                        "en": "Languages",
-                        "jp": "言語",
-                        "common": "TypeScript, JavaScript"
+                        "ko": "클라우드·데이터",
+                        "en": "Cloud & Data",
+                        "jp": "クラウド・データ",
+                        "common": "GCP (Cloud Run, Cloud Functions), Firebase (Realtime Database, Firestore), PostgreSQL"
                     }
                 },
                 {
                     "title": {
-                        "ko": "상태 관리",
-                        "en": "State Management",
-                        "jp": "状態管理",
-                        "common": "TanStack Query, Zustand, Redux, MobX"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "스타일링",
-                        "en": "Styling",
-                        "jp": "スタイリング",
-                        "common": "Tailwind CSS, Styled-Components, SCSS"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "개발 도구",
-                        "en": "Development",
-                        "jp": "開発ツール",
-                        "common": "Webpack, Vite, pnpm"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "테스트",
-                        "en": "Testing",
-                        "jp": "テスト",
-                        "common": "Jest, React Testing Library, Vitest"
+                        "ko": "AI 개발 체계",
+                        "en": "AI-driven development",
+                        "jp": "AI駆動開発",
+                        "common": "Claude Code, Codex — multi-repo agent rules, review & QA automation"
                     }
                 }
             ]
@@ -203,50 +201,26 @@
             "listData": [
                 {
                     "title": {
-                        "ko": "서버",
-                        "en": "Backend",
-                        "jp": "サーバー",
-                        "common": "ASP.NET Core (C#), Node.js, Django, Ruby on Rails, CodeIgniter"
+                        "ko": "상태 관리·스타일링",
+                        "en": "State & Styling",
+                        "jp": "状態管理・スタイリング",
+                        "common": "TanStack Query, Zustand, Tailwind CSS, SCSS"
                     }
                 },
                 {
                     "title": {
-                        "ko": "데이터베이스",
-                        "en": "Database",
-                        "jp": "データベース",
-                        "common": "Firebase Realtime Database, Firestore, MySQL, PostgreSQL, MongoDB, SQLite"
+                        "ko": "테스트",
+                        "en": "Testing",
+                        "jp": "テスト",
+                        "common": "Jest, Vitest, React Testing Library"
                     }
                 },
                 {
                     "title": {
-                        "ko": "CI/CD",
-                        "en": "CI/CD",
-                        "jp": "CI/CD",
-                        "common": "GitHub Actions, GitLab Pipelines, Jenkins"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "DevOps",
-                        "en": "DevOps",
-                        "jp": "DevOps",
-                        "common": "GCP (Cloud Run, Cloud Functions), Firebase, AWS, Docker"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "AI 개발 도구",
-                        "en": "AI Tooling",
-                        "jp": "AI開発ツール",
-                        "common": "Claude Code, Codex"
-                    }
-                },
-                {
-                    "title": {
-                        "ko": "기타",
-                        "en": "Others",
-                        "jp": "その他",
-                        "common": "Unity"
+                        "ko": "CI/CD·인프라",
+                        "en": "CI/CD & Infra",
+                        "jp": "CI/CD・インフラ",
+                        "common": "GitHub Actions, Docker, AWS"
                     }
                 }
             ]
