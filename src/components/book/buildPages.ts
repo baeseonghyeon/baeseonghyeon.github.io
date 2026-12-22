@@ -1,6 +1,8 @@
 import type { MouseEvent } from "react";
 import { WorkData, WorkMediaContent } from "interface/dto/work";
 import { lowerCaseParser } from "libs/textParser";
+import { Language } from "interface/enums";
+import { withLang } from "libs/langRoute";
 
 /**
  * 책의 쪽 목록.
@@ -206,9 +208,10 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
 };
 
 // 쪽 주소 → 링크 주소. Firebase Hosting(trailingSlash)의 대표 주소처럼 끝에 / 를 붙인다 (/profile#contact → /profile/#contact)
-export const hrefOfRoute = (route: string) => {
+// 언어를 주면 그 언어 주소로(/en/…, /ja/…)
+export const hrefOfRoute = (route: string, lang: Language = Language.ko) => {
     const [path, hash] = route.split("#");
-    const withSlash = path.endsWith("/") ? path : `${path}/`;
+    const withSlash = withLang(path.endsWith("/") ? path : `${path}/`, lang);
     return hash ? `${withSlash}#${hash}` : withSlash;
 };
 

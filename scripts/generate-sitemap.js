@@ -21,9 +21,25 @@ const getWorkId = (work) =>
 // Firebase Hosting 은 trailingSlash: true 라 끝에 / 가 붙은 주소가 대표 주소다
 const paths = ["/", "/profile/", "/works/", ...works.data.map((w) => `/works/${getWorkId(w)}/`)];
 
+// 언어별 주소: 한국어는 접두어 없이, 영어 /en, 일본어 /ja (src/libs/langRoute.ts 와 같은 규칙).
+// 주소마다 같은 쪽의 다른 언어 주소를 함께 적는다(hreflang, 기본 x-default = 한국어)
+const LANGS = [
+    { hreflang: "ko", prefix: "" },
+    { hreflang: "en", prefix: "/en" },
+    { hreflang: "ja", prefix: "/ja" },
+];
+const urlOf = (prefix, p) => `${DOMAIN}${prefix}${p}`;
+const alternates = (p) =>
+    [
+        ...LANGS.map((l) => `        <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${urlOf(l.prefix, p)}"/>`),
+        `        <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf("", p)}"/>`,
+    ].join("\n");
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((p) => `    <url><loc>${DOMAIN}${p}</loc></url>`).join("\n")}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${paths
+    .flatMap((p) => LANGS.map((l) => `    <url>\n        <loc>${urlOf(l.prefix, p)}</loc>\n${alternates(p)}\n    </url>`))
+    .join("\n")}
 </urlset>
 `;
 
@@ -35,4 +51,4 @@ Sitemap: ${DOMAIN}/sitemap.xml
 
 fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), sitemap, "utf8");
 fs.writeFileSync(path.join(PUBLIC_DIR, "robots.txt"), robots, "utf8");
-console.log(`sitemap.xml: ${paths.length}개 주소`);
+console.log(`sitemap.xml: ${paths.length * LANGS.length}개 주소(${LANGS.length}개 언어)`);

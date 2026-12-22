@@ -1,19 +1,339 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url><loc>https://baesh.web.app/</loc></url>
-    <url><loc>https://baesh.web.app/profile/</loc></url>
-    <url><loc>https://baesh.web.app/works/</loc></url>
-    <url><loc>https://baesh.web.app/works/likelion-at-sahmyook-university-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/sahmyook-university-library-visit-event-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/syufesta-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/do-you-know-jandi-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/diesel-truck-mobile/</loc></url>
-    <url><loc>https://baesh.web.app/works/clubber-mobile/</loc></url>
-    <url><loc>https://baesh.web.app/works/kt-smart-message-quiz-event-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/haffn-mobile/</loc></url>
-    <url><loc>https://baesh.web.app/works/nextera-mobile/</loc></url>
-    <url><loc>https://baesh.web.app/works/naemo-nft-marketplace-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/haru-kokuban-web/</loc></url>
-    <url><loc>https://baesh.web.app/works/kuru-mart-mobile/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://baesh.web.app/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/profile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/profile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/profile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/profile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/profile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/profile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/profile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/profile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/profile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/profile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/profile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/profile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/profile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/profile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/profile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/likelion-at-sahmyook-university-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/likelion-at-sahmyook-university-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/likelion-at-sahmyook-university-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/likelion-at-sahmyook-university-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/likelion-at-sahmyook-university-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/sahmyook-university-library-visit-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/sahmyook-university-library-visit-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/sahmyook-university-library-visit-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/sahmyook-university-library-visit-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/sahmyook-university-library-visit-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/smart-port-autonomous-vehicle-interface-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/smart-port-autonomous-vehicle-interface-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/smart-port-autonomous-vehicle-interface-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/syufesta-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/syufesta-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/syufesta-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/syufesta-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/syufesta-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/syufesta-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/syufesta-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/do-you-know-jandi-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/do-you-know-jandi-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/do-you-know-jandi-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/do-you-know-jandi-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/do-you-know-jandi-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/diesel-truck-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/diesel-truck-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/diesel-truck-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/diesel-truck-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/diesel-truck-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/clubber-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/clubber-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/clubber-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/clubber-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/clubber-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/clubber-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/clubber-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/kt-smart-message-quiz-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/kt-smart-message-quiz-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/kt-smart-message-quiz-event-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kt-smart-message-quiz-event-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kt-smart-message-quiz-event-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/haffn-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haffn-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/haffn-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haffn-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/haffn-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haffn-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haffn-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/nextera-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/nextera-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/nextera-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/nextera-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/nextera-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/nextera-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/nextera-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/naemo-nft-marketplace-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/naemo-nft-marketplace-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/naemo-nft-marketplace-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/naemo-nft-marketplace-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/naemo-nft-marketplace-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/haru-kokuban-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/haru-kokuban-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/haru-kokuban-web/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/haru-kokuban-web/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/haru-kokuban-web/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/works/kuru-mart-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/en/works/kuru-mart-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+    </url>
+    <url>
+        <loc>https://baesh.web.app/ja/works/kuru-mart-mobile/</loc>
+        <xhtml:link rel="alternate" hreflang="ko" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://baesh.web.app/en/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="ja" href="https://baesh.web.app/ja/works/kuru-mart-mobile/"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://baesh.web.app/works/kuru-mart-mobile/"/>
+    </url>
 </urlset>

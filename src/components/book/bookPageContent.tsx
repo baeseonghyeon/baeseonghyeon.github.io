@@ -195,7 +195,7 @@ const BookPageContent = (props: Props) => {
                         {(["about", "experience", "skills"] as const).map(
                             (k) => (
                                 <a
-                                    href={hrefOfRoute(pages[indexOf(k)]?.route ?? "/profile")}
+                                    href={hrefOfRoute(pages[indexOf(k)]?.route ?? "/profile", language)}
                                     className={cn("toc__row")}
                                     key={k}
                                     onClick={(e) => followInBook(e, () => onGo(indexOf(k)))}
@@ -222,7 +222,7 @@ const BookPageContent = (props: Props) => {
                                         </div>
                                     )}
                                     <a
-                                        href={hrefOfRoute(p.route)}
+                                        href={hrefOfRoute(p.route, language)}
                                         className={cn("toc__row")}
                                         onClick={(e) => followInBook(e, () => onGo(i))}
                                     >
@@ -241,7 +241,7 @@ const BookPageContent = (props: Props) => {
                             <>
                                 <div className={cn("toc__year")}>{earlyYears}</div>
                                 <a
-                                    href={hrefOfRoute(pages[earlyPage].route)}
+                                    href={hrefOfRoute(pages[earlyPage].route, language)}
                                     className={cn("toc__row")}
                                     onClick={(e) => followInBook(e, () => onGo(earlyPage))}
                                 >

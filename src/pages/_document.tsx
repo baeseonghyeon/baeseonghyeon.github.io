@@ -1,8 +1,12 @@
-import { Html, Head, Main, NextScript } from "next/document";
+import { Html, Head, Main, NextScript, DocumentProps } from "next/document";
+import { HREFLANG } from "libs/langRoute";
+import { Language } from "interface/enums";
 
-export default function Document() {
+export default function Document(props: DocumentProps) {
+    // 문서 언어 = 페이지가 빌드된 언어(/en·/ja 주소는 en·ja, 그 밖은 ko)
+    const lang = (props.__NEXT_DATA__.props?.pageProps as { lang?: Language } | undefined)?.lang ?? Language.ko;
     return (
-        <Html lang="ko">
+        <Html lang={HREFLANG[lang]}>
             <Head />
             <body>
                 {/* 다크모드 FOUC 방지 - HTML 파싱 전에 즉시 실행 */}
