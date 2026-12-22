@@ -75,16 +75,49 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
 }
 
-/* 처음 열 때: 자리가 다 잡힐 때까지 책·물건·머리말을 감췄다가 함께 서서히 드러낸다(바탕 나무 결은 그대로) */
-.desk--boot-hide > * {
-    opacity: 0 !important;
+/* 처음 열 때: 자리가 다 잡힐 때까지 감췄다가, 책이 먼저 나타나고 물건이 하나씩 책상에 놓인다(바탕 나무 결은 그대로) */
+.desk--boot-hide {
+    > :not(.cam),
+    .cam > *,
+    .obj {
+        opacity: 0 !important;
+    }
 }
-.desk--boot-in > * {
-    animation: desk-in 0.6s ease both;
+.desk--boot-in {
+    > :not(.cam),
+    .cam > * {
+        animation: desk-in 0.5s ease both;
+    }
+    > .head,
+    > .nav {
+        animation-delay: 0.15s;
+    }
+    // 물건: 살짝 위에서 내려와 놓인다 — transform·scale 은 물건 자리에 쓰므로 translate 만 움직인다
+    .obj {
+        animation: obj-in 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    }
+    .obj--glasses {
+        animation-delay: 0.3s;
+    }
+    .obj--pen {
+        animation-delay: 0.45s;
+    }
+    .obj--note {
+        animation-delay: 0.6s;
+    }
+    .obj--mug {
+        animation-delay: 0.75s;
+    }
 }
 @keyframes desk-in {
     from {
         opacity: 0;
+    }
+}
+@keyframes obj-in {
+    from {
+        opacity: 0;
+        translate: 0 -10px;
     }
 }
 
