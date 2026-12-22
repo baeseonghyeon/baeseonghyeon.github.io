@@ -75,6 +75,19 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
 }
 
+/* 처음 열 때: 자리가 다 잡힐 때까지 책·물건·머리말을 감췄다가 함께 서서히 드러낸다(바탕 나무 결은 그대로) */
+.desk--boot-hide > * {
+    opacity: 0 !important;
+}
+.desk--boot-in > * {
+    animation: desk-in 0.6s ease both;
+}
+@keyframes desk-in {
+    from {
+        opacity: 0;
+    }
+}
+
 /* 다크 모드 = 불 꺼진 책상: 바탕·나무 결은 어둡게, 종이는 밝게 */
 // 다크 모드 = 불 끈 방의 스탠드: 책 가운데로 둥근 빛이 떨어지고 바깥은 어둠
 :global(.dark-theme) .desk {
