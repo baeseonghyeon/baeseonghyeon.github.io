@@ -1087,9 +1087,9 @@
                 }
             },
             "description": {
-                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.",
-                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which every repository shares the same rules and checks, covering design through review, QA and release.",
-                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。"
+                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.\n서비스 소개 랜딩 페이지(kurubehind.com)도 PC·모바일 화면까지 직접 만들어 운영하고 있습니다.\n브랜딩 — 로고와 브랜드 컬러, 화면 UX를 직접 디자인하고, 마스코트 캐릭터 3종(쿠루마상·쿠루미짱·사쵸)을 직접 기획·디렉팅했습니다. 슬로건 「お店のすべてを、もっとかんたんに」 아래 앱·포탈·랜딩·채팅 스티커를 하나의 브랜드로 맞췄습니다. 색·간격 값은 디자인 토큰 패키지 하나로 모아 여러 웹 앱이 같은 값을 받아 쓰게 했습니다.\nAX — 사내 업무도 AI 중심으로 바꿨습니다. 가격·마케팅·매대·경쟁사 분석을 맡는 'AI 직원'이 매주 정해진 데이터만 근거로 보고서와 제안을 올리고 사람이 승인하는 흐름을 만들었고, 알림 문구·메일 템플릿·사용 가이드·주문 정책서 같은 사내 안내 문서는 코드에서 자동으로 생성·게시해 늘 최신 상태로 유지합니다.",
+                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which every repository shares the same rules and checks, covering design through review, QA and release.\nI built and run the service landing page (kurubehind.com) for desktop and mobile as well.\nBranding — I designed the logo, brand colors and screen UX myself, and planned and art-directed three mascot characters (Kurumasan, Kurumi-chan and Shacho). I aligned the app, portals, landing page and chat stickers under the tagline \"お店のすべてを、もっとかんたんに\" (Make everything about your store simpler). Colors and spacing live in a single design-token package that every web app consumes.\nAX — I moved internal work onto AI as well. 'AI staff' for pricing, marketing, merchandising and competitor analysis file weekly reports and proposals based only on defined data, which people then approve; internal references such as notification copy, mail templates, user guides and the order policy are generated from code and published automatically so they never go stale.",
+                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。\nサービス紹介のランディングページ（kurubehind.com）も、PC・モバイルともに自ら制作・運用しています。\nブランディング — ロゴ、ブランドカラー、画面のUXを自らデザインし、マスコットキャラクター3体（くるまさん・くるみちゃん・社長）を自ら企画・ディレクションしました。スローガン「お店のすべてを、もっとかんたんに」のもとでアプリ・ポータル・ランディング・チャットスタンプを一つのブランドに揃えました。色や余白の値はデザイントークンのパッケージ一つにまとめ、複数のウェブアプリが同じ値を使うようにしました。\nAX — 社内業務もAI中心に切り替えました。価格・マーケティング・売り場・競合分析を担う「AI社員」が、決められたデータだけを根拠に毎週レポートと提案を出し、人が承認する流れを作りました。通知文言・メールテンプレート・使い方ガイド・注文ポリシーなどの社内向け資料は、コードから自動で生成・公開して常に最新に保っています。"
             },
             "link": [
                 {
@@ -1116,15 +1116,6 @@
             ],
             "thumbUrl": "/img/works/kuru-mart-web-home.webp",
             "image": [
-                {
-                    "url": "/img/works/kuru-mart-web-home.webp",
-                    "fullSize": true,
-                    "caption": {
-                        "ko": "손님용 웹 — 홈",
-                        "en": "Customer web — home",
-                        "jp": "お客様向けWeb — ホーム"
-                    }
-                },
                 {
                     "url": "/img/works/kuru-mart-web-category.webp",
                     "fullSize": true,
@@ -1200,6 +1191,95 @@
                         "ko": "가맹점 백오피스 — 주문 관리",
                         "en": "Franchise back office — orders",
                         "jp": "加盟店バックオフィス — 注文管理"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-store-orders.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "스토어 포탈 — 발주 대시보드",
+                        "en": "Store portal — order dashboard",
+                        "jp": "ストアポータル — 発注ダッシュボード"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-store-info.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "스토어 포탈 — 점포 정보",
+                        "en": "Store portal — store info",
+                        "jp": "ストアポータル — 店舗情報"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-partner-home.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "파트너 포탈 — 홈",
+                        "en": "Partner portal — home",
+                        "jp": "パートナーポータル — ホーム"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-partner-products.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "파트너 포탈 — 상품 관리",
+                        "en": "Partner portal — product management",
+                        "jp": "パートナーポータル — 商品管理"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-landing-pc.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "랜딩 페이지 — 서비스 소개(PC)",
+                        "en": "Landing page — service overview (desktop)",
+                        "jp": "ランディングページ — サービス紹介（PC）"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-landing-mobile.webp",
+                    "caption": {
+                        "ko": "랜딩 페이지 — 서비스 소개(모바일)",
+                        "en": "Landing page — service overview (mobile)",
+                        "jp": "ランディングページ — サービス紹介（モバイル）"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-brand-logo.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "브랜딩 — 로고·슬로건",
+                        "en": "Branding — logo and tagline",
+                        "jp": "ブランディング — ロゴ・スローガン"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-brand-colors.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "브랜딩 — 브랜드 컬러",
+                        "en": "Branding — brand colors",
+                        "jp": "ブランディング — ブランドカラー"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-brand-characters.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "브랜딩 — 캐릭터(쿠루마상·쿠루미짱·사쵸)",
+                        "en": "Branding — characters (Kurumasan, Kurumi-chan, Shacho)",
+                        "jp": "ブランディング — キャラクター（くるまさん・くるみちゃん・社長）"
+                    }
+                },
+                {
+                    "url": "/img/works/kuru-mart-brand-stickers.webp",
+                    "fullSize": true,
+                    "caption": {
+                        "ko": "브랜딩 — 채팅 스티커",
+                        "en": "Branding — chat stickers",
+                        "jp": "ブランディング — チャットスタンプ"
                     }
                 }
             ]
