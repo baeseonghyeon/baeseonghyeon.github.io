@@ -3,7 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProfileDTO } from "interface/dto/profile";
 import { Language } from "interface/enums";
 import { getLocalizedText } from "libs/languageHelper";
-import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, youtubeId, youtubePoster } from "./buildPages";
+import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
 import styles from "./book.module.scss";
 
@@ -85,21 +85,23 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
 };
 
 // 영상 도판: 표지 그림을 먼저 보이고, 누르면 그 자리에서 재생
-const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; title: string; isNear: boolean; isShown: boolean; language: Language }) => {
+// main: 작업 첫 장 대표 자리(표지 그림 = 대표 그림, 판 크기는 대표 도판 그대로)
+const VideoPlate = ({ url, title, isNear, isShown, language, poster: cover, main }: { url: string; title: string; isNear: boolean; isShown: boolean; language: Language; poster?: string; main?: boolean }) => {
     const [playing, setPlaying] = useState(false);
     // 쪽을 넘기면(화면에서 벗어나면) 재생을 끝내고 표지 그림으로 되돌린다 — 넘긴 뒤에도 소리가 이어지지 않게
     useEffect(() => {
         if (!isShown) setPlaying(false);
     }, [isShown]);
     const id = youtubeId(url);
-    const poster = youtubePoster(url);
-    if (!id || !isNear) return <div className={cn("plate__frame", "plate__frame--video")} />;
+    const poster = cover ?? youtubePoster(url);
+    const frame = cn("plate__frame", main ? "plate__frame--main" : "plate__frame--video");
+    if (!id || !isNear) return <div className={frame} />;
     return (
-        <div className={cn("plate__frame", "plate__frame--video")}>
+        <div className={frame}>
             {playing ? (
                 <>
                     {/* 표지 그림을 자리 잡이로 남긴다 — 영상 창은 기본 크기(300px)라 그대로 두면 재생하는 순간 도판이 작아진다 */}
-                    {poster && <img className={cn("plate__sizer")} src={poster} alt="" aria-hidden />}
+                    {poster && !main && <img className={cn("plate__sizer")} src={poster} alt="" aria-hidden />}
                 <iframe
                     src={`https://www.youtube.com/embed/${id}?autoplay=1&rel=0`}
                     title={title}
@@ -109,7 +111,7 @@ const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; ti
                 </>
             ) : (
                 <button type="button" className={cn("plate__play")} onClick={() => setPlaying(true)} aria-label={t("play", language)}>
-                    {poster && <img src={poster} alt="" decoding="async" />}
+                    {poster && <img src={main ? imageSrc(poster) : poster} alt="" decoding="async" />}
                     <span className={cn("plate__playIcon")} />
                 </button>
             )}
@@ -399,10 +401,23 @@ const BookPageContent = (props: Props) => {
         case "workRight": {
             const work = page.work!;
             const cover = workCover(work);
+            const mainVideo = workMainVideo(work);
             const firstPlates = indexOf(`${page.workId}-m0`);
             return (
                 <div className={cn("pg", "pg--workSide")}>
-                    {cover && (
+                    {mainVideo ? (
+                        <figure className={cn("plate", "plate--main")}>
+                            <VideoPlate
+                                url={mainVideo.url}
+                                title={L(work.title)}
+                                isNear={isNear}
+                                isShown={isShown}
+                                language={language}
+                                poster={cover && !cover.video ? cover.src : undefined}
+                                main
+                            />
+                        </figure>
+                    ) : cover && (
                         <figure className={cn("plate", "plate--main")}>
                             {firstPlates > -1 ? (
                                 <button type="button" className={cn("plate__frame", "plate__frame--main")} onClick={() => onGo(firstPlates)}>
