@@ -7,6 +7,12 @@
             "jp": "Web・アプリ・サーバーを自ら作り、企画・ブランディング・運用までつなげてサービスを事業に育てます。"
         },
         {
+            "common": "cover-subtitle",
+            "ko": "화면에서 서버, 그리고 그 너머까지",
+            "en": "From screen to server, and beyond",
+            "jp": "画面からサーバー、そしてその先まで"
+        },
+        {
             "common": "about",
             "ko": "좋은 서비스는 코드만으로 완성되지 않는다고 생각합니다. 무엇을 왜 만들지 정하는 기획부터 브랜드와 화면, 개발과 배포, 출시 뒤의 운영과 비용까지 한 흐름으로 책임집니다. 현장의 불편을 직접 듣고 숫자로 확인하며, 서비스가 실제로 쓰이고 사업에 보탬이 되는지를 기준으로 판단합니다. 기획자·디자이너·운영팀과 같은 말로 이야기하는 것을 즐기고, 함께 일하기 편한 구조와 문화를 만드는 데도 힘을 씁니다.",
             "en": "A good service isn't finished by code alone. I own the whole flow: deciding what to build and why, shaping the brand and screens, building and shipping, then running it and keeping costs in check. I listen to the people who use it, check the numbers, and judge my work by whether it helps the business. I enjoy speaking the same language as planners, designers and operations teams, and building a culture that makes working together easy.",

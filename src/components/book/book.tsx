@@ -119,6 +119,17 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const grab = useRef<{ x: number; y: number; t: number; dir: 1 | -1 | 0; moved: boolean; p: number } | null>(null);
     const [drag, setDrag] = useState<{ leaf: number; angle: number } | null>(null);
     const [peek, setPeek] = useState<"next" | "prev" | null>(null);
+    // 가장자리에서 마우스가 막 벗어난 동안 — 열릴 때와 같은 빠르기로 내려앉게 한다(숨쉬기 곡선 1.5초를 타지 않게)
+    const [unpeek, setUnpeek] = useState(false);
+    const prevPeek = useRef(peek);
+    useEffect(() => {
+        const was = prevPeek.current;
+        prevPeek.current = peek;
+        if (!was || peek) return setUnpeek(false);
+        setUnpeek(true);
+        const t = setTimeout(() => setUnpeek(false), 600);
+        return () => clearTimeout(t);
+    }, [peek]);
     // 넘김 안내: 한동안 손대지 않으면 지금 장 귀퉁이를 한 번 들었다 내려놓는다(넘길 수 있다는 표시) — 두 번 넘기고 나면 그만
     const [nudge, setNudge] = useState(false);
     const turns = useRef(0);
@@ -208,6 +219,30 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         landing.current = { at, route: pages[p].route };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
+
+    // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
+    // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
+    const [boot, setBoot] = useState<"hide" | "in" | "done">("hide");
+    useEffect(() => {
+        if (boot !== "hide") return;
+        let alive = true;
+        const show = () => alive && setBoot("in");
+        const late = window.setTimeout(show, 2500);
+        if (works.length > 0)
+            Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() =>
+                // 모바일은 글 쪽 나눔을 80ms 뒤에 재서 자리를 다시 잡으므로 조금 더 기다린다
+                window.setTimeout(() => requestAnimationFrame(show), 160),
+            );
+        return () => {
+            alive = false;
+            window.clearTimeout(late);
+        };
+    }, [boot, works.length]);
+    useEffect(() => {
+        if (boot !== "in") return;
+        const t = window.setTimeout(() => setBoot("done"), 700);
+        return () => window.clearTimeout(t);
+    }, [boot]);
 
     // 데스크톱 ↔ 모바일 전환 시 같은 쪽 유지
     const prevMobile = useRef(isMobile);
@@ -438,10 +473,15 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         const lift = !drag && (((peek === "next" || nudge) && i === cur) || (peek === "prev" && i === cur - 1));
         if (lift)
             return {
-                // 숨쉬기는 조금(열릴 듯 말 듯) 천천히, 가장자리에 올리면 더 활짝
-                ...coverTurn(i, flipped ? -174 : peek === "next" ? (isMobile ? -14 : -20) : isMobile ? -6 : -5),
+                // 숨쉬기도 가장자리에 올렸을 때만큼 연다(작게 열면 눈에 띄지 않는다) — 숨쉬기는 조금 천천히
+                ...coverTurn(i, flipped ? -174 : isMobile ? -14 : -20),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
-                transition: `transform ${peek ? 0.3 : 1.5}s ${peek ? "cubic-bezier(.3,.08,.2,1)" : "ease-in-out"}`,
+                // 내려앉을 땐 열릴 때보다 조금 더 천천히(급하게 닫혀 보이지 않게)
+                transition: peek
+                    ? "transform .3s cubic-bezier(.3,.08,.2,1)"
+                    : unpeek
+                      ? "transform .55s cubic-bezier(.35,.1,.25,1)"
+                      : "transform .9s ease-in-out",
             };
         // 모바일에서 지금 펼친 장은 넘기지 않는 동안 3D 를 풀어 둔다 — 3D 로 놓인 장 안은
         // 모바일 브라우저(특히 iOS Safari)에서 손가락 스크롤이 먹지 않는다
@@ -859,7 +899,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card")}
+            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
