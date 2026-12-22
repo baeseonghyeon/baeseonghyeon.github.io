@@ -360,7 +360,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     z-index: 3;
     left: 0;
     right: 0;
-    top: calc(var(--m-top) + var(--m-h) + 14px); // 책 판지 아래로 여유를 두고
+    top: calc(var(--m-top) + var(--m-h) + 14px + var(--m-tabs, 0px)); // 책 판지·갈피 탭 아래로 여유를 두고
     height: calc(var(--m-row) - 12px);
     .obj {
         inset: auto;
@@ -412,7 +412,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         transform: translateX(-50%);
         white-space: nowrap;
     }
-    .readingOff ~ .nav .nav__folio {
+    .desk--reading .nav .nav__folio {
         visibility: hidden;
     }
 }
@@ -835,11 +835,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     .edge {
         background: repeating-linear-gradient(to right, #f1efea 0 1px, #8a8a8a 1px 2px);
     }
-    .tab {
+    .tab,
+    .mtab {
         --tab-bg: #f1efea;
     }
     .tab--on {
         background: $blue;
+    }
+    .zoomHint {
+        color: #ddd;
+        text-shadow: 0 0 3px #161616, 0 0 10px #161616;
     }
 }
 
@@ -1854,4 +1859,169 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     font-family: $serif;
     font-size: 22px;
     line-height: 1.4;
+}
+
+/* ---------- 글 쪽 나누기(모바일) ----------
+   데스크톱은 쪽 배치(flex) 그대로. 모바일은 글을 단(column)으로 흘려, 넘치는 글이 옆 단으로 이어지면
+   그 단을 다음 쪽(조각 --part)으로 보여 준다 — 쪽 안 스크롤 없이 책처럼 다음 쪽에서 이어 읽는다 */
+.flow {
+    display: contents;
+}
+.skill {
+    display: contents; // 데스크톱: 이름·내용이 두 칸 표에 그대로
+}
+@include book-mobile {
+    .stage--mobile .pg--flow {
+        display: block;
+        overflow: hidden;
+        overflow: clip;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .stage--mobile .flow {
+        display: block;
+        height: 100%;
+        column-count: 1;
+        column-gap: 44px; // 쪽 좌우 여백(22+22)만큼 — 옆 단이 쪽 밖에서 시작한다
+        column-fill: auto;
+        transform: translateX(calc(var(--part, 0) * (-100% - 44px)));
+        > * + * {
+            margin-top: 12px;
+        }
+        > .pg__hint {
+            margin-top: 2px;
+        }
+        .pg__title,
+        .toc__year {
+            break-after: avoid;
+        }
+        .toc,
+        .rows,
+        .skills {
+            display: block;
+        }
+        .toc__row,
+        .row,
+        .skill {
+            break-inside: avoid;
+        }
+        .skill {
+            display: grid;
+            grid-template-columns: minmax(0, 7.5em) 1fr;
+            gap: 0 14px;
+            margin-bottom: 10px;
+            dt {
+                white-space: normal;
+            }
+        }
+    }
+    // 한두 줄만 넘치는 쪽: 나누지 않고 간격을 좁혀 한 쪽에(book.tsx 가 재서 붙인다)
+    .face--tight {
+        .pg--flow {
+            padding-top: 16px;
+        }
+        .flow > * + * {
+            margin-top: 6px;
+        }
+        .flow > .pg__hint {
+            margin-top: 0;
+        }
+        .pg__title {
+            font-size: 28px;
+        }
+        .toc__row {
+            line-height: 1.32;
+        }
+        .toc__year {
+            margin-top: 2px;
+        }
+    }
+}
+
+/* ---------- 모바일 갈피 탭: 책 아래 가장자리에 세로쓰기 ----------
+   지금 장 탭만 길게 나와 이름 전체가, 나머지는 첫 두세 글자만 보인다. 길이·색은 book.tsx 가 장마다 정한다
+   (--d = 지금 쪽에서 몇 장 떨어진 장에 붙었는지 — 깊을수록 살짝 어둡다) */
+.mtabs {
+    position: absolute;
+    z-index: 4;
+    height: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 2px;
+    pointer-events: none;
+}
+.mtab {
+    pointer-events: auto;
+    flex: 0 1 22px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 5px 0 0 !important;
+    background: color-mix(in srgb, var(--tab-bg, #fff), #c9c9c9 calc(min(var(--d, 0), 12) * 1.6%)) !important;
+    border: 1px solid $ink !important;
+    border-top: 0 !important;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.13);
+    overflow: hidden;
+    font-family: $serif;
+    font-size: 10px;
+    color: $ink !important;
+    transition: height 0.35s $ease;
+    -webkit-tap-highlight-color: transparent;
+    &--on {
+        z-index: 1;
+        background: $blue !important;
+        border-color: $blue !important;
+        color: #fff !important;
+    }
+}
+.mtab__text {
+    display: block;
+    margin: 0 auto;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    white-space: nowrap;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- 도판 가까이 보기(카메라 확대) ---------- */
+.cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: 0 0;
+    transition: transform 0.55s $ease;
+}
+.plate__frame--zoom {
+    cursor: zoom-in;
+}
+.head,
+.nav {
+    transition: opacity 0.3s $ease;
+}
+.desk--zoom {
+    cursor: zoom-out;
+    .head,
+    .nav {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .plate__frame--zoom {
+        cursor: zoom-out;
+    }
+}
+.zoomHint {
+    position: absolute;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    text-shadow: 0 0 3px #fff, 0 0 10px #fff;
+    pointer-events: none;
+    // 모바일은 책 아래 갈피 탭이 다가와 아래가 차니, 비워 둔 머리글 자리에
+    @include book-mobile {
+        top: 20px;
+        bottom: auto;
+    }
 }
