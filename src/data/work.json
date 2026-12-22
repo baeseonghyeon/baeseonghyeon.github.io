@@ -984,15 +984,17 @@
                     "Drizzle ORM",
                     "PostgreSQL (Supabase)",
                     "Claude API",
-                    "Resend",
-                    "Vercel"
+                    "Gmail API",
+                    "Vercel",
+                    "GitHub Actions",
+                    "PWA"
                 ],
                 "team": null
             },
             "description": {
-                "ko": "일본 학교 선생님이 아침 칠판에 적는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 메일로 전하는 웹 서비스입니다.\n선생님은 사진만 올리면 되고, 글자 추출·번역과 칠판 그림 렌더링은 서버가 처리합니다. 독자는 이메일만으로 구독합니다.\n기획·브랜드·디자인부터 배달 배치, 보안·성능 점검까지 혼자 만들었습니다.",
-                "en": "A web service that delivers one short message a day, written by Japanese school teachers on the morning blackboard, by email on weekday mornings before it is erased.\nTeachers only upload a photo; the server handles text extraction, translation and blackboard image rendering. Readers subscribe with just an email address.\nBuilt solo, from planning, branding and design to the delivery batch and security and performance reviews.",
-                "jp": "学校の先生が朝の黒板に書く短い言葉を、消される前に、平日の朝に一日一枚メールで届けるウェブサービスです。\n先生は写真を上げるだけで、文字の抽出・翻訳と黒板画像のレンダリングはサーバーが行います。読者はメールアドレスだけで購読できます。\n企画・ブランド・デザインから配信バッチ、セキュリティ・パフォーマンス点検まで一人で作りました。"
+                "ko": "일본 학교 선생님이 아침 칠판에 아이들에게 남기는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 어른 독자에게 메일로 전하는 웹 서비스입니다.\n수업이 시작되면 지워지는 글을 남기되, 선생님의 수고는 사진 한 장으로 줄이고 아이와 학교는 드러나지 않게 하는 것을 설계의 기준으로 삼았습니다.\n선생님이 사진을 올리면 AI가 글자를 읽고 반·학교·이름처럼 사람을 특정할 수 있는 말을 찾아 미리 가려 둡니다. 공개되는 것은 원본 사진이 아니라 글자만으로 다시 그린 세로쓰기 분필 칠판 이미지이고, 한국어 번역을 곁들입니다. 선생님 가입은 초대로만 받습니다.\n독자는 계정 없이 이메일만으로 구독하고, 타임라인·좋아요·랭킹 없이 하루 한 장을 읽습니다. 감상은 원고지에 남기고 선생님께 전할지는 스스로 고르며, 전해진 글은 다음 날 아침 선생님께 한 번에 도착하고 선생님이 찍어 준 花丸(하나마루)이 학생에게 돌아갑니다.\n선생님이 느린 처리를 기다리지 않도록 글자 읽기·번역·렌더링을 백그라운드 작업으로 돌리고, 진행 상황을 화면과 푸시 알림으로 알렸습니다. 번역과 렌더링이 모두 끝난 뒤에만 공개되게 해 반쯤 만들어진 칠판이 나가지 않게 했습니다.\n배달은 독자·날짜마다 한 번만 나가도록 데이터베이스에서 막아, 시각이 어긋나는 무료 크론을 GitHub Actions와 Vercel 두 곳에서 겹쳐 불러도 메일이 중복되거나 빠지지 않게 했습니다. 사진의 위치 정보 등 메타데이터는 저장 전에 지우고, 메일 링크의 인증 토큰은 주소창에 남지 않게 했으며, 감상 검수와 신고 처리는 Slack 버튼으로 끝나게 했습니다.\n홈 화면에 설치해 앱처럼 쓰는 PWA로 만들었고, 기획·브랜드·디자인부터 개발·배포, 보안·안정성·성능 점검까지 혼자 맡아 2026년 9월에 공개해 파일럿으로 운영하고 있습니다.",
+                "en": "A web service that delivers the short messages Japanese school teachers write to their pupils on the morning blackboard — one board per weekday morning, by email, to adult readers before it is erased.\nThe goal was to keep words that vanish once class begins, while cutting the teacher's effort down to a single photo and never exposing the children or the school.\nWhen a teacher uploads a photo, AI reads the text and flags anything that could identify someone — class, school or names — and masks it in advance. What gets published is not the photo but a vertical chalk-style board redrawn from the text alone, with a Korean translation alongside. Teachers join by invitation only.\nReaders subscribe with just an email address, no account, and read one board a day with no timeline, likes or rankings. They write their thoughts on genkō yōshi manuscript paper and decide each time whether to pass them on; shared notes reach the teacher together the next morning, and the hanamaru stamp the teacher adds comes back to the reader.\nSo teachers never wait on slow work, text reading, translation and rendering run as background jobs, with progress shown on screen and by push notification. A board goes public only after both translation and rendering succeed, so a half-finished board is never sent.\nDelivery is enforced once per reader per day at the database level, so the imprecise free-tier crons can be called from both GitHub Actions and Vercel without duplicate or missing emails. Photo metadata such as location is stripped before storage, sign-in tokens in email links never stay in the address bar, and note reviews and reports are handled with Slack buttons.\nIt is an installable PWA that works like an app. I handled everything solo — planning, branding and design through development, deployment, and security, stability and performance reviews — and launched it in September 2026; it is now running as a pilot.",
+                "jp": "学校の先生が朝の黒板に子どもたちへ書く短い言葉を、消される前に、平日の朝に一日一枚、大人の読者へメールで届けるウェブサービスです。\n授業が始まれば消えてしまう言葉を残しつつ、先生の手間は写真一枚に抑え、子どもや学校が特定されないことを設計の基準にしました。\n先生が写真を上げると、AIが文字を読み取り、クラス・学校名・人名など個人を特定しうる言葉を見つけて先に伏せます。公開されるのは元の写真ではなく、文字だけで描き直した縦書きのチョーク黒板画像で、韓国語訳も添えます。先生の登録は招待制です。\n読者はアカウントなしでメールアドレスだけで購読し、タイムラインも、いいねも、ランキングもなく一日一枚を読みます。感想は原稿用紙に残し、先生に伝えるかはそのつど自分で選びます。伝えた感想は翌朝まとめて先生に届き、先生がつけた花丸が生徒に返ってきます。\n先生が重い処理を待たなくて済むよう、文字の読み取り・翻訳・レンダリングはバックグラウンドで実行し、進み具合を画面とプッシュ通知で知らせました。翻訳とレンダリングが両方成功したときだけ公開されるようにし、作りかけの黒板が配信されないようにしました。\n配信は読者・日付ごとに一度だけになるようデータベースで保証し、時刻がずれる無料枠のcronをGitHub ActionsとVercelの二か所から重ねて呼んでも、メールが重複したり漏れたりしないようにしました。写真の位置情報などのメタデータは保存前に削除し、メールリンクの認証トークンはアドレスバーに残さず、感想の確認や通報の対応はSlackのボタンで完結させました。\nホーム画面に追加してアプリのように使えるPWAとして作り、企画・ブランド・デザインから開発・リリース、セキュリティ・安定性・パフォーマンス点検まで一人で担当し、2026年9月に公開してパイロット運用しています。"
             },
             "link": [
                 {
@@ -1006,9 +1008,9 @@
                     "url": "/img/works/haru-kokuban-landing.jpg",
                     "fullSize": true,
                     "caption": {
-                        "ko": "서비스 소개 — 구독 신청",
-                        "en": "Landing — subscribe",
-                        "jp": "サービス紹介 — 購読申込"
+                        "ko": "서비스 소개 — 이메일만으로 구독",
+                        "en": "Landing — subscribe with just an email",
+                        "jp": "サービス紹介 — メールだけで購読"
                     }
                 },
                 {
@@ -1031,9 +1033,9 @@
                 {
                     "url": "/img/works/haru-kokuban-reader-note.webp",
                     "caption": {
-                        "ko": "학생 — 칠판 글 따라 쓰기",
-                        "en": "Student — copying the board",
-                        "jp": "生徒 — 黒板の書き写し"
+                        "ko": "학생 — 응원하고 원고지에 감상 남기기",
+                        "en": "Student — cheering and writing a note on manuscript paper",
+                        "jp": "生徒 — 応援して原稿用紙に感想を記録"
                     }
                 },
                 {
@@ -1047,9 +1049,9 @@
                 {
                     "url": "/img/works/haru-kokuban-teacher-editor.webp",
                     "caption": {
-                        "ko": "선생님 — 칠판 올리기·글 다듬기",
-                        "en": "Teacher — upload and edit a board",
-                        "jp": "先生 — 黒板の投稿・編集"
+                        "ko": "선생님 — 사진에서 읽은 글로 다시 그린 칠판 초안",
+                        "en": "Teacher — draft board redrawn from the photo's text",
+                        "jp": "先生 — 写真の文字から描き直した黒板の下書き"
                     }
                 }
             ]

@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>https://baeseonghyeon.github.io/sitemap/sitemap-common.xml.gz</loc>
-    <lastmod>2025-10-13T14:15:04.836Z</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>https://baeseonghyeon.github.io/sitemap/sitemap-works.xml.gz</loc>
-    <lastmod>2025-10-13T14:15:04.836Z</lastmod>
-  </sitemap>
-</sitemapindex>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://baesh.web.app/</loc></url>
+    <url><loc>https://baesh.web.app/profile/</loc></url>
+    <url><loc>https://baesh.web.app/works/</loc></url>
+    <url><loc>https://baesh.web.app/works/likelion-at-sahmyook-university-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/sahmyook-university-library-visit-event-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/smart-port-autonomous-vehicle-interface-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/syufesta-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/do-you-know-jandi-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/diesel-truck-mobile/</loc></url>
+    <url><loc>https://baesh.web.app/works/clubber-mobile/</loc></url>
+    <url><loc>https://baesh.web.app/works/kt-smart-message-quiz-event-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/haffn-mobile/</loc></url>
+    <url><loc>https://baesh.web.app/works/nextera-mobile/</loc></url>
+    <url><loc>https://baesh.web.app/works/naemo-nft-marketplace-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/suitup3d-mobile/</loc></url>
+    <url><loc>https://baesh.web.app/works/haru-kokuban-web/</loc></url>
+    <url><loc>https://baesh.web.app/works/kuru-mart-mobile/</loc></url>
+</urlset>

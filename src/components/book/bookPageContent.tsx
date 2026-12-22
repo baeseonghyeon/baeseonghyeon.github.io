@@ -3,7 +3,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProfileDTO } from "interface/dto/profile";
 import { Language } from "interface/enums";
 import { getLocalizedText } from "libs/languageHelper";
-import { BookPage, PlateItem, workCover, youtubeId, youtubePoster } from "./buildPages";
+import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
 import styles from "./book.module.scss";
 
@@ -52,11 +52,20 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
                 el.removeAttribute("data-more");
                 return;
             }
+            // 데스크톱 작업 설명은 단으로 흘러 넘치면 옆 단(이어지는 쪽)으로 간다 — 조금 넘치는 글만 13.5px 까지 줄여
+            // 한 쪽에 담고, 그래도 넘치면 이어지는 쪽으로(book.tsx 가 단 수를 잰다). 상자 안 스크롤은 없다
+            const flow = skipMobile ? el.closest<HTMLElement>("[data-work-flow]") : null;
+            const over = () => (flow ? flow.scrollWidth > flow.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1);
+            const floor = flow ? Math.max(min, 13.5) : min;
             let size = base;
             el.style.fontSize = `${size}px`;
-            while (el.scrollHeight > el.clientHeight + 1 && size > min) {
+            while (over() && size > floor) {
                 size -= 0.5;
                 el.style.fontSize = `${size}px`;
+            }
+            if (flow) {
+                el.removeAttribute("data-more");
+                return;
             }
             more();
         };
@@ -100,7 +109,7 @@ const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; ti
                 </>
             ) : (
                 <button type="button" className={cn("plate__play")} onClick={() => setPlaying(true)} aria-label={t("play", language)}>
-                    {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+                    {poster && <img src={poster} alt="" decoding="async" />}
                     <span className={cn("plate__playIcon")} />
                 </button>
             )}
@@ -109,8 +118,9 @@ const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; ti
 };
 
 // 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
-const Flow = ({ part, pageIndex, children }: { part: number; pageIndex: number; children: React.ReactNode }) => (
-    <div className={cn("flow")} data-flow={pageIndex} data-part={part} style={{ ["--part" as string]: part } as React.CSSProperties}>
+// 작업 설명(workId)은 데스크톱에서도 단으로 흘려 이어지는 쪽 수를 잰다(data-work-flow)
+const Flow = ({ part, pageIndex, workId, children }: { part: number; pageIndex: number; workId?: string; children: React.ReactNode }) => (
+    <div className={cn("flow")} data-flow={pageIndex} data-work-flow={workId} data-part={part} style={{ ["--part" as string]: part } as React.CSSProperties}>
         {children}
     </div>
 );
@@ -138,7 +148,8 @@ const BookPageContent = (props: Props) => {
 
     switch (page.kind) {
         case "cover": {
-            const lead = profileText("bae-seonghyeon");
+            // 표지는 책 부제목처럼 짧게 — 긴 소개 문장은 소개 쪽 첫 줄에 그대로 둔다
+            const lead = profileText("cover-subtitle") ?? profileText("bae-seonghyeon");
             return (
                 <div className={cn("pg", "pg--cover")}>
                     <div className={cn("cover__rule")} aria-hidden />
@@ -173,11 +184,11 @@ const BookPageContent = (props: Props) => {
                     <div className={cn("toc")}>
                         {(["about", "experience", "skills"] as const).map(
                             (k) => (
-                                <button
-                                    type="button"
+                                <a
+                                    href={hrefOfRoute(pages[indexOf(k)]?.route ?? "/profile")}
                                     className={cn("toc__row")}
                                     key={k}
-                                    onClick={() => onGo(indexOf(k))}
+                                    onClick={(e) => followInBook(e, () => onGo(indexOf(k)))}
                                 >
                                     <span className={cn("toc__title")}>
                                         {t(k, language)}
@@ -186,7 +197,7 @@ const BookPageContent = (props: Props) => {
                                     <span className={cn("toc__page")}>
                                         {num(indexOf(k))}
                                     </span>
-                                </button>
+                                </a>
                             ),
                         )}
                         {workLefts.map(({ p, i }) => {
@@ -200,10 +211,10 @@ const BookPageContent = (props: Props) => {
                                             {year}
                                         </div>
                                     )}
-                                    <button
-                                        type="button"
+                                    <a
+                                        href={hrefOfRoute(p.route)}
                                         className={cn("toc__row")}
-                                        onClick={() => onGo(i)}
+                                        onClick={(e) => followInBook(e, () => onGo(i))}
                                     >
                                         <span className={cn("toc__title")}>
                                             {L(p.work!.title)}
@@ -212,7 +223,7 @@ const BookPageContent = (props: Props) => {
                                         <span className={cn("toc__page")}>
                                             {num(i)}
                                         </span>
-                                    </button>
+                                    </a>
                                 </Fragment>
                             );
                         })}
@@ -305,7 +316,7 @@ const BookPageContent = (props: Props) => {
                 .filter(Boolean);
             return (
                 <div className={cn("pg", "pg--workText", "pg--flow")}>
-                    <Flow part={part} pageIndex={self}>
+                    <Flow part={part} pageIndex={self} workId={page.workId}>
                     {/* 머리 = 프로젝트 이름(큰 제목) + 기간·분류 */}
                     <div className={cn("work__head")}>
                         <h2 className={cn("work__name")}>{L(work.title)}</h2>
@@ -412,7 +423,7 @@ const BookPageContent = (props: Props) => {
                                                 : undefined
                                         }
                                     >
-                                        {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} loading="lazy" />}
+                                        {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} decoding="async" />}
                                     </div>
                                 )}
                                 <figcaption className={cn("plate__caption")}>{label(p)}</figcaption>
