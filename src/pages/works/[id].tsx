@@ -66,8 +66,14 @@ export const getStaticProps: GetStaticProps = async (context) => {
                 item.info.category[0]?.toLowerCase() === category,
         )
         .map((item) => {
-            workDescription = { ko: item.description.ko, en: item.description.en, jp: item.description.jp };
-            workTitle = { ko: item.title.ko, en: item.title.en, jp: item.title.jp };
+            // 빈 언어는 한국어로 — 값이 undefined 면 빌드가 멈춘다(props 는 JSON 이어야 한다)
+            const langs = (t: { ko?: string; en?: string; jp?: string }) => ({
+                ko: t.ko ?? "",
+                en: t.en ?? t.ko ?? "",
+                jp: t.jp ?? t.ko ?? "",
+            });
+            workDescription = langs(item.description);
+            workTitle = langs(item.title);
 
             // 이미지가 있으면 사용, 없으면 생성된 OG 이미지
             if (item.thumbUrl) {

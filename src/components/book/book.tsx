@@ -9,7 +9,7 @@ import { WorkData } from "interface/dto/work";
 import { fetchProfile, fetchWork } from "libs/firestore";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
-import { HREFLANG, withLang } from "libs/langRoute";
+import { withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
 import DeskObjects, { DeskCard } from "./deskObjects";
@@ -84,10 +84,11 @@ interface BookProps {
     notFound?: boolean;
 }
 
-// Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해). 언어 접두어(/en·/ja)도 함께 맞춘다
+// Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해). 언어 접두어(/en·/ja)도 함께 맞춘다.
+// 끝의 / 는 책 안 링크·canonical·사이트맵과 같게 붙인다(호스팅이 / 붙은 주소로 내준다 — 들어온 주소를 그대로 둔다)
 const syncUrl = (route: string, lang: Language) => {
     if (typeof window === "undefined") return;
-    const target = withLang(route, lang);
+    const target = hrefOfRoute(route, lang);
     if (window.location.pathname + window.location.hash === target) return;
     const m = route.match(/^\/works\/(.+)$/);
     const url = m ? `${withLang("/works/[id]", lang)}?id=${m[1]}` : target;
@@ -351,11 +352,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         ? [mpages[pos.cur]?.i ?? pos.cur]
         : [pos.cur * 2 - 1, pos.cur * 2].filter((i) => i >= 0 && i < pages.length);
     const mainPage = pages[visiblePages[0]] ?? pages[0];
-
-    // 문서 언어 표시(<html lang>)도 지금 언어로 — 빌드한 HTML 은 _document 가 주소 언어로 넣는다
-    useEffect(() => {
-        document.documentElement.lang = HREFLANG[language] ?? "ko";
-    }, [language]);
 
     // 주소·제목 동기화
     useEffect(() => {
