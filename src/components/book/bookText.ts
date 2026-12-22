@@ -33,7 +33,7 @@ const TEXT = {
         en: "The address may have changed, or the chapter isn't written yet.",
         jp: "アドレスが変わったか、まだ書いていない章です。",
     },
-    lostGo: { ko: "차례부터 보기 →", en: "Start from the contents →", jp: "目次から見る →" },
+    lostGo: { ko: "책으로 돌아가기 →", en: "Back to the book →", jp: "本に戻る →" },
     nextChapter: { ko: "다음 장은 함께 써요", en: "Let's write the next chapter together", jp: "次の章は一緒に書きましょう" },
     role: { ko: "역할", en: "Role", jp: "役割" },
     team: { ko: "팀", en: "Team", jp: "チーム" },

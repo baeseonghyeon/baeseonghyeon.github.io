@@ -1932,20 +1932,31 @@ $lamp-hatch: false;
     font-size: min(34px, calc(var(--m-h) * 0.062));
 }
 
-/* 404 — 덮인 책 표지에 테이프로 붙인 쪽지. 책을 펼치면 떼어진다 */
+/* 404 — 책을 치운 빈 책상 가운데에 테이프로 붙인 쪽지 */
+// 책·물건·쪽 넘김은 숨기고 머리말(이름·언어·다크 모드)과 쪽지만 남긴다
+.desk--lost {
+    .cam > :not(.lost),
+    .nav,
+    .zoomHint {
+        display: none !important;
+    }
+    // 넘기기 안내는 넘길 책이 없으니 감춘다(자리는 남겨 오른쪽 버튼 위치를 그대로)
+    .head__hint {
+        visibility: hidden;
+    }
+}
 .lost {
     position: absolute;
     z-index: 40;
-    left: calc(var(--lamp-x, 50%) + 20px);
-    top: 60%;
+    left: 50%;
+    top: 50%;
     width: 268px;
     padding: 28px 24px 22px;
     background: #fbfaf5;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -10px rgba(0, 0, 0, 0.3);
     color: $ink;
     text-align: center;
-    transform: rotate(-4deg);
-    transition: opacity 0.25s $ease, transform 0.35s $ease, visibility 0s;
+    transform: translate(-50%, -50%) rotate(-4deg); // 쪽지 가운데를 화면 가운데에
     // 쪽지를 붙인 종이테이프
     &::before {
         content: "";
@@ -1958,17 +1969,8 @@ $lamp-hatch: false;
         background: rgba(214, 208, 192, 0.78);
         transform: rotate(3deg);
     }
-    &--gone {
-        opacity: 0;
-        visibility: hidden;
-        transform: rotate(-9deg) translate(30px, -20px);
-        transition: opacity 0.2s $ease, transform 0.3s $ease, visibility 0s linear 0.3s;
-    }
     @include book-mobile {
-        left: 50%;
-        top: calc(var(--m-top, 52px) + var(--m-h, 640px) * 0.62);
-        width: min(280px, 76vw);
-        margin-left: calc(min(280px, 76vw) / -2);
+        width: min(268px, calc(100vw - 120px));
     }
 }
 .lost__no {
@@ -1991,7 +1993,9 @@ $lamp-hatch: false;
     word-break: keep-all;
 }
 .lost__go {
+    display: inline-block;
     margin-top: 14px;
+    text-decoration: none;
     padding: 0 0 2px !important;
     border-bottom: 1px solid currentColor !important;
     font-family: $serif;

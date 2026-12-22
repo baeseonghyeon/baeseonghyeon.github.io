@@ -490,11 +490,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 넘김: 사이 장들을 차례로 빠르게 넘긴다
     const leafCount = isMobile ? mpages.length - 1 : spreadCount - 1;
     const { cur, from } = pos;
-    // 404 쪽지는 책을 한 번 펼치면 떼어 낸 것 — 다시 덮어도 붙지 않는다
-    const [lostGone, setLostGone] = useState(false);
-    useEffect(() => {
-        if (cur !== 0) setLostGone(true);
-    }, [cur]);
     const dist = Math.abs(cur - from) || 1;
     // 한 장은 천천히 들어 올렸다 내려놓듯, 여러 장은 촤르륵 빠르게
     // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
@@ -1008,7 +1003,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
@@ -1097,14 +1092,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             )}
 
             {notFound && (
-                // 404 쪽지 — 덮인 책 표지에 테이프로 붙어 있고, 책을 펼치면 떼어진다
-                <div className={cn("lost", (cur !== 0 || lostGone) && "lost--gone")} role="alert">
+                // 404 — 책을 치운 빈 책상 가운데에 테이프로 붙인 쪽지 하나(.desk--lost 가 책·물건·쪽 넘김을 숨긴다)
+                <div className={cn("lost")} role="alert">
                     <div className={cn("lost__no")}>— 404 —</div>
                     <div className={cn("lost__title")}>{t("lostTitle", language)}</div>
                     <p className={cn("lost__body")}>{t("lostBody", language)}</p>
-                    <button type="button" className={cn("lost__go")} onClick={() => goTo(1)}>
+                    <a href={hrefOfRoute("/")} className={cn("lost__go")}>
                         {t("lostGo", language)}
-                    </button>
+                    </a>
                 </div>
             )}
             {isMobile && (
