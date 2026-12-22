@@ -898,9 +898,16 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                     aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
                                     aria-current={tb.n === mTabOn ? "page" : undefined}
                                 >
+                                    {/* 지금 장 탭은 이름 전체. 나머지는 실제 갈피처럼 끝(바깥으로 나온 쪽)에 적은 연도 두 자리만 —
+                                        좁은 탭에서 이름 첫머리가 글자 중간에 잘리지 않게. 연도가 없는 장(차례·경력·연락)은 첫 글자 */}
                                     <span className={cn("mtab__text")}>
-                                        {tb.label}
-                                        {tb.n === mTabOn && tb.sub ? ` · ${tb.sub}` : ""}
+                                        {tb.n === mTabOn ? (
+                                            `${tb.label}${tb.sub ? ` · ${tb.sub}` : ""}`
+                                        ) : tb.sub && /\d{4}/.test(tb.sub) ? (
+                                            <span className={cn("mtab__yr")}>{tb.sub.match(/\d{4}/)![0].slice(2)}</span>
+                                        ) : (
+                                            Array.from(tb.label)[0]
+                                        )}
                                     </span>
                                 </button>
                             ))}
