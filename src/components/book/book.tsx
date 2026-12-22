@@ -614,6 +614,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 들린 장 아래로 드러나는 뒷 쪽은 종이색을 조금 진하게(들린 앞 장은 그대로)
             !drag && (peek === "next" || nudge) && i === cur + 1 && "leaf--underF",
             !drag && peek === "prev" && i === cur - 2 && "leaf--underB",
+            // 지금 펼친 곳·떠나온 곳에서 세 장 넘게 떨어져 있고 넘기는 중도 아닌 장은 그리지 않는다(사파리 메모리)
+            i !== 0 && k < 0 && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2 && "leaf--far",
         );
     };
     // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
