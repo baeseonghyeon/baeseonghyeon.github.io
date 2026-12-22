@@ -8,6 +8,8 @@ import { lowerCaseParser } from "libs/textParser";
  * - 작업물은 항상 왼쪽 쪽에서 시작한다(작업물 = 펼침면 단위). 도판 쪽 수를 짝수로 맞춰 빈 쪽을 줄이고,
  *   그래도 어긋나면(도판이 한 장뿐인 경우 등) 빈 쪽으로 맞춘다.
  * - 마지막 쪽(짝수) = 뒤표지.
+ * - 데스크톱에서 작업 설명이 한 쪽에 다 담기지 않으면(textParts, book.tsx 가 잰 값) 이어지는 쪽을 바로 뒤에 끼운다 —
+ *   글은 같은 펼침면 오른쪽 쪽으로 이어지고, 대표 도판·사실 쪽은 다음 펼침면으로 밀린다.
  */
 export type BookPageKind =
     | "cover"
@@ -31,6 +33,8 @@ export interface BookPage {
     workId?: string;
     plates?: PlateItem[];
     layout?: PlateLayout;
+    // 이어지는 글 쪽: 같은 글의 몇 번째 조각인지(0 = 첫 쪽)
+    part?: number;
 }
 
 // 도판 한 장(그림 또는 영상)
@@ -73,10 +77,10 @@ export const getWorkId = (work: WorkData) =>
 
 type PlateGroup = { layout: PlateLayout; plates: PlateItem[] };
 
-// 도판 쪽 수를 짝수로 맞춰 다음 작업물 앞에 빈 쪽이 생기지 않게 한다.
+// 도판 쪽 수를 짝수로(이어지는 글 쪽이 홀수 장 끼면 홀수로) 맞춰 다음 작업물 앞에 빈 쪽이 생기지 않게 한다.
 // 두 장짜리 쪽 하나를 한 장씩 둘로 나누고(넓은 그림 → 영상 → 좁은 그림 순), 없으면 같은 종류 한 장짜리 둘을 합친다
-const evenGroups = (groups: PlateGroup[]) => {
-    if (groups.length % 2 === 0) return;
+const evenGroups = (groups: PlateGroup[], odd = false) => {
+    if (groups.length % 2 === (odd ? 1 : 0)) return;
     for (const layout of ["stack", "videos", "pair"] as PlateLayout[]) {
         const j = groups.findIndex((g) => g.layout === layout && g.plates.length === 2);
         if (j < 0) continue;
@@ -93,7 +97,7 @@ const evenGroups = (groups: PlateGroup[]) => {
     }
 };
 
-export const buildPages = (works: WorkData[]): BookPage[] => {
+export const buildPages = (works: WorkData[], textParts: Record<string, number> = {}): BookPage[] => {
     const pages: BookPage[] = [
         { key: "cover", kind: "cover", route: "/" },
         { key: "contents", kind: "contents", route: "/works" },
@@ -114,6 +118,9 @@ export const buildPages = (works: WorkData[]): BookPage[] => {
             pages.push({ key: `pad-${workId}`, kind: "blank", route });
         }
         pages.push({ ...base, key: `${workId}-l`, kind: "workLeft" });
+        for (let k = 1; k < (textParts[workId] ?? 1); k++) {
+            pages.push({ ...base, key: `${workId}-l${k}`, kind: "workLeft", part: k });
+        }
         pages.push({ ...base, key: `${workId}-r`, kind: "workRight" });
         // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
         let fig = 0;
@@ -148,7 +155,7 @@ export const buildPages = (works: WorkData[]): BookPage[] => {
                 }
             });
         flush();
-        evenGroups(groups);
+        evenGroups(groups, (textParts[workId] ?? 1) % 2 === 0);
         groups.forEach((g, j) =>
             pages.push({ ...base, key: `${workId}-m${j}`, kind: "plates", ...g }),
         );
