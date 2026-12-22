@@ -344,18 +344,36 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         setZoom(null);
     }, [view, pos.cur, isMobile]);
 
-    // 넘김 안내 — 쪽에 3.5초 머무르면 한 번. 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다
+    // 넘김 안내 — 쪽에 머무는 동안 귀퉁이가 열릴 듯 말 듯 천천히 조금 들렸다 내려가기를 되풀이한다(숨쉬기).
+    // 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다. 가장자리에 올리면(peek) 더 크게 열린다
     useEffect(() => {
-        if (turns.current >= 2 || pos.cur >= last || zoom || card || reading || drag) return;
-        const up = window.setTimeout(() => setNudge(true), 3500);
-        const down = window.setTimeout(() => setNudge(false), 3500 + 650);
+        if (pos.cur >= last || zoom || card || reading || drag) return;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+        // 모바일은 한 번만(처음 넘기기 전, 들었다 내려놓기 1회) — 들린 동안 쪽 안 스크롤이 먹지 않을 수 있다(3D 로 놓임)
+        if (isMobile) {
+            if (turns.current >= 1) return;
+            const up = window.setTimeout(() => setNudge(true), 1600);
+            const down = window.setTimeout(() => setNudge(false), 1600 + 1600);
+            return () => {
+                window.clearTimeout(up);
+                window.clearTimeout(down);
+                setNudge(false);
+            };
+        }
+        let on = false;
+        const tick = () => {
+            on = !on;
+            setNudge(on);
+        };
+        const first = window.setTimeout(tick, 1600);
+        const loop = window.setInterval(tick, 1600);
         return () => {
-            window.clearTimeout(up);
-            window.clearTimeout(down);
+            window.clearTimeout(first);
+            window.clearInterval(loop);
             setNudge(false);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pos.cur, last, zoom, card, reading, !!drag]);
+    }, [pos.cur, last, zoom, card, reading, !!drag, isMobile]);
 
     const deskDown = useRef(false);
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
@@ -418,10 +436,10 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         const lift = !drag && (((peek === "next" || nudge) && i === cur) || (peek === "prev" && i === cur - 1));
         if (lift)
             return {
-                // 넘김 안내는 마우스 올림보다 조금 더 크게, 천천히 든다
-                ...coverTurn(i, flipped ? -174 : nudge && peek !== "next" ? (isMobile ? -14 : -12) : -6),
+                // 숨쉬기는 조금(열릴 듯 말 듯) 천천히, 가장자리에 올리면 더 활짝
+                ...coverTurn(i, flipped ? -174 : peek === "next" ? (isMobile ? -14 : -20) : isMobile ? -6 : -5),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
-                transition: `transform ${nudge ? 0.4 : 0.25}s cubic-bezier(.3,.08,.2,1)`,
+                transition: `transform ${peek ? 0.3 : 1.5}s ${peek ? "cubic-bezier(.3,.08,.2,1)" : "ease-in-out"}`,
             };
         // 모바일에서 지금 펼친 장은 넘기지 않는 동안 3D 를 풀어 둔다 — 3D 로 놓인 장 안은
         // 모바일 브라우저(특히 iOS Safari)에서 손가락 스크롤이 먹지 않는다
@@ -1002,7 +1020,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                             <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
                                 {renderPage(mp.i, mp.part, k)}
                                 {renderMTab(k)}
-                                {k === cur && <div className={cn("turnHint")} aria-hidden />}
+                                {k === cur && <div className={cn("turnHint", k === 0 && "turnHint--cover")} aria-hidden />}
                             </div>
                             <div className={cn("face", "face--back", "face--blank")} />
                         </div>
@@ -1083,7 +1101,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                         {/* 책등 그늘은 속지에만 — 표지(천 판지)에 깔면 쪽 높이에서 끊겨 보인다 */}
                                         {i !== 0 && <div className={cn("shade", "shade--r")} />}
                                         {/* 넘길 수 있는 쪽 바깥 가장자리: 옅은 빗금으로 「여기를 누르면 넘어간다」 */}
-                                        {i === cur && <div className={cn("turnHint")} aria-hidden />}
+                                        {i === cur && <div className={cn("turnHint", i === 0 && "turnHint--cover")} aria-hidden />}
                                         {tab && (
                                             <button
                                                 type="button"
