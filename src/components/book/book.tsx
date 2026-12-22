@@ -37,7 +37,7 @@ const pen = Nanum_Pen_Script({
 // 책 크기(디자인 기준값). 화면에 맞춰 통째로 줄인다.
 const PW = 540;
 const PH = 700;
-const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
+const TAB_W = 95; // 탭 폭(종이 가장자리부터) — scss $tab-w 와 같게
 const MOBILE_MAX = 767;
 const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
