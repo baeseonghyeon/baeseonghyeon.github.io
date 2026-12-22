@@ -164,10 +164,11 @@ $lamp-hatch: false;
     pointer-events: none;
     transform-origin: 0 0; // .cam 과 같은 기준점
     transition: transform 0.55s $ease;
-    // 확대·이동해도 화면 가장자리가 비지 않도록 그늘 칸은 화면보다 크게(사방 같은 만큼 — 빛 중심은 그대로)
+    // 확대·이동해도 화면 가장자리가 비지 않도록 그늘 칸은 화면보다 조금 크게(사방 같은 만큼 — 빛 중심은 그대로).
+    // 예전엔 사방 150vmax(화면의 4~8배)라 사파리에서 다크 모드를 켜거나 확대하면 메모리가 모자라 새로고침됐다(2026-12-22)
     i {
         position: absolute;
-        inset: -150vmax;
+        inset: -25%;
         display: none;
     }
     i:nth-child(1) {
@@ -493,7 +494,8 @@ $lamp-hatch: false;
         scale: none;
         -webkit-tap-highlight-color: transparent;
         translate: 0 34%;
-        transition: translate 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
+        // 한 번에 부드럽게 올라온다(튕기는 곡선이면 누를 때·열릴 때가 겹쳐 몇 번 흔들리다 떴다)
+        transition: translate 0.3s $ease, transform 0.3s $ease;
         img {
             width: 100%;
         }
@@ -508,27 +510,27 @@ $lamp-hatch: false;
         left: -6px;
         bottom: 0;
         width: 30%;
-        transform: rotate(-6deg);
+        --rot: -6deg;
     }
     .obj--pen {
         left: 24%;
         bottom: 6px;
         width: 34%;
-        transform: rotate(8deg);
+        --rot: 8deg;
     }
     .obj--glasses {
         left: 52%;
         bottom: 4px;
         width: 30%;
-        transform: rotate(-8deg);
+        --rot: -8deg;
     }
     .obj--mug {
         right: -34px;
         bottom: -8px;
         width: 38%;
-        transform: none;
+        --rot: 0deg;
         &.is-open {
-            transform: rotate(-10deg);
+            transform: rotate(-8deg);
         }
     }
 }
@@ -2631,4 +2633,25 @@ $lamp-hatch: false;
 .head,
 .nav {
     zoom: var(--ui, 1);
+}
+
+// 손가락 화면(아이패드·폰): 올리기(hover)가 없으니 올렸을 때의 튕김을 쓰지 않는다 —
+// 누르면 hover·active·열림이 잇달아 걸려 물건이 몇 번 흔들리다 떴다. 열릴 때 한 번만 부드럽게 움직인다
+@media (hover: none) {
+    .obj {
+        transition: transform 0.3s $ease, translate 0.3s $ease, bottom 0.3s $ease;
+        &:hover,
+        &:focus-visible {
+            transform: rotate(var(--rot, 0deg));
+        }
+    }
+}
+
+// 지금 펼친 곳에서 먼 장은 그리지 않는다(갈피 탭만 남긴다) — 장마다 입체 층을 그려 두면
+// 사파리가 다크 모드 전환·확대 때 메모리가 모자라 새로고침됐다. 넘기는 장·들리는 장·그 밑 장은 그대로 그린다
+.leaf--far > .face {
+    visibility: hidden;
+}
+.leaf--far .tab {
+    visibility: visible;
 }

@@ -52,16 +52,17 @@ const DeskObjects = (props: DeskObjectsProps) => {
     };
     useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
-    // 모바일: 카드·물건 밖을 누르면 닫는다
+    // 카드·물건 밖(책상 빈 곳 등)을 누르면 닫는다 — 아이패드처럼 PC 화면을 손가락으로 쓸 때도(올렸다 떼기가 없어 닫히지 않았다)
     useEffect(() => {
-        if (!card || !isMobile) return;
+        if (!card) return;
         const onDown = (e: PointerEvent) => {
-            if (objsRef.current?.contains(e.target as Node)) return;
+            const el = e.target as Element;
+            if (cardRef.current?.contains(el) || el.closest?.(`.${cn("obj")}`)) return;
             setCard(null);
         };
         document.addEventListener("pointerdown", onDown);
         return () => document.removeEventListener("pointerdown", onDown);
-    }, [card, isMobile, setCard]);
+    }, [card, setCard]);
 
     // PC 는 올리면·키보드로 고르면 뜨고, 모바일은 누르면 뜬다(다시 누르면 닫힘)
     const trigger = (kind: DeskCard) =>
