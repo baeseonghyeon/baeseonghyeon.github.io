@@ -119,6 +119,9 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const grab = useRef<{ x: number; y: number; t: number; dir: 1 | -1 | 0; moved: boolean; p: number } | null>(null);
     const [drag, setDrag] = useState<{ leaf: number; angle: number } | null>(null);
     const [peek, setPeek] = useState<"next" | "prev" | null>(null);
+    // 넘김 안내: 한동안 손대지 않으면 지금 장 귀퉁이를 한 번 들었다 내려놓는다(넘길 수 있다는 표시) — 두 번 넘기고 나면 그만
+    const [nudge, setNudge] = useState(false);
+    const turns = useRef(0);
 
     useEffect(() => {
         fetchProfile().then(setProfile);
@@ -234,6 +237,13 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         [goTo, isMobile, mIndexOf],
     );
 
+    // 실제로 쪽이 바뀐 횟수만 센다(개발 모드에서 효과가 두 번 돌아도 늘지 않게)
+    const lastCur = useRef<number | null>(null);
+    useEffect(() => {
+        if (lastCur.current !== null && lastCur.current !== pos.cur) turns.current += 1;
+        lastCur.current = pos.cur;
+    }, [pos.cur]);
+
     // 지금 보이는 쪽들(원래 쪽 번호)
     const visiblePages = isMobile
         ? [mpages[pos.cur]?.i ?? pos.cur]
@@ -334,6 +344,19 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         setZoom(null);
     }, [view, pos.cur, isMobile]);
 
+    // 넘김 안내 — 쪽에 3.5초 머무르면 한 번. 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다
+    useEffect(() => {
+        if (turns.current >= 2 || pos.cur >= last || zoom || card || reading || drag) return;
+        const up = window.setTimeout(() => setNudge(true), 3500);
+        const down = window.setTimeout(() => setNudge(false), 3500 + 650);
+        return () => {
+            window.clearTimeout(up);
+            window.clearTimeout(down);
+            setNudge(false);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pos.cur, last, zoom, card, reading, !!drag]);
+
     const deskDown = useRef(false);
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
@@ -392,12 +415,13 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         if (drag && drag.leaf === i)
             return { ...coverTurn(i, drag.angle), zIndex: 4 * leafCount, transition: "none" };
         // 가장자리에 마우스를 올리면 귀퉁이가 살짝 들린다
-        const lift = !drag && ((peek === "next" && i === cur) || (peek === "prev" && i === cur - 1));
+        const lift = !drag && (((peek === "next" || nudge) && i === cur) || (peek === "prev" && i === cur - 1));
         if (lift)
             return {
-                ...coverTurn(i, flipped ? -174 : -6),
+                // 넘김 안내는 마우스 올림보다 조금 더 크게, 천천히 든다
+                ...coverTurn(i, flipped ? -174 : nudge && peek !== "next" ? (isMobile ? -14 : -12) : -6),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
-                transition: "transform .25s cubic-bezier(.3,.08,.2,1)",
+                transition: `transform ${nudge ? 0.4 : 0.25}s cubic-bezier(.3,.08,.2,1)`,
             };
         // 모바일에서 지금 펼친 장은 넘기지 않는 동안 3D 를 풀어 둔다 — 3D 로 놓인 장 안은
         // 모바일 브라우저(특히 iOS Safari)에서 손가락 스크롤이 먹지 않는다
@@ -508,17 +532,16 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const mTabStyle = (tb: (typeof mTabs)[number]) => {
         const on = tb.n === mTabOn;
         const d = tb.at - cur; // + 앞으로 넘길 장, - 이미 넘긴 장
-        // 쪽 아래 끝에 붙인 포스트잇 플래그: 지금 장이어도 길이·글자는 그대로(색만). 위쪽 GLUE 만큼은 쪽 위에 붙어 있어
-        // 맨 위 쪽에선 붙인 부분까지 보이고, 아래 장 탭은 위 쪽에 가려 바깥만 보인다. 깊을수록 조금 짧게
+        // 쪽 아래 끝에서 내려오는 플래그: 지금 장이어도 길이·글자는 그대로(색만). 쪽 위로 겹치지 않게 쪽 끝에서 바로 시작해
+        // 쪽 아래 선이 그대로 탭 윗변이 된다(겹쳐 붙이면 쪽 선이 탭을 가로질러 두 줄로 보였다). 깊을수록 조금 짧게
         const hang = 27 + tabJitter(tb.n) - Math.min(3, Math.floor(Math.max(0, d) / 12));
         const slot = (mobileSize.w - 12) / Math.max(1, mTabs.length);
         const tw = Math.min(22, slot - 2);
-        const GLUE = 14;
         return {
-            height: hang + GLUE,
+            height: hang + MOBILE_SQ - 2,
             width: tw,
             left: Math.round(5 + tb.n * slot + (slot - tw) / 2),
-            top: `calc(100% + ${MOBILE_SQ - 2 - GLUE}px)`,
+            top: "100%",
             ["--d" as string]: on ? 0 : Math.abs(d),
         } as React.CSSProperties;
     };
