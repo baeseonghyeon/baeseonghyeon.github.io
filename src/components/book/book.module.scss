@@ -120,6 +120,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     .obj img {
         filter: brightness(0.82);
+        transition: filter 0.3s;
+    }
+    // 올리거나 연 물건은 쪽지처럼 등불 그늘(z 5) 위로 올라와 밝게 보인다
+    .obj:hover,
+    .obj:focus-visible,
+    .obj.is-open {
+        z-index: 20;
+        img {
+            filter: none;
+        }
     }
     // 연락처 쪽지는 읽혀야 하니 그림자 위로
     .obj--note {
