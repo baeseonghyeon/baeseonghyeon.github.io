@@ -4,13 +4,14 @@ import { lowerCaseParser } from "libs/textParser";
 import workJson from "data/work.json";
 import Book from "components/book/book";
 import SeoHead from "components/seoHead/seoHead";
+import { BookStaticProps, bookStaticProps } from "libs/bookStaticData";
 
-interface WorkDetailProps {
+interface WorkDetailProps extends BookStaticProps {
     work: { id: string; title?: string; content?: string; image?: string };
 }
 
 // 작업물 상세 = 책의 그 작업물 쪽을 펼친 상태 (주소·OG 정보는 빌드 때 만든다)
-const WorkDetail: NextPage<WorkDetailProps> = ({ work }) => {
+const WorkDetail: NextPage<WorkDetailProps> = ({ work, initialProfile, initialWorks }) => {
     return (
         <>
             <SeoHead
@@ -22,7 +23,7 @@ const WorkDetail: NextPage<WorkDetailProps> = ({ work }) => {
                 }
                 image={work.image}
             />
-            <Book initialRoute={`/works/${work.id}`} />
+            <Book initialRoute={`/works/${work.id}`} initialProfile={initialProfile} initialWorks={initialWorks} />
         </>
     );
 };
@@ -86,7 +87,8 @@ export const getStaticProps: GetStaticProps = async (context) => {
         image: workImage,
     };
 
-    return { props: { work } };
+    // 책 내용도 빌드 때 HTML 에 미리 그린다(처음 데이터 = 저장소 JSON)
+    return { props: { work, ...bookStaticProps() } };
 };
 
 export default WorkDetail;

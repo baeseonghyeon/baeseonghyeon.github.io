@@ -1,0 +1,38 @@
+// public/sitemap.xml·robots.txt 를 만든다 (사이트 = Firebase Hosting https://baesh.web.app).
+// 작업물 상세 주소는 pages/works/[id].tsx 의 getStaticPaths 와 같은 규칙(영문 제목-첫 분류)으로 src/data/work.json 에서 만든다.
+// 실행: node scripts/generate-sitemap.js  (작업물을 더하거나 이름을 바꾸면 다시 돌려 커밋)
+const fs = require("fs");
+const path = require("path");
+const works = require("../src/data/work.json");
+
+const DOMAIN = "https://baesh.web.app";
+const PUBLIC_DIR = path.join(__dirname, "../public");
+
+// src/libs/textParser.ts 의 lowerCaseParser 와 같은 규칙
+const lowerCaseParser = (text) => {
+    const reg = /[\{\}\[\]\/?.,;:|\)*~`!^\-_+<>@\#$%&\\\=\(\'\"]/gi;
+    if (text) {
+        return text.replace(reg, "").toLowerCase().replace(/ /g, "-");
+    }
+};
+const getWorkId = (work) =>
+    `${lowerCaseParser(work.title.en)}-${lowerCaseParser(work.info.category[0])}`;
+
+// Firebase Hosting 은 trailingSlash: true 라 끝에 / 가 붙은 주소가 대표 주소다
+const paths = ["/", "/profile/", "/works/", ...works.data.map((w) => `/works/${getWorkId(w)}/`)];
+
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((p) => `    <url><loc>${DOMAIN}${p}</loc></url>`).join("\n")}
+</urlset>
+`;
+
+const robots = `User-agent: *
+Allow: /
+
+Sitemap: ${DOMAIN}/sitemap.xml
+`;
+
+fs.writeFileSync(path.join(PUBLIC_DIR, "sitemap.xml"), sitemap, "utf8");
+fs.writeFileSync(path.join(PUBLIC_DIR, "robots.txt"), robots, "utf8");
+console.log(`sitemap.xml: ${paths.length}개 주소`);
