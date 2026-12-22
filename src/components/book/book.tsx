@@ -481,6 +481,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     }, [pos.cur, last, zoom, card, reading, !!drag, isMobile]);
 
     const deskDown = useRef(false);
+    const deskOverlay = useRef(false);
+    // 빈 책상: 책상·카메라 층 자체, 또는 모바일 물건 줄의 물건 사이 빈 곳(물건 줄 상자 자체가 눌린 경우)
+    const isDeskTarget = (target: EventTarget, desk: EventTarget) =>
+        target === desk || target === camRef.current || (target as Element).classList?.contains(cn("objs--mobile"));
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -608,18 +612,22 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     };
     // 넘어가는 장: 방향마다 다른 이름이라 같은 장이 되돌아갈 때도 그늘이 다시 돈다
     // 여러 장을 촤르륵 넘길 땐 처음·마지막 장 사이의 장은 빈 종이로(깔끔하고 그릴 것도 줄어든다)
+    const isFar = (i: number) =>
+        i !== 0 && turnOrder(i) < 0 && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2;
     const leafClass = (i: number) => {
         const k = turnOrder(i);
         return cn(
             "leaf",
             i === 0 && !isMobile && "leaf--cover",
             k >= 0 && (cur > from ? "leaf--fwd" : "leaf--back"),
+            // 넘어가거나 손으로 끄는 장 — 모바일은 흰 쪽 위에 흰 장이 들려 위·왼쪽 경계가 안 보여 테두리를 두른다(scss)
+            (k >= 0 || drag?.leaf === i) && "leaf--moving",
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
             // 들린 장 아래로 드러나는 뒷 쪽은 종이색을 조금 진하게(들린 앞 장은 그대로)
             !drag && (peek === "next" || nudge) && i === cur + 1 && "leaf--underF",
             !drag && peek === "prev" && i === cur - 2 && "leaf--underB",
             // 지금 펼친 곳·떠나온 곳에서 세 장 넘게 떨어져 있고 넘기는 중도 아닌 장은 그리지 않는다(사파리 메모리)
-            i !== 0 && k < 0 && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2 && "leaf--far",
+            isFar(i) && "leaf--far",
         );
     };
     // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
@@ -1050,19 +1058,24 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
             // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
             onPointerDown={(e) => {
-                deskDown.current = e.target === e.currentTarget || e.target === camRef.current;
+                deskDown.current = isDeskTarget(e.target, e.currentTarget);
+                // 누를 때 카드·크게 보기가 열려 있었으면 그것만 닫는다 — 카드는 누르는 순간(deskObjects) 먼저 닫혀서 뗄 때는 이미 없다
+                deskOverlay.current = !!(card || reading);
             }}
             onClick={(e) => {
-                if (!deskDown.current || (e.target !== e.currentTarget && e.target !== camRef.current)) return;
+                if (!deskDown.current || !isDeskTarget(e.target, e.currentTarget)) return;
                 deskDown.current = false;
-                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다
+                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다.
+                // 모바일은 책 바로 위아래까지 책상으로 치되, 책 높이 안의 좌우 좁은 띠는 넘기려고 끝을 누른 것이라 덮지 않는다
                 const near = Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
                     const r = el.getBoundingClientRect();
                     const m = 48;
+                    if (isMobile) return r.height > 0 && e.clientY > r.top && e.clientY < r.bottom;
                     return r.width > 0 && Number(getComputedStyle(el).opacity) > 0 &&
                         e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
                 });
-                if (card || reading) {
+                if (card || reading || deskOverlay.current) {
+                    deskOverlay.current = false;
                     setCard(null);
                     setReading(false);
                     return;
@@ -1217,10 +1230,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             {k === 0 && <div className={cn("leafBoard", "leafBoard--front", "leafBoard--m")} aria-hidden />}
                             <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
                                 {renderPage(mp.i, mp.part, k)}
-                                {renderMTab(k)}
+                                {!isFar(k) && renderMTab(k)}
                                 {k === cur && <div className={cn("turnHint", k === 0 && "turnHint--cover")} aria-hidden />}
                             </div>
                             <div className={cn("face", "face--back", "face--blank")} />
+                            {/* 먼 장의 갈피는 숨긴 면 밖에 — 면 안에 보이는 것이 있으면 사파리가 면 전체 크기의 층을 다시 잡는다 */}
+                            {isFar(k) && renderMTab(k)}
                         </div>
                     ))}
                 </div>
