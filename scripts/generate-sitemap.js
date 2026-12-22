@@ -1,6 +1,6 @@
 // public/sitemap.xml·robots.txt 를 만든다 (사이트 = Firebase Hosting https://baesh.web.app).
 // 작업물 상세 주소는 pages/works/[id].tsx 의 getStaticPaths 와 같은 규칙(영문 제목-첫 분류)으로 src/data/work.json 에서 만든다.
-// 실행: node scripts/generate-sitemap.js  (작업물을 더하거나 이름을 바꾸면 다시 돌려 커밋)
+// 실행: 배포(.github/workflows/deploy.yml)가 빌드 전에 자동으로 돌린다. 로컬 확인용으로는 node scripts/generate-sitemap.js
 const fs = require("fs");
 const path = require("path");
 const works = require("../src/data/work.json");
