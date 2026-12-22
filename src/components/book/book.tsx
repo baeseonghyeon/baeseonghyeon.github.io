@@ -6,7 +6,6 @@ import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLa
 import useDarkMode from "hooks/useDarkMode";
 import { ProfileDTO } from "interface/dto/profile";
 import { WorkData } from "interface/dto/work";
-import { fetchProfile, fetchWork } from "libs/firestore";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
 import { withLang } from "libs/langRoute";
@@ -168,13 +167,18 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     if (nudge) nudgeSeen.current = true;
     const turns = useRef(0);
 
-    // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다
+    // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다.
+    // 읽는 데 쓰는 코드가 커서 첫 화면 묶음에 넣지 않고 따로 받는다
     useEffect(() => {
-        fetchProfile()
-            .then((p) => setProfile((prev) => (sameData(prev, p) ? prev : p)))
-            .catch(() => undefined);
-        fetchWork()
-            .then((w) => setWorks((prev) => (sameData(prev, w.data) ? prev : w.data)))
+        import("libs/firestore")
+            .then(({ fetchProfile, fetchWork }) => {
+                fetchProfile()
+                    .then((p) => setProfile((prev) => (sameData(prev, p) ? prev : p)))
+                    .catch(() => undefined);
+                fetchWork()
+                    .then((w) => setWorks((prev) => (sameData(prev, w.data) ? prev : w.data)))
+                    .catch(() => undefined);
+            })
             .catch(() => undefined);
     }, []);
 
@@ -228,7 +232,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             );
             if (reading) {
                 // 크게 보기: 물건 자리 없이 화면에 꽉 차게. 빛 타원도 책이 커진 만큼 키운다
-                const big = Math.min((vw - 48) / span, (vh - 110) / PH, 1.5);
+                // 세로 태블릿은 이미 폭을 다 쓰고 있어, 여백 차이로 오히려 작아지지 않게 한다
+                const big = Math.max(next, Math.min((vw - 60) / span, (vh - 110) / PH, 1.5));
                 setScale(big);
                 setLampK(big / next);
                 setShiftX(0);
@@ -280,13 +285,17 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         prevMobile.current = isMobile; // 이 화면 종류로 펼쳤으니 아래 전환 효과가 다시 바꾸지 않게
         const p = Math.max(0, pageOfRoute(pages, initialRoute + window.location.hash));
         const at = isMobile ? mIndexOf(p) : spreadOfPage(p);
-        landing.current = { at, route: pages[p].route, key: pages[p].key };
+        // 여러 작업이 한 쪽에 모인 대학 시절 작업은 쪽 주소가 첫 작업 것이라, 들어온 주소를 그대로 둔다
+        const route = pages[p].alias?.includes(initialRoute) ? initialRoute : pages[p].route;
+        landing.current = { at, route, key: pages[p].key };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
     const [boot, setBoot] = useState<"hide" | "in" | "done">("hide");
+    const [calm, setCalm] = useState(false);
+    useEffect(() => setCalm(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches), []);
     useEffect(() => {
         if (boot !== "hide") return;
         let alive = true;
@@ -361,6 +370,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (land && pos.cur === land.at) {
             // 404: 표지에 머무는 동안은 잘못 들어온 주소를 그대로 둔다(주소를 확인·복사할 수 있게)
             if (!notFound) syncUrl(land.route, language);
+            return; // 제목도 그 주소의 것(SeoHead 가 언어별로 그린다)을 그대로 둔다
         } else {
             landing.current = null;
             syncUrl(mainPage.route, language);
@@ -375,6 +385,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                       ? "contents"
                       : mainPage.kind === "contact"
                       ? "contact"
+                      : mainPage.kind === "early"
+                      ? "early"
                       : "about",
                   language,
               );
@@ -488,6 +500,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
+            // Alt+← (뒤로 가기) 같은 브라우저 단축키는 건드리지 않는다
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             if (zoom) {
                 if (e.key === "Escape") setZoom(null);
                 if (e.key === "ArrowRight") zoomStep(1);
@@ -516,8 +530,9 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const dist = Math.abs(cur - from) || 1;
     // 한 장은 천천히 들어 올렸다 내려놓듯, 여러 장은 촤르륵 빠르게
     // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
-    const step = isMobile ? 0 : Math.min(0.12, 0.8 / dist);
-    const dur = isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
+    // 기기에서 「동작 줄이기」를 켰으면 넘김 연출 없이 바로 바뀐다
+    const step = isMobile || calm ? 0 : Math.min(0.12, 0.8 / dist);
+    const dur = calm ? 0.01 : isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
     // 다 넘어가면 「넘기는 중」을 푼다 — 풀지 않으면 멀리 건너뛴 뒤 사이의 장 수십 장이 다음에 넘길 때까지
     // 모두 그려진 채 남아, 이어서 크게 보기·다크 모드를 누르면 사파리가 메모리가 모자라 새로고침됐다
     useEffect(() => {
@@ -764,26 +779,34 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 화면에 적는 쪽 번호: 모바일은 나눈 조각까지 센 번호
     const numOf = useCallback((p: number) => (isMobile ? mIndexOf(p) : p), [isMobile, mIndexOf]);
 
+    // 쪽 내용을 끌 때마다 다시 그리지 않도록 늘 같은 함수를 넘긴다(알맹이는 아래에서 매번 갈아 끼운다)
+    const zoomClick = useRef<(el: HTMLElement) => void>(() => undefined);
+    const zoomByClick = useCallback((el: HTMLElement) => zoomClick.current(el), []);
+
     const renderPage = (pageIndex: number, part = 0, mNo?: number) => {
         const page = pages[pageIndex];
         if (!page) return null;
         const no = mNo ?? pageIndex;
+        const shown = isMobile ? mNo === pos.cur : visiblePages.includes(pageIndex);
         // 데스크톱의 이어지는 글 쪽은 쪽 자체에 조각 번호가 있다
         if (!isMobile) part = page.part ?? 0;
         return (
             <>
-                <BookPageContent
-                    page={page}
-                    pages={pages}
-                    profile={profile}
-                    language={language}
-                    isNear={near(pageIndex)}
-                    isShown={visiblePages.includes(pageIndex)}
-                    onGo={goPage}
-                    part={part}
-                    num={numOf}
-                    onZoom={zoomByClick}
-                />
+                {/* 지금 보이지 않는 쪽의 링크로 키보드 초점·화면 읽기가 들어가지 않게 한다(빌드된 HTML 에는 달지 않는다) */}
+                <div style={{ display: "contents" }} {...(boot !== "hide" && !shown ? { inert: "" } : {})}>
+                    <BookPageContent
+                        page={page}
+                        pages={pages}
+                        profile={profile}
+                        language={language}
+                        isNear={near(pageIndex)}
+                        isShown={visiblePages.includes(pageIndex)}
+                        onGo={goPage}
+                        part={part}
+                        num={numOf}
+                        onZoom={zoomByClick}
+                    />
+                </div>
                 {pageIndex > 0 && page.kind !== "back" && (
                     <div className={cn("folio", no % 2 ? "folio--l" : "folio--r")}>
                         {no}
@@ -993,7 +1016,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const onPlate = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-zoom]");
     // 방금 끌어서 넘겼으면 손을 뗄 때 따라오는 클릭으로 확대하지 않는다
     const dragged = useRef(false);
-    const zoomByClick = (el: HTMLElement) => {
+    zoomClick.current = (el) => {
         if (dragged.current) return;
         zoomTo(el);
     };
@@ -1351,6 +1374,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", cur === i && "tab--on")}
+                                                {...(i < cur ? { tabIndex: -1, "aria-hidden": true } : {})}
                                                 style={{ top: tab.top, ...tabDepth(i - cur) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
@@ -1367,6 +1391,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", "tab--l")}
+                                                {...(i >= cur ? { tabIndex: -1, "aria-hidden": true } : {})}
                                                 style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
@@ -1388,7 +1413,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 </div>
             )}
 
-            <nav className={cn("nav")}>
+            <nav className={cn("nav")} aria-label={t("contents", language)}>
                 <button type="button" onClick={() => goTo(cur - 1)} disabled={cur === 0}>
                     {t("prev", language)}
                 </button>

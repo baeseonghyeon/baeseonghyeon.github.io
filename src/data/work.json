@@ -90,9 +90,9 @@
                 }
             },
             "description": {
-                "ko": "삼육대학교 도서관 방문 유도 이벤트 웹사이트를 개발했습니다.\n사용자 참여 시스템, 실시간 조회, 관리자 대시보드를 구현했습니다.\n한 달간 200명 참여를 달성하며 도서관 이용률 증대에 기여했습니다.",
-                "en": "Developed a library visit promotion website for Sahmyook University.\nBuilt user participation system, real-time tracking, and admin dashboard.\nAchieved 200 participants in one month, increasing library usage.",
-                "jp": "三育大学図書館の来館促進イベントウェブサイトを開発しました。\nユーザー参加システム、リアルタイム照会、管理者ダッシュボードを実装しました。\n1ヶ月間で200名の参加を達成し、図書館利用率向上に貢献しました。"
+                "ko": "도서관 방문 이벤트 웹사이트를 개발해 한 달간 200명이 참여했습니다.\n사용자 참여 시스템, 실시간 조회, 관리자 대시보드를 구현했습니다.",
+                "en": "Built a library visit campaign site that drew 200 participants in one month.\nImplemented the participation system, real-time tracking and an admin dashboard.",
+                "jp": "図書館の来館イベントサイトを開発し、1か月で200名が参加しました。\nユーザー参加システム、リアルタイム照会、管理者ダッシュボードを実装しました。"
             },
             "link": [
                 {
@@ -229,9 +229,9 @@
                 }
             },
             "description": {
-                "ko": "삼육대학교 축제·체육대회 웹사이트를 기획하고 프론트엔드 개발을 담당했습니다.\n투표, 공유 등 이벤트 특화 기능을 구현했습니다.\n프론트엔드 개발을 리드하며 37,473 페이지뷰를 달성했습니다.",
-                "en": "Planned and developed front-end for Sahmyook University's festival and athletic event website.\nImplemented event-focused features including voting and sharing.\nLed front-end development achieving 37,473 page views.",
-                "jp": "三育大学の祭り・体育大会ウェブサイトを企画しフロントエンド開発を担当しました。\n投票、共有などイベント特化機能を実装しました。\nフロントエンド開発をリードし37,473ページビューを達成しました。"
+                "ko": "대학 축제·체육대회 웹사이트를 기획하고 프론트엔드를 이끌어 37,473 페이지뷰를 기록했습니다.\n투표, 공유 등 이벤트 특화 기능을 구현했습니다.",
+                "en": "Planned the university festival and sports-day site and led its front end; it recorded 37,473 page views.\nImplemented event-focused features including voting and sharing.",
+                "jp": "大学祭・体育大会サイトを企画し、フロントエンド開発をリード。37,473PVを記録しました。\n投票、共有などイベント特化機能を実装しました。"
             },
             "link": [
                 {
@@ -377,9 +377,9 @@
                 }
             },
             "description": {
-                "ko": "화물 거래 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\n딜러·셀러 매칭, Back Office, 실시간 채팅을 구현했습니다.\nApp Store와 Google Play에 정식 런칭했습니다.",
-                "en": "Developed mobile apps and admin web for a cargo trading platform.\nImplemented dealer/seller matching, back office, and real-time chat.\nOfficially launched on App Store and Google Play.",
-                "jp": "貨物取引プラットフォームのモバイルアプリと管理者ウェブを開発しました。\nディーラー・セラーマッチング、バックオフィス、リアルタイムチャットを実装しました。\nApp StoreとGoogle Playに正式ローンチしました。"
+                "ko": "화물차 매매 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\n딜러·셀러 매칭, Back Office, 실시간 채팅을 구현했습니다.\nApp Store와 Google Play에 정식 런칭했습니다.",
+                "en": "Developed the mobile apps and admin web for a commercial-truck marketplace.\nImplemented dealer/seller matching, back office, and real-time chat.\nOfficially launched on App Store and Google Play.",
+                "jp": "トラック売買プラットフォームのモバイルアプリと管理画面を開発しました。\nディーラー・セラーマッチング、バックオフィス、リアルタイムチャットを実装しました。\nApp StoreとGoogle Playに正式ローンチしました。"
             },
             "link": [
                 {
@@ -433,9 +433,9 @@
                     "url": "https://imgur.com/dyf2hXd",
                     "fullSize": true,
                     "caption": {
-                        "ko": "관리자 — 매물 관리",
-                        "en": "Admin — listing management",
-                        "jp": "管理画面 — 売買物件の管理"
+                        "ko": "관리자 — 앱 배너 관리",
+                        "en": "Admin — app banner management",
+                        "jp": "管理画面 — アプリのバナー管理"
                     }
                 }
             ],
@@ -533,8 +533,8 @@
             },
             "description": {
                 "ko": "KT 엔터프라이즈의 퀴즈 이벤트 웹사이트를 개발했습니다.\n본인 인증 및 이벤트 참여 기능을 구현했습니다.\n2주간 7,300명의 참여를 달성했습니다.",
-                "en": "Developed a quiz event website for KT Enterprise.\nImplemented phone authentication and event participation features.\nAchieved 7,300 participants in two weeks.",
-                "jp": "KTエンタープライズのクイズイベントウェブサイトを開発しました。\n本人認証及びイベント参加機能を実装しました。\n2週間で7,300名の参加を達成しました。"
+                "en": "Developed a quiz event website for KT Enterprise.\nImplemented identity verification and event participation features.\nAchieved 7,300 participants in two weeks.",
+                "jp": "KTエンタープライズのクイズイベントウェブサイトを開発しました。\n本人確認とイベント参加機能を実装しました。\n2週間で7,300名の参加を達成しました。"
             },
             "link": [
                 {
@@ -853,8 +853,8 @@
             },
             "description": {
                 "ko": "NFT 거래 플랫폼 '네모마켓'의 베타 2.0, 크리에이터, 백오피스 서비스를 개발·운영했습니다.\n신규 기능 개발, UI 고도화, SEO·성능 최적화, 내부 패키지화를 주도했습니다.\n베타 기간 신규 가입자 100% 증가, Lighthouse SEO 100점 달성 등의 성과를 거두었습니다.",
-                "en": "Developed and operated NFT marketplace 'NAEMO', including Beta 2.0, creator, and back office services.\nLed new feature development, UI enhancement, SEO/performance optimization, and internal package distribution.\nAchieved 100% increase in new sign-ups during beta and 100% Lighthouse SEO score.",
-                "jp": "NFT取引プラットフォーム「NAEMOマーケット」のベータ2.0、クリエイター、バックオフィスサービスを開発・運営しました。\n新機能開発、UI高度化、SEO・パフォーマンス最適化、内部パッケージ化を主導しました。\nベータ期間に新規加入者100%増加、Lighthouse SEO 100点達成などの成果を上げました。"
+                "en": "Developed and operated NFT marketplace 'NAEMO', including Beta 2.0, creator, and back office services.\nLed new feature development, UI enhancement, SEO/performance optimization, and in-house package development.\nAchieved 100% increase in new sign-ups during beta and a Lighthouse SEO score of 100.",
+                "jp": "NFT取引プラットフォーム「NAEMOマーケット」のベータ2.0、クリエイター、バックオフィスサービスを開発・運営しました。\n新機能開発、UI改善、SEO・パフォーマンス最適化、内部パッケージ化を主導しました。\nベータ期間に新規加入者100%増加、Lighthouse SEO 100点達成などの成果を上げました。"
             },
             "link": [
                 {
@@ -957,9 +957,9 @@
                 "team": null
             },
             "description": {
-                "ko": "일본 학교 선생님이 아침 칠판에 아이들에게 남기는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 어른 독자에게 메일로 전하는 웹 서비스입니다.\n수업이 시작되면 지워지는 글을 남기되, 선생님의 수고는 사진 한 장으로 줄이고 아이와 학교는 드러나지 않게 하는 것을 설계의 기준으로 삼았습니다.\n선생님이 사진을 올리면 AI가 글자를 읽고 반·학교·이름처럼 사람을 특정할 수 있는 말을 찾아 미리 가려 둡니다. 공개되는 것은 원본 사진이 아니라 글자만으로 다시 그린 세로쓰기 분필 칠판 이미지이고, 한국어 번역을 곁들입니다. 선생님 가입은 초대로만 받습니다.\n독자는 계정 없이 이메일만으로 구독하고, 타임라인·좋아요·랭킹 없이 하루 한 장을 읽습니다. 감상은 원고지에 남기고 선생님께 전할지는 스스로 고르며, 전해진 글은 다음 날 아침 선생님께 한 번에 도착하고 선생님이 찍어 준 花丸(하나마루)이 학생에게 돌아갑니다.\n선생님이 느린 처리를 기다리지 않도록 글자 읽기·번역·렌더링을 백그라운드 작업으로 돌리고, 진행 상황을 화면과 푸시 알림으로 알렸습니다. 번역과 렌더링이 모두 끝난 뒤에만 공개되게 해 반쯤 만들어진 칠판이 나가지 않게 했습니다.\n배달은 독자·날짜마다 한 번만 나가도록 데이터베이스에서 막아, 시각이 어긋나는 무료 크론을 GitHub Actions와 Vercel 두 곳에서 겹쳐 불러도 메일이 중복되거나 빠지지 않게 했습니다. 사진의 위치 정보 등 메타데이터는 저장 전에 지우고, 메일 링크의 인증 토큰은 주소창에 남지 않게 했으며, 감상 검수와 신고 처리는 Slack 버튼으로 끝나게 했습니다.\n홈 화면에 설치해 앱처럼 쓰는 PWA로 만들었고, 기획·브랜드·디자인부터 개발·배포, 보안·안정성·성능 점검까지 혼자 맡아 2026년 9월에 공개해 파일럿으로 운영하고 있습니다.",
+                "ko": "일본 학교 선생님이 아침 칠판에 아이들에게 남기는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 어른 독자에게 메일로 전하는 웹 서비스입니다.\n수업이 시작되면 지워지는 글을 남기되, 선생님의 수고는 사진 한 장으로 줄이고 아이와 학교는 드러나지 않게 하는 것을 설계의 기준으로 삼았습니다.\n선생님이 사진을 올리면 AI가 글자를 읽고 반·학교·이름처럼 사람을 특정할 수 있는 말을 찾아 미리 가려 둡니다. 공개되는 것은 원본 사진이 아니라 글자만으로 다시 그린 세로쓰기 분필 칠판 이미지이고, 한국어 번역을 곁들입니다. 선생님 가입은 초대로만 받습니다.\n독자는 계정 없이 이메일만으로 구독하고, 타임라인·좋아요·랭킹 없이 하루 한 장을 읽습니다. 감상은 원고지에 남기고 선생님께 전할지는 스스로 고르며, 전해진 글은 다음 날 아침 선생님께 한 번에 도착하고 선생님이 찍어 준 花丸(하나마루, 참 잘했어요 표시)가 독자에게 돌아갑니다.\n선생님이 느린 처리를 기다리지 않도록 글자 읽기·번역·렌더링을 백그라운드 작업으로 돌리고, 진행 상황을 화면과 푸시 알림으로 알렸습니다. 번역과 렌더링이 모두 끝난 뒤에만 공개되게 해 반쯤 만들어진 칠판이 나가지 않게 했습니다.\n배달은 독자·날짜마다 한 번만 나가도록 데이터베이스에서 막아, 시각이 어긋나는 무료 크론을 GitHub Actions와 Vercel 두 곳에서 겹쳐 불러도 메일이 중복되거나 빠지지 않게 했습니다. 사진의 위치 정보 등 메타데이터는 저장 전에 지우고, 메일 링크의 인증 토큰은 주소창에 남지 않게 했으며, 감상 검수와 신고 처리는 Slack 버튼으로 끝나게 했습니다.\n홈 화면에 설치해 앱처럼 쓰는 PWA로 만들었고, 기획·브랜드·디자인부터 개발·배포, 보안·안정성·성능 점검까지 혼자 맡아 2026년 9월에 공개해 파일럿으로 운영하고 있습니다.",
                 "en": "A web service that delivers the short messages Japanese school teachers write to their pupils on the morning blackboard — one board per weekday morning, by email, to adult readers before it is erased.\nThe goal was to keep words that vanish once class begins, while cutting the teacher's effort down to a single photo and never exposing the children or the school.\nWhen a teacher uploads a photo, AI reads the text and flags anything that could identify someone — class, school or names — and masks it in advance. What gets published is not the photo but a vertical chalk-style board redrawn from the text alone, with a Korean translation alongside. Teachers join by invitation only.\nReaders subscribe with just an email address, no account, and read one board a day with no timeline, likes or rankings. They write their thoughts on genkō yōshi manuscript paper and decide each time whether to pass them on; shared notes reach the teacher together the next morning, and the hanamaru stamp the teacher adds comes back to the reader.\nSo teachers never wait on slow work, text reading, translation and rendering run as background jobs, with progress shown on screen and by push notification. A board goes public only after both translation and rendering succeed, so a half-finished board is never sent.\nDelivery is enforced once per reader per day at the database level, so the imprecise free-tier crons can be called from both GitHub Actions and Vercel without duplicate or missing emails. Photo metadata such as location is stripped before storage, sign-in tokens in email links never stay in the address bar, and note reviews and reports are handled with Slack buttons.\nIt is an installable PWA that works like an app. I handled everything solo — planning, branding and design through development, deployment, and security, stability and performance reviews — and launched it in September 2026; it is now running as a pilot.",
-                "jp": "学校の先生が朝の黒板に子どもたちへ書く短い言葉を、消される前に、平日の朝に一日一枚、大人の読者へメールで届けるウェブサービスです。\n授業が始まれば消えてしまう言葉を残しつつ、先生の手間は写真一枚に抑え、子どもや学校が特定されないことを設計の基準にしました。\n先生が写真を上げると、AIが文字を読み取り、クラス・学校名・人名など個人を特定しうる言葉を見つけて先に伏せます。公開されるのは元の写真ではなく、文字だけで描き直した縦書きのチョーク黒板画像で、韓国語訳も添えます。先生の登録は招待制です。\n読者はアカウントなしでメールアドレスだけで購読し、タイムラインも、いいねも、ランキングもなく一日一枚を読みます。感想は原稿用紙に残し、先生に伝えるかはそのつど自分で選びます。伝えた感想は翌朝まとめて先生に届き、先生がつけた花丸が生徒に返ってきます。\n先生が重い処理を待たなくて済むよう、文字の読み取り・翻訳・レンダリングはバックグラウンドで実行し、進み具合を画面とプッシュ通知で知らせました。翻訳とレンダリングが両方成功したときだけ公開されるようにし、作りかけの黒板が配信されないようにしました。\n配信は読者・日付ごとに一度だけになるようデータベースで保証し、時刻がずれる無料枠のcronをGitHub ActionsとVercelの二か所から重ねて呼んでも、メールが重複したり漏れたりしないようにしました。写真の位置情報などのメタデータは保存前に削除し、メールリンクの認証トークンはアドレスバーに残さず、感想の確認や通報の対応はSlackのボタンで完結させました。\nホーム画面に追加してアプリのように使えるPWAとして作り、企画・ブランド・デザインから開発・リリース、セキュリティ・安定性・パフォーマンス点検まで一人で担当し、2026年9月に公開してパイロット運用しています。"
+                "jp": "学校の先生が朝の黒板に子どもたちへ書く短い言葉を、消される前に、平日の朝に一日一枚、大人の読者へメールで届けるウェブサービスです。\n授業が始まれば消えてしまう言葉を残しつつ、先生の手間は写真一枚に抑え、子どもや学校が特定されないことを設計の基準にしました。\n先生が写真を上げると、AIが文字を読み取り、クラス・学校名・人名など個人を特定しうる言葉を見つけて先に伏せます。公開されるのは元の写真ではなく、文字だけで描き直した縦書きのチョーク黒板画像で、韓国語訳も添えます。先生の登録は招待制です。\n読者はアカウントなしでメールアドレスだけで購読し、タイムラインも、いいねも、ランキングもなく一日一枚を読みます。感想は原稿用紙に残し、先生に伝えるかはそのつど自分で選びます。伝えた感想は翌朝まとめて先生に届き、先生がつけた花丸が読者に返ってきます。\n先生が重い処理を待たなくて済むよう、文字の読み取り・翻訳・レンダリングはバックグラウンドで実行し、進み具合を画面とプッシュ通知で知らせました。翻訳とレンダリングが両方成功したときだけ公開されるようにし、作りかけの黒板が配信されないようにしました。\n配信は読者・日付ごとに一度だけになるようデータベースで保証し、時刻がずれる無料枠のcronをGitHub ActionsとVercelの二か所から重ねて呼んでも、メールが重複したり漏れたりしないようにしました。写真の位置情報などのメタデータは保存前に削除し、メールリンクの認証トークンはアドレスバーに残さず、感想の確認や通報の対応はSlackのボタンで完結させました。\nホーム画面に追加してアプリのように使えるPWAとして作り、企画・ブランド・デザインから開発・リリース、セキュリティ・安定性・パフォーマンス点検まで一人で担当し、2026年9月に公開してパイロット運用しています。"
             },
             "link": [
                 {
@@ -982,25 +982,25 @@
                     "url": "/img/works/haru-kokuban-reader-desktop.webp",
                     "fullSize": true,
                     "caption": {
-                        "ko": "학생 — 오늘의 칠판(데스크톱)",
-                        "en": "Student — today's board (desktop)",
-                        "jp": "生徒 — 今日の黒板（デスクトップ）"
+                        "ko": "독자 — 오늘의 칠판(데스크톱)",
+                        "en": "Reader — today's board (desktop)",
+                        "jp": "読者 — 今日の黒板（デスクトップ）"
                     }
                 },
                 {
                     "url": "/img/works/haru-kokuban-reader-today.webp",
                     "caption": {
-                        "ko": "학생 — 오늘의 칠판",
-                        "en": "Student — today's board",
-                        "jp": "生徒 — 今日の黒板"
+                        "ko": "독자 — 오늘의 칠판",
+                        "en": "Reader — today's board",
+                        "jp": "読者 — 今日の黒板"
                     }
                 },
                 {
                     "url": "/img/works/haru-kokuban-reader-note.webp",
                     "caption": {
-                        "ko": "학생 — 응원하고 원고지에 감상 남기기",
-                        "en": "Student — cheering and writing a note on manuscript paper",
-                        "jp": "生徒 — 応援して原稿用紙に感想を記録"
+                        "ko": "독자 — 응원하고 원고지에 감상 남기기",
+                        "en": "Reader — cheering and writing a note on manuscript paper",
+                        "jp": "読者 — 応援して原稿用紙に感想を記録"
                     }
                 },
                 {
@@ -1054,9 +1054,9 @@
                 }
             },
             "description": {
-                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.\n서비스 소개 랜딩 페이지(kurubehind.com)도 PC·모바일 화면까지 직접 만들어 운영하고 있습니다.\n브랜딩 — 로고와 브랜드 컬러, 화면 UX를 직접 디자인하고, 마스코트 캐릭터 3종(쿠루마상·쿠루미짱·사쵸)을 직접 기획·디렉팅했습니다. 슬로건 「お店のすべてを、もっとかんたんに」 아래 앱·포탈·랜딩·채팅 스티커를 하나의 브랜드로 맞췄습니다. 색·간격 값은 디자인 토큰 패키지 하나로 모아 여러 웹 앱이 같은 값을 받아 쓰게 했습니다.\nAX — 사내 업무도 AI 중심으로 바꿨습니다. 가격·마케팅·매대·경쟁사 분석을 맡는 'AI 직원'이 매주 정해진 데이터만 근거로 보고서와 제안을 올리고 사람이 승인하는 흐름을 만들었고, 알림 문구·메일 템플릿·사용 가이드·주문 정책서 같은 사내 안내 문서는 코드에서 자동으로 생성·게시해 늘 최신 상태로 유지합니다.",
-                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which every repository shares the same rules and checks, covering design through review, QA and release.\nI built and run the service landing page (kurubehind.com) for desktop and mobile as well.\nBranding — I designed the logo, brand colors and screen UX myself, and planned and art-directed three mascot characters (Kurumasan, Kurumi-chan and Shacho). I aligned the app, portals, landing page and chat stickers under the tagline \"お店のすべてを、もっとかんたんに\" (Make everything about your store simpler). Colors and spacing live in a single design-token package that every web app consumes.\nAX — I moved internal work onto AI as well. 'AI staff' for pricing, marketing, merchandising and competitor analysis file weekly reports and proposals based only on defined data, which people then approve; internal references such as notification copy, mail templates, user guides and the order policy are generated from code and published automatically so they never go stale.",
-                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。\nサービス紹介のランディングページ（kurubehind.com）も、PC・モバイルともに自ら制作・運用しています。\nブランディング — ロゴ、ブランドカラー、画面のUXを自らデザインし、マスコットキャラクター3体（くるまさん・くるみちゃん・社長）を自ら企画・ディレクションしました。スローガン「お店のすべてを、もっとかんたんに」のもとでアプリ・ポータル・ランディング・チャットスタンプを一つのブランドに揃えました。色や余白の値はデザイントークンのパッケージ一つにまとめ、複数のウェブアプリが同じ値を使うようにしました。\nAX — 社内業務もAI中心に切り替えました。価格・マーケティング・売り場・競合分析を担う「AI社員」が、決められたデータだけを根拠に毎週レポートと提案を出し、人が承認する流れを作りました。通知文言・メールテンプレート・使い方ガイド・注文ポリシーなどの社内向け資料は、コードから自動で生成・公開して常に最新に保っています。"
+                "ko": "일본 음식점을 위한 식자재 발주 서비스 'KURUマート'를 테크니컬 리드로서 개발·운영하고 있습니다.\n단일 창고용이던 서비스를 여러 거점·가맹점이 함께 쓰는 플랫폼으로 전환하고, 일반 손님용 주문과 모바일 웹을 새로 열었습니다.\n발주 앱과 함께 가맹점 백오피스, 본부·가게·거래처 포탈, 사내 재무 포탈을 만들고, 자동 발주·카드 결제·정산·물류 현장 도구까지 기획·디자인·개발을 함께 맡았습니다.\n클라우드 월 청구액을 가장 높았던 달의 절반 수준으로 낮추고, 데이터베이스 다운로드량을 62%, 웹 첫 방문 용량을 14MB에서 6MB로 줄였습니다.\n여러 저장소가 같은 규칙과 검증 절차를 쓰는 AI 에이전트 기반 개발 환경을 만들어, 설계부터 리뷰·QA·배포까지 한 흐름으로 묶었습니다.\n서비스 소개 랜딩 페이지(kurubehind.com)도 PC·모바일 화면까지 직접 만들어 운영하고 있습니다.\n브랜딩 — 로고와 브랜드 컬러, 화면 UX를 직접 디자인하고, 마스코트 캐릭터 3종(쿠루마상·쿠루미짱·사쵸)을 직접 기획·디렉팅했습니다. 슬로건 「お店のすべてを、もっとかんたんに」 아래 앱·포탈·랜딩·채팅 스티커를 하나의 브랜드로 맞췄습니다. 색·간격 값은 디자인 토큰 패키지 하나로 모아 여러 웹 앱이 같은 값을 받아 쓰게 했습니다.\nAX — 사내 업무도 AI 중심으로 바꿨습니다. 가격·마케팅·매대·경쟁사 분석을 맡는 'AI 직원'이 매주 정해진 데이터만 근거로 보고서와 제안을 올리고 사람이 승인하는 흐름을 만들었고, 알림 문구·메일 템플릿·사용 가이드·주문 정책서 같은 사내 안내 문서는 코드와 규칙 데이터에서 생성하고, 원본이 바뀌면 함께 다시 게시하는 절차를 만들었습니다.",
+                "en": "I build and run 'KURU Mart', a food-ingredient ordering service for restaurants in Japan, as Technical Lead.\nI turned a single-warehouse service into a platform shared by multiple centers and franchise stores, and launched consumer ordering and a mobile web version.\nAlongside the ordering app, I built the franchise back office, portals for headquarters, stores and suppliers, and an internal finance portal, handling planning, design and development for auto-ordering, card payments, settlement and warehouse tools.\nI cut the monthly cloud bill to about half of its peak, reduced database download volume by 62%, and shrank the first-visit web payload from 14MB to 6MB.\nI also set up an AI-agent-based development workflow in which multiple repositories share the same rules and checks, covering design through review, QA and release.\nI built and run the service landing page (kurubehind.com) for desktop and mobile as well.\nBranding — I designed the logo, brand colors and screen UX myself, and planned and art-directed three mascot characters (Kurumasan, Kurumi-chan and Shacho). I aligned the app, portals, landing page and chat stickers under the tagline \"お店のすべてを、もっとかんたんに\" (Make everything about your store simpler). Colors and spacing live in a single design-token package shared by several web apps.\nAX — I moved internal work onto AI as well. 'AI staff' for pricing, marketing, merchandising and competitor analysis file weekly reports and proposals based only on defined data, which people then approve; internal references such as notification copy, mail templates, user guides and the order policy are generated from code and rule data, with a process for republishing them whenever the source changes.",
+                "jp": "日本の飲食店向け食材発注サービス「KURUマート」をテクニカルリードとして開発・運営しています。\n単一倉庫向けだったサービスを、複数拠点・加盟店が共同で使うプラットフォームへ移行し、一般のお客様向け注文とモバイルウェブを新たに公開しました。\n発注アプリに加えて、加盟店バックオフィス、本部・店舗・取引先ポータル、社内財務ポータルを作り、自動発注・カード決済・精算・物流現場ツールまで企画・デザイン・開発を担当しました。\nクラウドの月額請求を最も高かった月の約半分に抑え、データベースのダウンロード量を62%、ウェブ初回アクセスの容量を14MBから6MBへ削減しました。\n複数リポジトリが同じルールと検証手順を使うAIエージェントベースの開発環境を構築し、設計からレビュー・QA・リリースまでを一つの流れにまとめました。\nサービス紹介のランディングページ（kurubehind.com）も、PC・モバイルともに自ら制作・運用しています。\nブランディング — ロゴ、ブランドカラー、画面のUXを自らデザインし、マスコットキャラクター3体（くるまさん・くるみちゃん・社長）を自ら企画・ディレクションしました。スローガン「お店のすべてを、もっとかんたんに」のもとでアプリ・ポータル・ランディング・チャットスタンプを一つのブランドに揃えました。色や余白の値はデザイントークンのパッケージ一つにまとめ、複数のウェブアプリが同じ値を使うようにしました。\nAX — 社内業務もAI中心に切り替えました。価格・マーケティング・売り場・競合分析を担う「AI社員」が、決められたデータだけを根拠に毎週レポートと提案を出し、人が承認する流れを作りました。通知文言・メールテンプレート・使い方ガイド・注文ポリシーなどの社内向け資料は、コードとルールデータから生成し、元が変われば再公開する運用を整えました。"
             },
             "link": [
                 {

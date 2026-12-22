@@ -2,7 +2,7 @@
     "text": [
         {
             "common": "bae-seonghyeon",
-            "ko": "테크리드·프로덕트 엔지니어. 웹·앱·서버를 직접 만들고 기획부터 운영·비용까지 책임집니다.",
+            "ko": "테크 리드·프로덕트 엔지니어. 웹·앱·서버를 직접 만들고 기획부터 운영·비용까지 책임집니다.",
             "en": "Tech Lead & Product Engineer. I build web, apps and servers and own everything from planning to operations and cost.",
             "jp": "テックリード／プロダクトエンジニア。Web・アプリ・サーバーを自ら作り、企画から運用・コストまで一貫して担っています。"
         },
@@ -21,7 +21,7 @@
         {
             "common": "location",
             "ko": "지금은 일본 음식점을 위한 식자재 발주 서비스를 이끌고 있으며, 도쿄에서 살며 일하고 있습니다.",
-            "en": "Currently leading a food-ordering platform for restaurants in Japan. Based in Tokyo.",
+            "en": "Currently leading a B2B ingredient-ordering platform for restaurants in Japan. Based in Tokyo.",
             "jp": "現在は飲食店向け食材発注サービスをリードしています。東京在住。"
         },
         {
@@ -52,7 +52,7 @@
                 },
                 {
                     "title": {
-                        "common": "Github"
+                        "common": "GitHub"
                     },
                     "icon": true,
                     "url": "https://github.com/baeseonghyeon"
@@ -91,7 +91,7 @@
                     "title": {
                         "ko": "Bithumb Meta 프론트엔드 엔지니어",
                         "en": "Bithumb Meta Frontend Engineer",
-                        "jp": "Bithumb Metaフロントエンドエンジニア",
+                        "jp": "Bithumb Meta フロントエンドエンジニア",
                         "common": "2022-2023"
                     },
                     "url": "https://bithumbmeta.io/"
@@ -117,8 +117,8 @@
                 {
                     "title": {
                         "ko": "오픈버스 인턴 프론트엔드 엔지니어",
-                        "en": "OpenBUS Intern Frontend Engineer",
-                        "jp": "OpenBUSインターンフロントエンドエンジニア",
+                        "en": "Frontend Engineer Intern, OpenBUS",
+                        "jp": "OpenBUS フロントエンドエンジニア（インターン）",
                         "common": "2018-2019"
                     },
                     "url": "http://www.openbus.me/index.php"
@@ -130,12 +130,12 @@
                         "jp": "Google Developer Student Clubs Lead",
                         "common": "2019-2020"
                     },
-                    "url": "https://google.dev/badges/community/dsc/2019/lead?fbclid=IwAR0bSPj_62TH30Xa5ZbkIfVdjsXLmX9V_yt2oei95m-lfQqTz3veIk5Ry9A"
+                    "url": "https://google.dev/badges/community/dsc/2019/lead"
                 },
                 {
                     "title": {
                         "ko": "멋쟁이 사자처럼 6기, 7기 대표",
-                        "en": "LIKELION 6th, 7th Leader",
+                        "en": "LIKELION Chapter Lead (6th & 7th cohorts)",
                         "jp": "LIKELION 6期・7期代表",
                         "common": "2018-2019"
                     },

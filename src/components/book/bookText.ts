@@ -3,14 +3,14 @@ import { Language } from "interface/enums";
 // 책 화면의 고정 문구 (한국어·영어·일본어)
 const TEXT = {
     name: { ko: "배성현", en: "Bae Seonghyeon", jp: "ペ・ソンヒョン" },
-    nameSub: { ko: "테크리드 · 프로덕트 엔지니어", en: "Tech Lead · Product Engineer", jp: "テックリード／プロダクトエンジニア" },
+    nameSub: { ko: "테크 리드 · 프로덕트 엔지니어", en: "Tech Lead · Product Engineer", jp: "テックリード／プロダクトエンジニア" },
     early: { ko: "대학 시절 작업", en: "University years", jp: "大学時代の作品" },
     cover: { ko: "표지", en: "Cover", jp: "表紙" },
     // 브라우저 탭 제목·검색 설명
     docPortfolio: { ko: "포트폴리오", en: "Portfolio", jp: "ポートフォリオ" },
     docDescription: {
         ko: "기획·브랜딩·개발·운영까지 맡아 서비스를 사업으로 키우는 엔지니어 배성현의 포트폴리오입니다.",
-        en: "Portfolio of Bae Seonghyeon, an engineer who carries services from planning and branding to development and operations.",
+        en: "Portfolio of Bae Seonghyeon, an engineer who grows services into businesses, from planning and branding to development and operations.",
         jp: "企画・ブランディングから開発・運用まで担い、サービスを事業に育てるエンジニア、ペ・ソンヒョンのポートフォリオです。",
     },
     open: { ko: "펼치기", en: "Open", jp: "開く" },
@@ -21,12 +21,12 @@ const TEXT = {
     contentsHint: {
         ko: "누르면 그 쪽으로 넘어갑니다",
         en: "Tap a title to turn to its page",
-        jp: "押すとそのページへめくります",
+        jp: "タイトルを押すと、そのページに移動します",
     },
-    about: { ko: "소개", en: "About", jp: "紹介" },
+    about: { ko: "소개", en: "About", jp: "自己紹介" },
     experience: { ko: "경력", en: "Experience", jp: "経歴" },
     skills: { ko: "기술", en: "Skills", jp: "スキル" },
-    contact: { ko: "연락", en: "Contact", jp: "連絡" },
+    contact: { ko: "연락", en: "Contact", jp: "連絡先" },
     end: { ko: "— 끝 —", en: "— The End —", jp: "— 終わり —" },
     lostTitle: { ko: "찾는 쪽이 없어요", en: "That page isn't in this book", jp: "お探しのページはありません" },
     lostBody: {
@@ -55,11 +55,11 @@ const TEXT = {
     coffee: { ko: "커피챗", en: "Coffee chat", jp: "カジュアル面談" },
     coffeeTitle: { ko: "커피 한 잔 할까요?", en: "Coffee, maybe?", jp: "コーヒーでもいかがですか" },
     coffeeBody: {
-        ko: "만드는 서비스, 함께 일하는 방식, 개발 이야기 — 어떤 주제든 좋아요. 커피 한 잔 하며 편하게 이야기 나눠요.",
+        ko: "만드는 서비스, 함께 일하는 방식, 개발 이야기 — 어떤 주제든 좋아요. 커피 한잔하며 편하게 이야기 나눠요.",
         en: "Products, teams, engineering — any topic is welcome. Let's have a relaxed chat over coffee.",
         jp: "プロダクト、チームの働き方、開発の話 — どんなテーマでも歓迎です。コーヒーを片手に気軽にお話ししましょう。",
     },
-    coffeeCta: { ko: "메일로 커피챗 청하기 →", en: "Ask for a coffee chat →", jp: "カジュアル面談を申し込む →" },
+    coffeeCta: { ko: "메일로 커피챗 요청하기 →", en: "Ask for a coffee chat →", jp: "カジュアル面談を申し込む →" },
     coffeeSubject: { ko: "커피챗 요청", en: "Coffee chat", jp: "カジュアル面談のお願い" },
     close: { ko: "닫기", en: "Close", jp: "閉じる" },
     // 책상 물건 카드 — 물건이 무엇을 뜻하는지

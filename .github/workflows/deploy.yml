@@ -8,11 +8,17 @@ on:
         branches:
             - main
 
+# 기본은 읽기만 — 배포 작업에만 필요한 권한을 더한다
+permissions:
+    contents: read
+
 jobs:
     build:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
+              with:
+                  persist-credentials: false
 
             - name: Node.js 18 설정 (Next.js 13 빌드용)
               uses: actions/setup-node@v4
@@ -49,6 +55,10 @@ jobs:
     deploy:
         needs: build
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            checks: write
+            pull-requests: write
         steps:
             - uses: actions/checkout@v4
 
@@ -65,7 +75,7 @@ jobs:
 
             - name: Firebase Hosting 배포 (main push → live)
               if: github.event_name == 'push'
-              uses: FirebaseExtended/action-hosting-deploy@v0
+              uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0
               with:
                   repoToken: ${{ secrets.GITHUB_TOKEN }}
                   firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -75,7 +85,7 @@ jobs:
 
             - name: Firebase Hosting 배포 (PR → preview)
               if: github.event_name == 'pull_request'
-              uses: FirebaseExtended/action-hosting-deploy@v0
+              uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0
               with:
                   repoToken: ${{ secrets.GITHUB_TOKEN }}
                   firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
