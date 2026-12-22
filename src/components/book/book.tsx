@@ -360,6 +360,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                 setNudge(false);
             };
         }
+        // PC 는 두 번 넘기면 넘기는 법을 안 것으로 보고 멈춘다(읽는 동안 옆에서 계속 들썩이지 않게)
+        if (turns.current >= 2) return;
         let on = false;
         const tick = () => {
             on = !on;
