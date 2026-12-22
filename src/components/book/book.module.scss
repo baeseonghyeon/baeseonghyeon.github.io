@@ -2648,10 +2648,12 @@ $lamp-hatch: false;
 }
 
 // 지금 펼친 곳에서 먼 장은 그리지 않는다(갈피 탭만 남긴다) — 장마다 입체 층을 그려 두면
-// 사파리가 다크 모드 전환·확대 때 메모리가 모자라 새로고침됐다. 넘기는 장·들리는 장·그 밑 장은 그대로 그린다
+// 사파리가 다크 모드 전환·확대 때 메모리가 모자라 새로고침됐다. 넘기는 장·들리는 장·그 밑 장은 그대로 그린다.
+// 갈피는 PC(.tab)·모바일(.mtab, 쪽 면 안에 붙어 있다) 둘 다 남긴다
 .leaf--far > .face {
     visibility: hidden;
 }
-.leaf--far .tab {
+.leaf--far .tab,
+.leaf--far .mtab {
     visibility: visible;
 }
