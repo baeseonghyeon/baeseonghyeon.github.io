@@ -918,19 +918,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .leaf--fwd .face::after {
     animation: turn-shade-fwd var(--turn-dur) ease-in-out var(--turn-delay) both;
 }
+// 되넘길 때(덮을 때)는 그늘을 드리우지 않는다 — 표지 전체가 회색으로 짙게 덮여 보였다
 .leaf--back .face::after {
-    animation: turn-shade-back var(--turn-dur) ease-in-out var(--turn-delay) both;
+    animation: none;
 }
 @keyframes turn-shade-fwd {
-    0%,
-    100% {
-        opacity: 0;
-    }
-    30% {
-        opacity: 1;
-    }
-}
-@keyframes turn-shade-back {
     0%,
     100% {
         opacity: 0;
@@ -2235,31 +2227,29 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     top: 0;
     bottom: 0;
     right: 0;
-    width: 18px;
+    width: 22px;
     pointer-events: none;
     z-index: 3;
-    background: repeating-linear-gradient(135deg, rgba(34, 34, 34, 0.16) 0 1px, transparent 1px 5px);
+    background: repeating-linear-gradient(135deg, rgba(34, 34, 34, 0.2) 0 1px, transparent 1px 5px);
     -webkit-mask-image: linear-gradient(to left, #000, transparent);
     mask-image: linear-gradient(to left, #000, transparent);
-    // 숨 쉬듯 나타났다 사라지기를 되풀이해 눈길을 끈다 — 가장자리에 올리면 진하게 멈춘다
-    animation: turnHint 2.8s ease-in-out infinite;
+    // 평소엔 숨겨 두고, 가장자리에 올렸을 때(쪽이 더 열릴 때)만 옅게 나타나 누를 자리를 알린다
+    opacity: 0;
+    transition: opacity 0.25s;
 }
-@keyframes turnHint {
-    0%,
-    100% {
-        opacity: 0;
-    }
-    50% {
-        opacity: 1;
-    }
+// 표지 판지는 위아래로도 나와 있어(PC 9px·모바일 위 7px·아래 5px) 판지 모서리까지 덮는다
+.turnHint--cover {
+    top: -9px;
+    bottom: -9px;
+    right: -9px;
+    border-radius: 0 6px 6px 0;
+}
+.stage--mobile .turnHint--cover {
+    top: -7px;
+    bottom: -5px;
+    right: -5px;
 }
 .stage--peek .turnHint {
-    animation: none;
     opacity: 1;
 }
-@media (prefers-reduced-motion: reduce) {
-    .turnHint {
-        animation: none;
-        opacity: 0.8;
-    }
-}
+
