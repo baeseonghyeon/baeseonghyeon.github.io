@@ -466,9 +466,10 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .objs--none {
     display: none;
 }
-// 모바일 크게 보기: 끄기 단추를 쪽 번호 자리에
+// 모바일 크게 보기: 끄기 단추를 쪽 번호 자리에(아래 기본 .readingOff 의 left 보다 앞서게 한 단계 더 구체적으로 —
+// 같으면 기본 left:28px 가 이겨 -50% 만 남아 단추가 화면 왼쪽 밖으로 밀렸다)
 @include book-mobile {
-    .readingOff {
+    .desk .readingOff {
         left: 50%;
         bottom: 20px;
         transform: translateX(-50%);
