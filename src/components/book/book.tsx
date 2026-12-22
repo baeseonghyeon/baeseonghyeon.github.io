@@ -132,6 +132,9 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     }, [peek]);
     // 넘김 안내: 한동안 손대지 않으면 지금 장 귀퉁이를 한 번 들었다 내려놓는다(넘길 수 있다는 표시) — 두 번 넘기고 나면 그만
     const [nudge, setNudge] = useState(false);
+    // 숨쉬기로 들렸던 적이 있는지(내려앉는 빠르기를 고를 때)
+    const nudgeSeen = useRef(false);
+    if (nudge) nudgeSeen.current = true;
     const turns = useRef(0);
 
     useEffect(() => {
@@ -240,7 +243,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     }, [boot, works.length]);
     useEffect(() => {
         if (boot !== "in") return;
-        const t = window.setTimeout(() => setBoot("done"), 700);
+        const t = window.setTimeout(() => setBoot("done"), 1400);
         return () => window.clearTimeout(t);
     }, [boot]);
 
@@ -379,7 +382,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         setZoom(null);
     }, [view, pos.cur, isMobile]);
 
-    // 넘김 안내 — 쪽에 머무는 동안 귀퉁이가 열릴 듯 말 듯 천천히 조금 들렸다 내려가기를 되풀이한다(숨쉬기).
+    // 넘김 안내 — 쪽에 머무는 동안 귀퉁이가 천천히 들렸다 내려가기를 두 번 한다(숨쉬기).
     // 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다. 가장자리에 올리면(peek) 더 크게 열린다
     useEffect(() => {
         if (pos.cur >= last || zoom || card || reading || drag) return;
@@ -397,16 +400,16 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         }
         // PC 는 두 번 넘기면 넘기는 법을 안 것으로 보고 멈춘다(읽는 동안 옆에서 계속 들썩이지 않게)
         if (turns.current >= 2) return;
-        let on = false;
-        const tick = () => {
-            on = !on;
-            setNudge(on);
-        };
-        const first = window.setTimeout(tick, 1600);
-        const loop = window.setInterval(tick, 1600);
+        // 한 쪽에 머무는 동안 두 번만 — 열었다(1.4초 머묾) 닫고, 여유를 둔 뒤 한 번 더
+        const plan: [number, boolean][] = [
+            [2000, true],
+            [3400, false],
+            [6400, true],
+            [7800, false],
+        ];
+        const ids = plan.map(([at, on]) => window.setTimeout(() => setNudge(on), at));
         return () => {
-            window.clearTimeout(first);
-            window.clearInterval(loop);
+            ids.forEach((id) => window.clearTimeout(id));
             setNudge(false);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -493,7 +496,16 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
             // 겹침 순서는 장이 한가운데(90°)를 지나는 순간에 바꾼다. 이 곡선은 시간의 30% 에 90° 를 지난다 —
             // 절반(50%)에 바꾸면 뒤로 넘길 때 장이 오른쪽 더미 밑에 숨었다가 툭 튀어나온다
             // 넘기지 않는 장(가장자리에서 살짝 들렸다 내려앉는 장 포함)은 짧게
-            transition: `transform ${k < 0 ? 0.25 : dur}s cubic-bezier(.3,.08,.2,1) ${delay}s, z-index 0s linear ${
+            // 들렸던 장이 내려앉을 땐 서두르지 않게 — 가장자리에서 벗어난 직후는 조금 느긋하게, 숨쉬기는 열릴 때처럼 천천히
+            transition: `transform ${
+                k >= 0
+                    ? `${dur}s cubic-bezier(.3,.08,.2,1)`
+                    : unpeek
+                      ? ".55s cubic-bezier(.35,.1,.25,1)"
+                      : i === cur && nudgeSeen.current
+                        ? ".9s ease-in-out"
+                        : ".25s cubic-bezier(.3,.08,.2,1)"
+            } ${delay}s, z-index 0s linear ${
                 k < 0 ? 0 : delay + dur * TURN_CROSS
             }s`,
             // 넘어가는 동안 종이에 드리우는 그늘(scss 의 turn 애니메이션이 씀)
