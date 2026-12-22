@@ -100,7 +100,7 @@ const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; ti
                 </>
             ) : (
                 <button type="button" className={cn("plate__play")} onClick={() => setPlaying(true)} aria-label={t("play", language)}>
-                    {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+                    {poster && <img src={poster} alt="" decoding="async" />}
                     <span className={cn("plate__playIcon")} />
                 </button>
             )}
@@ -337,12 +337,12 @@ const BookPageContent = (props: Props) => {
                         <figure className={cn("plate", "plate--main")}>
                             {firstPlates > -1 ? (
                                 <button type="button" className={cn("plate__frame", "plate__frame--main")} onClick={() => onGo(firstPlates)}>
-                                    {isNear && <img src={imageSrc(cover.src)} alt={L(work.title)} loading="lazy" decoding="async" />}
+                                    {isNear && <img src={imageSrc(cover.src)} alt={L(work.title)} decoding="async" />}
                                     {cover.video && <span className={cn("plate__playIcon")} />}
                                 </button>
                             ) : (
                                 <div className={cn("plate__frame", "plate__frame--main")}>
-                                    {isNear && <img src={imageSrc(cover.src)} alt={L(work.title)} loading="lazy" decoding="async" />}
+                                    {isNear && <img src={imageSrc(cover.src)} alt={L(work.title)} decoding="async" />}
                                 </div>
                             )}
                         </figure>
@@ -413,7 +413,7 @@ const BookPageContent = (props: Props) => {
                                                 : undefined
                                         }
                                     >
-                                        {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} loading="lazy" decoding="async" />}
+                                        {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} decoding="async" />}
                                     </div>
                                 )}
                                 <figcaption className={cn("plate__caption")}>{label(p)}</figcaption>
@@ -455,7 +455,7 @@ const BookPageContent = (props: Props) => {
             return (
                 <div className={cn("pg", "pg--back")}>
                     {/* 끝 페이지 삽화 — 아직 쓸 잉크가 남은 잉크병 */}
-                    {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" loading="lazy" decoding="async" />}
+                    {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />}
                     <p className={cn("back__line")}>{t("nextChapter", language)}</p>
                     <p className={cn("back__body")}>{t("coffeeBody", language)}</p>
                     {mail && (

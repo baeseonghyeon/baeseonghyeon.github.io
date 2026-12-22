@@ -582,9 +582,13 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
         );
     };
-    // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 바로 앞뒤 쪽만
+    // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
+    // 앞뒤 한 쪽만이면 넘어가는 장의 뒷면·그 아래 쪽(두 쪽 거리)이 빈 채로 넘어오고, 떠나는 쪽 그림도 넘기는 도중에 빠졌다
+    const fromPages = isMobile
+        ? [mpages[pos.from]?.i ?? pos.from]
+        : [pos.from * 2 - 1, pos.from * 2];
     const near = (pageIndex: number) =>
-        visiblePages.some((v) => Math.abs(v - pageIndex) <= 1);
+        [...visiblePages, ...fromPages].some((v) => Math.abs(v - pageIndex) <= 2);
 
     // 색인 탭: 차례·작업물·연락이 시작하는 펼침면
     const tabs = useMemo(() => {
