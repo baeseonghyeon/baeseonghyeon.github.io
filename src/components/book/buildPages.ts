@@ -69,6 +69,9 @@ const isImageUrl = (url?: string | null): url is string =>
     !!url && (/^https?:\/\//.test(url) || url.startsWith("/"));
 
 // 작업물 대표 그림: 썸네일 → 첫 그림 → 첫 영상 표지
+// 작업 첫 장(오른쪽 대표 도판)에 놓는 영상 — 영상이 있으면 첫 영상을 대표 그림 자리에서 재생한다(도판 쪽에서는 뺀다)
+export const workMainVideo = (work: WorkData) => (work.video ?? []).find((m) => youtubeId(m.url));
+
 export const workCover = (work: WorkData): { src: string; video: boolean } | null => {
     if (isImageUrl(work.thumbUrl)) return { src: work.thumbUrl, video: false };
     const img = work.image?.find((m) => isImageUrl(m.url));
@@ -135,7 +138,10 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
         // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
         let fig = 0;
         const groups: { layout: PlateLayout; plates: PlateItem[] }[] = [];
-        const videos = (work.video ?? []).filter((m) => youtubeId(m.url));
+        // 대표 자리에 놓인 첫 영상·대표 그림은 도판 쪽에 다시 싣지 않는다
+        // (대표 그림이 따로 없으면 첫 그림이 대표가 된다 — 그 그림도 뺀다)
+        const coverSrc = workCover(work)?.src;
+        const videos = (work.video ?? []).filter((m) => youtubeId(m.url)).slice(1);
         for (let j = 0; j < videos.length; j += 2) {
             groups.push({
                 layout: "videos",
@@ -151,7 +157,7 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
             wide = [];
         };
         (work.image ?? [])
-            .filter((m) => isImageUrl(m.url))
+            .filter((m) => isImageUrl(m.url) && m.url !== coverSrc)
             .forEach((media) => {
                 const item = { type: "image" as const, media, figNo: ++fig };
                 if (media.fullSize) {

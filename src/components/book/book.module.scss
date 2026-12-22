@@ -1713,6 +1713,20 @@ $lamp-hatch: false;
         }
     }
 }
+// 대표 자리 영상: 표지(대표 그림)는 잘리지 않게 전체를 담고, 재생하면 영상이 판을 채운다
+.plate__frame--main {
+    .plate__play img {
+        object-fit: contain;
+    }
+    iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #222;
+    }
+}
 .plate__play {
     position: relative;
     width: 100%;
