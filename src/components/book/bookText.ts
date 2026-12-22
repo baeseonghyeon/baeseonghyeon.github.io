@@ -8,9 +8,9 @@ const TEXT = {
     // 브라우저 탭 제목·검색 설명
     docPortfolio: { ko: "포트폴리오", en: "Portfolio", jp: "ポートフォリオ" },
     docDescription: {
-        ko: "웹과 앱, 서버까지 직접 만드는 풀스택 엔지니어 배성현의 포트폴리오입니다.",
-        en: "Portfolio of Bae Seonghyeon, a full-stack engineer who builds web, apps and servers.",
-        jp: "Web・アプリ・サーバーまで手がけるフルスタックエンジニア、ペ・ソンヒョンのポートフォリオです。",
+        ko: "기획·브랜딩·개발·운영까지 맡아 서비스를 사업으로 키우는 엔지니어 배성현의 포트폴리오입니다.",
+        en: "Portfolio of Bae Seonghyeon, an engineer who carries services from planning and branding to development and operations.",
+        jp: "企画・ブランディングから開発・運用まで担い、サービスを事業に育てるエンジニア、ペ・ソンヒョンのポートフォリオです。",
     },
     open: { ko: "펼치기", en: "Open", jp: "開く" },
     contents: { ko: "차례", en: "Contents", jp: "目次" },
