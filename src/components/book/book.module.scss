@@ -2166,3 +2166,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .stage--mobile .leafBoard ~ .face--front::before {
     display: none;
 }
+// 모바일: 키 큰 도판(폰 화면 캡처)이 쪽보다 길면 설명·쪽 번호를 덮었다(작은 폰) — 쪽 높이 안에 담는다
+.stage--mobile .plate__frame:not(.plate__frame--main) img {
+    max-height: min(var(--plate-max, 520px), calc(var(--m-h) - 170px));
+}
