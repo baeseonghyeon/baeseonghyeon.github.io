@@ -360,8 +360,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     z-index: 3;
     left: 0;
     right: 0;
-    top: calc(var(--m-top) + var(--m-h) + 2px);
-    height: var(--m-row);
+    top: calc(var(--m-top) + var(--m-h) + 14px); // 책 판지 아래로 여유를 두고
+    height: calc(var(--m-row) - 12px);
     .obj {
         inset: auto;
         scale: none;
@@ -586,6 +586,24 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     &.board--l {
         border-radius: 6px 3px 3px 6px;
     }
+}
+// 모바일 덮인 책: 표지를 책등 홈(12px)에서 자르면 그 띠로 밑의 쪽 가장자리가 비쳐 판지 테두리가 두 겹으로 보였다.
+// 모바일은 한 쪽씩 넘기니 표지를 자르지 않고, 표지 홈을 판지 위아래 끝까지 이어 그린다(쪽 무대 밖이라 표지 판지가 잘려 홈이 쪽 높이에서 끊겼다)
+.stage--mobile .leaf--cover .face--front {
+    clip-path: none;
+}
+// 표지 쪽의 왼쪽 안쪽 선은 판지 테두리와 1px 옆에 나란히 서서 두 겹으로 보인다 — 모바일에선 판지 선 하나만
+.stage--mobile .pg--cover {
+    box-shadow: none;
+}
+.board--mobile.board--r.board--closed::after {
+    content: "";
+    position: absolute;
+    left: 7px; // 쪽 무대 테두리 1px + 표지 홈 left(모바일 6px)
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: var(--hinge);
 }
 // 모바일 왼쪽 면(넘긴 쪽·판지) 묶음 — 함께 나타나고 사라진다
 .mLeft {
@@ -919,9 +937,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
-    transition: transform 0.15s, right 0.6s $ease, left 0.6s $ease;
+    transition: width 0.15s, margin 0.15s, right 0.6s $ease, left 0.6s $ease;
+    // 호버: 옆으로 밀려 나와 판지와 사이가 뜨지 않게, 붙은 쪽은 그대로 두고 종이가 바깥으로 4px 더 나온다
     &:hover {
-        transform: translateX(4px);
+        width: $tab-w + 4px;
+        margin-right: -4px;
     }
     &--on {
         background: $blue !important;
@@ -938,7 +958,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         text-align: right;
         padding: 0 16px calc(30px - var(--vis, 30px)) 0 !important;
         &:hover {
-            transform: translateX(-4px);
+            margin-right: 0;
+            margin-left: -4px;
         }
     }
 }
@@ -979,6 +1000,12 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     &--r {
         right: 48px;
+    }
+    // 모바일은 한 쪽씩 보이니 쪽 번호를 가운데로
+    @include book-mobile {
+        left: 0;
+        right: 0;
+        text-align: center;
     }
 }
 

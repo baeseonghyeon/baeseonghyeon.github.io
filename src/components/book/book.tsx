@@ -328,7 +328,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const leftSide = {
         opacity: cur === 0 ? 0 : 1,
         // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
-        transition: `opacity .12s linear ${cur === 0 ? dur * 0.15 : opening ? dur * 0.88 : 0}s`,
+        // 모바일은 넘긴 쪽이 화면 밖이라 왼쪽에 엿보이는 조각뿐 — 펼칠 때 기다리면 표지 왼쪽 띠가 사라졌다 다시 생겨 보이니 바로 보인다
+        transition: `opacity .12s linear ${cur === 0 ? dur * 0.15 : opening && !isMobile ? dur * 0.88 : 0}s`,
         pointerEvents: cur === 0 ? ("none" as const) : undefined, // 덮인 책의 빈 왼쪽은 마우스를 가로채지 않게
     };
     // 넘어가는 장: 방향마다 다른 이름이라 같은 장이 되돌아갈 때도 그늘이 다시 돈다
@@ -645,7 +646,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         />
                     </div>
                     <div
-                        className={cn("board", "board--mobile", "board--r")}
+                        className={cn("board", "board--mobile", "board--r", cur === 0 && "board--closed")}
                         style={{
                             left: mStageLeft,
                             top: Math.round(mobileRow.top) - MOBILE_SQ,
