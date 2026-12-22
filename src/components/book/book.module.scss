@@ -2113,3 +2113,15 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     opacity: 0;
     pointer-events: none;
 }
+
+// 붙인 플래그: 지금 장 탭도 다른 탭과 같은 모양(글자 끝맞춤·윗선 있음) — 색만 다르다
+.stage--mobile .mtab {
+    border-top: 1px solid $ink !important;
+}
+.stage--mobile .mtab--on {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 0 3px !important;
+    border-top-color: $blue !important;
+}

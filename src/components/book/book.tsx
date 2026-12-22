@@ -490,21 +490,17 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     const mTabStyle = (tb: (typeof mTabs)[number]) => {
         const on = tb.n === mTabOn;
         const d = tb.at - cur; // + 앞으로 넘길 장, - 이미 넘긴 장
-        const len = tb.label.length + (tb.sub ? tb.sub.length + 3 : 0);
-        // 지금 장 탭은 아래 넘김 줄(앞 쪽·다음 쪽)에 닿지 않을 만큼만
-        const room = view.h - (Math.round(mobileRow.top) + mobileSize.h + MOBILE_SQ) - 40;
-        const hang = on
-            ? Math.max(40, Math.min(104, room, 18 + len * 10.5))
-            : d > 0
-            ? 27 + tabJitter(tb.n) - Math.min(3, Math.floor(d / 12)) // 깊을수록 조금 짧게(아래 장일수록 위 장에 가려진다)
-            : 17 + tabJitter(tb.n) / 2; // 넘긴 장 탭은 짧게
+        // 쪽 아래 끝에 붙인 포스트잇 플래그: 지금 장이어도 길이·글자는 그대로(색만). 위쪽 GLUE 만큼은 쪽 위에 붙어 있어
+        // 맨 위 쪽에선 붙인 부분까지 보이고, 아래 장 탭은 위 쪽에 가려 바깥만 보인다. 깊을수록 조금 짧게
+        const hang = 27 + tabJitter(tb.n) - Math.min(3, Math.floor(Math.max(0, d) / 12));
         const slot = (mobileSize.w - 12) / Math.max(1, mTabs.length);
         const tw = Math.min(22, slot - 2);
+        const GLUE = 14;
         return {
-            height: hang,
+            height: hang + GLUE,
             width: tw,
             left: Math.round(5 + tb.n * slot + (slot - tw) / 2),
-            top: `calc(100% + ${MOBILE_SQ - 2}px)`,
+            top: `calc(100% + ${MOBILE_SQ - 2 - GLUE}px)`,
             ["--d" as string]: on ? 0 : Math.abs(d),
         } as React.CSSProperties;
     };
@@ -525,9 +521,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                 {/* 지금 장 탭은 이름 전체. 나머지는 실제 갈피처럼 끝(바깥으로 나온 쪽)에 적은 연도 두 자리만 —
                     좁은 탭에서 이름 첫머리가 글자 중간에 잘리지 않게. 연도가 없는 장(차례·경력·연락)은 첫 글자 */}
                 <span className={cn("mtab__text")}>
-                    {tb.n === mTabOn ? (
-                        `${tb.label}${tb.sub ? ` · ${tb.sub}` : ""}`
-                    ) : tb.sub && /\d{4}/.test(tb.sub) ? (
+                    {tb.sub && /\d{4}/.test(tb.sub) ? (
                         <span className={cn("mtab__yr")}>{tb.sub.match(/\d{4}/)![0].slice(2)}</span>
                     ) : (
                         Array.from(tb.label)[0]
