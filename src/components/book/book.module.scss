@@ -73,6 +73,23 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         cursor: pointer;
         color: inherit;
     }
+    // 색인 탭·갈피 탭·차례 줄은 검색엔진이 따라가도록 <a href> 로 두었다 — 보이는 모양은 버튼일 때와 같게
+    // (위 버튼 기본값 + 브라우저 버튼 기본값인 border-box·가운데 정렬을 그대로 옮긴다)
+    a.tab,
+    a.mtab,
+    a.toc__row {
+        font-family: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        color: inherit;
+        box-sizing: border-box;
+        text-decoration: none;
+    }
+    a.mtab {
+        text-align: center;
+    }
 }
 
 /* 다크 모드 = 불 꺼진 책상: 바탕·나무 결은 어둡게, 종이는 밝게 */

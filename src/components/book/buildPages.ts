@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { WorkData, WorkMediaContent } from "interface/dto/work";
 import { lowerCaseParser } from "libs/textParser";
 
@@ -160,6 +161,21 @@ export const buildPages = (works: WorkData[]): BookPage[] => {
     pages.push({ key: "contact", kind: "contact", route: "/profile#contact" });
     pages.push({ key: "back", kind: "back", route: "/" });
     return pages;
+};
+
+// 쪽 주소 → 링크 주소. Firebase Hosting(trailingSlash)의 대표 주소처럼 끝에 / 를 붙인다 (/profile#contact → /profile/#contact)
+export const hrefOfRoute = (route: string) => {
+    const [path, hash] = route.split("#");
+    const withSlash = path.endsWith("/") ? path : `${path}/`;
+    return hash ? `${withSlash}#${hash}` : withSlash;
+};
+
+// 책 안 링크(색인 탭·차례): 검색엔진이 따라가도록 <a href> 로 두되, 누르면 주소 이동 없이 책을 넘긴다.
+// Ctrl·Cmd·Shift·가운데 버튼 클릭은 브라우저 기본 동작(새 탭 등)에 맡긴다
+export const followInBook = (e: MouseEvent, go: () => void) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    go();
 };
 
 // 쪽 → 펼침면 번호 (0쪽은 0번 펼침면의 오른쪽)

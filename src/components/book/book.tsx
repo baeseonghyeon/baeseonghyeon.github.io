@@ -13,13 +13,14 @@ import BookPageContent from "./bookPageContent";
 import DeskObjects, { DeskCard } from "./deskObjects";
 import { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
-import { BookPage, buildPages, pageOfRoute, spreadOfPage } from "./buildPages";
+import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
 
 
-const sans = Noto_Sans_KR({ weight: ["400", "500"], subsets: ["latin"], display: "swap" });
+// 굵기는 실제로 쓰는 것만 받는다 (sans 500 은 책 화면에서 쓰지 않아 뺐다)
+const sans = Noto_Sans_KR({ weight: ["400"], subsets: ["latin"], display: "swap" });
 const serif = Noto_Serif_KR({
     weight: ["300", "400"],
     subsets: ["latin"],
@@ -484,9 +485,9 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
             dist > 2 && k > 0 && k < dist - 1 && "leaf--blank",
         );
     };
-    // 화면 근처의 장만 내용을 그린다(그림을 한꺼번에 받지 않도록)
+    // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 바로 앞뒤 쪽만
     const near = (pageIndex: number) =>
-        visiblePages.some((v) => Math.abs(v - pageIndex) <= 3);
+        visiblePages.some((v) => Math.abs(v - pageIndex) <= 1);
 
     // 색인 탭: 차례·작업물·연락이 시작하는 펼침면
     const tabs = useMemo(() => {
@@ -555,11 +556,11 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
         const tb = mTabs.find((x) => x.at === k);
         if (!tb) return null;
         return (
-            <button
-                type="button"
+            <a
+                href={hrefOfRoute(pages[tb.page]?.route ?? "/")}
                 className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
                 style={mTabStyle(tb)}
-                onClick={() => goTo(tb.at)}
+                onClick={(e) => followInBook(e, () => goTo(tb.at))}
                 aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
                 aria-current={tb.n === mTabOn ? "page" : undefined}
             >
@@ -578,7 +579,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         Array.from(tb.label)[0]
                     )}
                 </span>
-            </button>
+            </a>
         );
     };
     // 화면에 적는 쪽 번호: 모바일은 나눈 조각까지 센 번호
@@ -1049,14 +1050,14 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                             {(() => {
                                 const tab = tabFor(last);
                                 return tab ? (
-                                    <button
-                                        type="button"
+                                    <a
+                                        href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
                                         className={cn("tab", cur === last && "tab--on")}
                                         style={{ top: tab.top, ...tabDepth(last - cur) }}
-                                        onClick={() => goTo(last)}
+                                        onClick={(e) => followInBook(e, () => goTo(last))}
                                     >
                                         <TabLabel tab={tab} compact={tabVis < 24} />
-                                    </button>
+                                    </a>
                                 ) : null;
                             })()}
                         </div>
@@ -1085,28 +1086,28 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                         {/* 넘길 수 있는 쪽 바깥 가장자리: 옅은 빗금으로 「여기를 누르면 넘어간다」 */}
                                         {i === cur && <div className={cn("turnHint")} aria-hidden />}
                                         {tab && (
-                                            <button
-                                                type="button"
+                                            <a
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
                                                 className={cn("tab", cur === i && "tab--on")}
                                                 style={{ top: tab.top, ...tabDepth(i - cur) }}
-                                                onClick={() => goTo(i)}
+                                                onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
                                                 <TabLabel tab={tab} compact={tabVis < 24} />
-                                            </button>
+                                            </a>
                                         )}
                                     </div>
                                     <div className={cn("face", "face--back")}>
                                         {renderPage(i * 2 + 1)}
                                         <div className={cn("shade", "shade--l")} />
                                         {tab && (
-                                            <button
-                                                type="button"
+                                            <a
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
                                                 className={cn("tab", "tab--l")}
                                                 style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
-                                                onClick={() => goTo(i)}
+                                                onClick={(e) => followInBook(e, () => goTo(i))}
                                             >
                                                 <TabLabel tab={tab} compact={tabVis < 24} />
-                                            </button>
+                                            </a>
                                         )}
                                     </div>
                                 </div>

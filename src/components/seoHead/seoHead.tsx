@@ -2,20 +2,45 @@ import useDarkMode from "hooks/useDarkMode";
 import { Language } from "interface/enums";
 import { convertImgurUrlToDirectLink } from "libs/textParser";
 import Head from "next/head";
+import Script from "next/script";
 import { useRouter } from "next/router";
 import { useRecoilValue } from "recoil";
 import { languageState } from "recoil/ui";
 import { t } from "components/book/bookText";
 
+// 사이트 주소(운영 Firebase Hosting). 검색엔진·공유 미리보기에 쓰는 주소는 모두 이 주소 기준의 절대 주소로 적는다
+export const SITE_URL = "https://baesh.web.app";
+// 기본 공유 그림(1200×630) — 표지 초상 + 이름
+const DEFAULT_OG_IMAGE = "/og/default.png";
+// GA4 측정 ID (옛 유니버설 애널리틱스 UA-174985234-1 은 지원이 끝나 뺐다)
+const GA_ID = "G-EZJMTYC9MW";
+
 export interface SeoHeadProps {
     title?: string;
     description?: string;
     image?: string;
+    // 구조화 데이터(JSON-LD). 첫 화면의 Person 정보 등
+    jsonLd?: Record<string, unknown>;
 }
+
+// 공유 그림 주소를 절대 주소로 — imgur 페이지 주소는 그림 주소로 바꾸고, 사이트 안 경로(/og/…)는 사이트 주소를 붙인다.
+// 주소가 아닌 값(옛 데이터의 드라이브 파일 id 등)은 기본 그림으로
+const absoluteImage = (image?: string) => {
+    if (!image) return SITE_URL + DEFAULT_OG_IMAGE;
+    if (/^https?:\/\//.test(image)) return convertImgurUrlToDirectLink(image);
+    if (image.startsWith("/")) return SITE_URL + image;
+    return SITE_URL + DEFAULT_OG_IMAGE;
+};
+
+// 지금 주소 → 대표 주소(끝 / 포함, 쿼리·# 제외). Firebase Hosting 이 trailingSlash 로 / 붙은 주소를 쓰므로 그것에 맞춘다
+const canonicalOf = (asPath: string) => {
+    const path = asPath.split(/[?#]/)[0] || "/";
+    return SITE_URL + (path.endsWith("/") ? path : `${path}/`);
+};
 
 // 페이지 제목·설명·OG 태그. 기존 Layout 의 <Head> 를 그대로 옮겨 책 화면과 함께 쓴다.
 const SeoHead = (props: SeoHeadProps) => {
-    const { title, description, image } = props;
+    const { title, description, image, jsonLd } = props;
     const router = useRouter();
     const isDarkMode = useDarkMode();
     const language = useRecoilValue(languageState);
@@ -32,56 +57,68 @@ const SeoHead = (props: SeoHeadProps) => {
     const pageDescription =
         description != undefined ? description : defaultDescription;
 
-    const googleAnalyticsScript = `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-
-        gtag('config', 'UA-174985234-1');
-    `;
+    // 없는 주소(404)는 대표 주소를 적지 않는다
+    const isNotFound = router.pathname === "/404";
+    const url = isNotFound ? undefined : canonicalOf(router.asPath);
+    const ogImage = absoluteImage(image);
 
     return (
-        <Head>
-            <title>{pageTitle}</title>
-            <meta name="description" content={pageDescription} />
-            <meta property="og:title" content={pageTitle} />
-            {router.pathname !== "/works" && (
-                <meta
-                    property="og:image"
-                    content={convertImgurUrlToDirectLink(
-                        image ? image : "1yMHIgjjWl4YKRpM9HPdta1YhAjqya6nD",
-                    )}
+        <>
+            <Head>
+                <title>{pageTitle}</title>
+                <meta name="description" content={pageDescription} />
+                {url && <link rel="canonical" href={url} />}
+                <meta property="og:type" content="website" />
+                {url && <meta property="og:url" content={url} />}
+                <meta property="og:title" content={pageTitle} />
+                <meta property="og:description" content={pageDescription} />
+                <meta property="og:image" content={ogImage} />
+                <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:title" content={pageTitle} />
+                <meta name="twitter:description" content={pageDescription} />
+                <meta name="twitter:image" content={ogImage} />
+                <meta name="theme-color" content={isDarkMode ? "#121211" : "#fdfcf9"} />
+                <link rel="icon" href="/favicon.ico" sizes="48x48" />
+                <link
+                    rel="apple-touch-icon"
+                    sizes="180x180"
+                    href="/favicon/apple-touch-icon.png"
                 />
-            )}
-            <meta property="og:description" content={pageDescription} />
-            <meta name="theme-color" content={isDarkMode ? "#121211" : "#fdfcf9"} />
-            <link rel="icon" href="/favicon.ico" sizes="48x48" />
-            <link
-                rel="apple-touch-icon"
-                sizes="180x180"
-                href="/favicon/apple-touch-icon.png"
+                <link
+                    rel="icon"
+                    type="image/png"
+                    sizes="32x32"
+                    href="/favicon/favicon-32x32.png"
+                />
+                <link
+                    rel="icon"
+                    type="image/png"
+                    sizes="16x16"
+                    href="/favicon/favicon-16x16.png"
+                />
+                <link rel="manifest" href="/favicon/site.webmanifest" />
+                <meta name="msapplication-TileColor" content="#fdfcf9" />
+                {jsonLd && (
+                    <script
+                        type="application/ld+json"
+                        // `<` 를 이스케이프해 글 안의 </script> 가 태그를 끊지 않게 한다
+                        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+                    />
+                )}
+            </Head>
+            {/* 방문 통계(GA4) — 화면이 뜬 뒤에 불러와 첫 표시를 막지 않는다 */}
+            <Script
+                id="ga4-src"
+                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+                strategy="afterInteractive"
             />
-            <link
-                rel="icon"
-                type="image/png"
-                sizes="32x32"
-                href="/favicon/favicon-32x32.png"
-            />
-            <link
-                rel="icon"
-                type="image/png"
-                sizes="16x16"
-                href="/favicon/favicon-16x16.png"
-            />
-            <link rel="manifest" href="/favicon/site.webmanifest" />
-            <meta name="msapplication-TileColor" content="#fdfcf9" />
-
-            <script dangerouslySetInnerHTML={{ __html: googleAnalyticsScript }} />
-            <script
-                async
-                src="https://www.googletagmanager.com/gtag/js?id=UA-174985234-1"
-            />
-        </Head>
+            <Script id="ga4-init" strategy="afterInteractive">
+                {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+            </Script>
+        </>
     );
 };
 
