@@ -1239,11 +1239,12 @@
                     }
                 },
                 {
-                    "url": "/img/works/kuru-mart-landing-mobile.webp",
+                    "url": "/img/works/kuru-mart-company-pc.webp",
+                    "fullSize": true,
                     "caption": {
-                        "ko": "랜딩 페이지 — 서비스 소개(모바일)",
-                        "en": "Landing page — service overview (mobile)",
-                        "jp": "ランディングページ — サービス紹介（モバイル）"
+                        "ko": "랜딩 페이지 — 회사 소개 메인",
+                        "en": "Landing page — company page",
+                        "jp": "ランディングページ — 会社概要トップ"
                     }
                 },
                 {
