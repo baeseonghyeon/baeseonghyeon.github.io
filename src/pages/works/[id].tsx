@@ -12,10 +12,20 @@ type LangText = Partial<Record<Language, string>>;
 interface WorkDetailProps extends BookStaticProps {
     work: { id: string; title?: LangText; content?: LangText; image?: string };
 }
+// 검색 설명: 줄바꿈 없이, 길면 문장 끝(없으면 띄어쓰기)에서 자른다. 영어는 글자 폭이 좁아 더 길게
+const cut = (v: string, max: number) => {
+    const s = v.replace(/\s+/g, " ").trim();
+    if (s.length <= max) return s;
+    const head = s.slice(0, max);
+    const end = Math.max(head.lastIndexOf(". "), head.lastIndexOf("。"));
+    if (end > max * 0.4) return head.slice(0, end + 1);
+    const space = head.lastIndexOf(" ");
+    return (space > max * 0.6 ? head.slice(0, space) : head) + "…";
+};
 const summary = (text?: LangText) =>
     text &&
     (Object.fromEntries(
-        Object.entries(text).map(([k, v]) => [k, v && v.length > 80 ? v.substring(0, 80).trimEnd() + "..." : v]),
+        Object.entries(text).map(([k, v]) => [k, v && cut(v, k === Language.en ? 155 : 90)]),
     ) as LangText);
 
 // 작업물 상세 = 책의 그 작업물 쪽을 펼친 상태 (주소·OG 정보는 빌드 때 만든다)

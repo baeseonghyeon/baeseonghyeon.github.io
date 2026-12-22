@@ -242,7 +242,10 @@ $lamp-hatch: false;
     }
     // 연락처 쪽지는 읽혀야 하니 그림자 위로
     .obj--note {
-        z-index: 2;
+        z-index: 6; // 등불 그늘(.lamp, 5)보다 위
+    }
+    .readingOff {
+        color: #ddd !important;
     }
     .obj:focus-visible {
         outline-color: #ddd;
@@ -1059,6 +1062,17 @@ $lamp-hatch: false;
 }
 .leaf--fwd .face::after {
     animation: turn-shade-fwd var(--turn-dur) ease-in-out var(--turn-delay) both;
+}
+// 여러 장을 한꺼번에 넘길 때 스쳐 가는 빈 장은 움직이는 그늘 대신 고정 음영을 종이에 바로 그린다 —
+// 움직이는 그늘은 장마다 그림 층이 하나씩 더 생겨 메모리를 크게 먹었다
+.leaf--fwd.leaf--blank .face::after {
+    animation: none;
+}
+.leaf--fwd.leaf--blank .face--front {
+    background-image: linear-gradient(to right, rgba(34, 34, 34, 0.2), rgba(34, 34, 34, 0.07) 60%, rgba(34, 34, 34, 0.14));
+}
+.leaf--fwd.leaf--blank .face--back {
+    background-image: linear-gradient(to left, rgba(34, 34, 34, 0.2), rgba(34, 34, 34, 0.05) 60%, rgba(34, 34, 34, 0.12));
 }
 // 되넘길 때(덮을 때)는 그늘을 드리우지 않는다 — 표지 전체가 회색으로 짙게 덮여 보였다
 .leaf--back .face::after {
@@ -2284,7 +2298,7 @@ $lamp-hatch: false;
     display: block;
     margin: 0 auto;
     writing-mode: vertical-rl;
-    text-orientation: mixed;
+    text-orientation: upright; // 영어 머리글자가 옆으로 눕지 않게
     white-space: nowrap;
     line-height: 1;
     letter-spacing: 0.02em;
@@ -2497,9 +2511,20 @@ $lamp-hatch: false;
 }
 // 모바일은 아래 쪽 넘김 줄(앞 쪽·쪽 번호·다음 쪽)을 두지 않는다 — 그 자리에 물건이 걸친다
 @include book-mobile {
+    // 화면에서만 숨긴다 — 화면 읽기 기능으로는 앞·다음 쪽 단추를 쓸 수 있게
     .stage--mobile ~ .nav,
     .desk .nav {
-        display: none;
+        display: block;
+        position: absolute;
+        left: 0;
+        right: auto;
+        bottom: 0;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
     }
 }
 // 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
@@ -2593,7 +2618,7 @@ $lamp-hatch: false;
     .obj--pen {
         --rot: 28deg;
         width: calc(340 * var(--u));
-        left: calc(var(--L) - 360 * var(--u));
+        left: max(calc(-220 * var(--u)), calc(var(--L) - 360 * var(--u))); // 가로 태블릿에서 화면 밖으로 다 나가지 않게
         top: calc(var(--T) + 250 * var(--u));
     }
     // 쪽지는 연락처 글씨까지 함께 커지게 통째로 키운다(왼쪽 아래 모서리 기준)
@@ -2665,9 +2690,14 @@ $lamp-hatch: false;
             bottom: -150px;
         }
         .chat--pen {
-            left: calc(var(--R) - 330 * var(--u));
+            left: min(calc(var(--R) - 330 * var(--u)), calc(100% - 358px)); // 오른쪽이 잘리지 않게
             top: calc(var(--T) - 40 * var(--u));
         }
+    }
+    // 왼쪽 아래 쪽지와 「앞 쪽」 단추가 겹치지 않게 넘김 줄을 오른쪽으로
+    .nav {
+        justify-content: flex-end;
+        padding-right: 28px;
     }
 }
 
@@ -2701,4 +2731,15 @@ $lamp-hatch: false;
 .leaf--far > .mtab {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
+}
+
+// 기기에서 「동작 줄이기」를 켰으면 움직임을 없앤다
+@media (prefers-reduced-motion: reduce) {
+    .desk,
+    .desk * {
+        animation-duration: 0.01s !important;
+        animation-delay: 0s !important;
+        transition-duration: 0.01s !important;
+        transition-delay: 0s !important;
+    }
 }

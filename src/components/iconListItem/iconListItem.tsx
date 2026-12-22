@@ -24,7 +24,7 @@ const IconListItem = (props: IconListItemProps) => {
     // listIconHandler를 useCallback으로 메모이제이션
     const listIconHandler = useCallback((name?: string) => {
         switch (name) {
-            case "Github":
+            case "GitHub":
                 return <FontAwesomeIcon icon={faGithub} />;
             case "LinkedIn":
                 return <FontAwesomeIcon icon={faLinkedin} />;
