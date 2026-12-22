@@ -2,9 +2,9 @@
     "text": [
         {
             "common": "bae-seonghyeon",
-            "ko": "테크리드·프로덕트 엔지니어. 웹·앱·서버를 직접 만들고 기획부터 운영·비용까지 책임지며, 지금은 일본 음식점을 위한 식자재 발주 서비스를 이끌고 있습니다.",
-            "en": "Tech Lead & Product Engineer. I build web, apps and servers and own everything from planning to operations and cost — currently leading a food-ordering platform for restaurants in Japan.",
-            "jp": "テックリード／プロダクトエンジニア。Web・アプリ・サーバーを自ら作り、企画から運用・コストまで一貫して担っています。現在は飲食店向け食材発注サービスをリードしています。"
+            "ko": "테크리드·프로덕트 엔지니어. 웹·앱·서버를 직접 만들고 기획부터 운영·비용까지 책임집니다.",
+            "en": "Tech Lead & Product Engineer. I build web, apps and servers and own everything from planning to operations and cost.",
+            "jp": "テックリード／プロダクトエンジニア。Web・アプリ・サーバーを自ら作り、企画から運用・コストまで一貫して担っています。"
         },
         {
             "common": "cover-subtitle",
@@ -20,9 +20,9 @@
         },
         {
             "common": "location",
-            "ko": "도쿄에서 살며 일하고 있습니다.",
-            "en": "Based in Tokyo.",
-            "jp": "東京在住。"
+            "ko": "지금은 일본 음식점을 위한 식자재 발주 서비스를 이끌고 있으며, 도쿄에서 살며 일하고 있습니다.",
+            "en": "Currently leading a food-ordering platform for restaurants in Japan. Based in Tokyo.",
+            "jp": "現在は飲食店向け食材発注サービスをリードしています。東京在住。"
         },
         {
             "sort": 10,
