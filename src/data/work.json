@@ -33,10 +33,6 @@
             },
             "link": [
                 {
-                    "type": "Website",
-                    "url": "http://sahmyook.likelion.org/"
-                },
-                {
                     "type": "GitHub",
                     "url": "https://github.com/baeseonghyeon/likelion_syu_website"
                 }
@@ -94,12 +90,7 @@
                 "en": "Built a library visit campaign site that drew 200 participants in one month.\nImplemented the participation system, real-time tracking and an admin dashboard.",
                 "jp": "図書館の来館イベントサイトを開発し、1か月で200名が参加しました。\nユーザー参加システム、リアルタイム照会、管理者ダッシュボードを実装しました。"
             },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "http://syulib.suedumi.com/bbs/event.php"
-                }
-            ],
+            "link": null,
             "thumbUrl": "https://imgur.com/Za8c1HJ",
             "image": [
                 {
@@ -152,9 +143,9 @@
                 }
             },
             "description": {
-                "ko": "항만 자율주행 운반차량을 제어하는 웹 인터페이스를 개발했습니다.\nYAHAIT 팀과 협업하여 실시간 모니터링 및 제어 시스템을 구현했습니다.\n2019 스마트 해상물류 경진대회 수상 및 2,640만원 규모의 창업지원금을 확보했습니다.",
-                "en": "Developed a web interface for controlling autonomous transport vehicles in port operations.\nCollaborated with YAHAIT team to implement real-time monitoring and control system.\nWon award at 2019 Smart Port Logistics Contest and secured KRW 26.4M startup funding.",
-                "jp": "港湾自律走行運搬車両を制御するウェブインターフェースを開発しました。\nYAHAITチームと協業し、リアルタイムモニタリング及び制御システムを実装しました。\n2019スマート海上物流コンテスト受賞及び2,640万ウォン規模の創業支援金を確保しました。"
+                "ko": "항만 자율주행 운반차량을 제어하는 웹 인터페이스를 개발했습니다.\nYAHAIT 팀과 협업하여 실시간 모니터링 및 제어 시스템을 구현했습니다.\n2019 스마트 해상물류 경진대회에서 수상했고, 창업 지원사업에도 선정되어 2,640만원을 지원받았습니다.",
+                "en": "Developed a web interface for controlling autonomous transport vehicles in port operations.\nCollaborated with YAHAIT team to implement real-time monitoring and control system.\nWon an award at the 2019 smart maritime logistics contest and was also selected for a startup support program, receiving KRW 26.4M in funding.",
+                "jp": "港湾自律走行運搬車両を制御するウェブインターフェースを開発しました。\nYAHAITチームと協業し、リアルタイムモニタリング及び制御システムを実装しました。\n2019年のスマート海上物流コンテストで受賞し、創業支援事業にも選定されて2,640万ウォンの支援を受けました。"
             },
             "link": [
                 {
@@ -177,7 +168,7 @@
                         "en": "JoongAng Ilbo",
                         "jp": "中央日報"
                     },
-                    "url": "https://news.joins.com/article/23625842"
+                    "url": "https://www.joongang.co.kr/article/23625842"
                 }
             ],
             "thumbUrl": null,
@@ -377,39 +368,11 @@
                 }
             },
             "description": {
-                "ko": "화물차 매매 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\n딜러·셀러 매칭, Back Office, 실시간 채팅을 구현했습니다.\nApp Store와 Google Play에 정식 런칭했습니다.",
-                "en": "Developed the mobile apps and admin web for a commercial-truck marketplace.\nImplemented dealer/seller matching, back office, and real-time chat.\nOfficially launched on App Store and Google Play.",
-                "jp": "トラック売買プラットフォームのモバイルアプリと管理画面を開発しました。\nディーラー・セラーマッチング、バックオフィス、リアルタイムチャットを実装しました。\nApp StoreとGoogle Playに正式ローンチしました。"
+                "ko": "화물차 매매 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\n딜러·셀러 매칭, Back Office, 실시간 채팅을 구현했습니다.\nApp Store와 Google Play에 정식 런칭했습니다(현재 서비스 종료).",
+                "en": "Developed the mobile apps and admin web for a commercial-truck marketplace.\nImplemented dealer/seller matching, back office, and real-time chat.\nOfficially launched on App Store and Google Play (service since discontinued).",
+                "jp": "トラック売買プラットフォームのモバイルアプリと管理画面を開発しました。\nディーラー・セラーマッチング、バックオフィス、リアルタイムチャットを実装しました。\nApp StoreとGoogle Playに正式ローンチしました（現在はサービス終了）。"
             },
-            "link": [
-                {
-                    "type": "Google Play",
-                    "name": {
-                        "ko": "Google Play 딜러 앱",
-                        "en": "Google Play Dealer App",
-                        "jp": "Google Play ディーラーアプリ"
-                    },
-                    "url": "https://play.google.com/store/apps/details?id=net.dstruck.dieseltruckDealer"
-                },
-                {
-                    "type": "Google Play",
-                    "name": {
-                        "ko": "Google Play 셀러 앱",
-                        "en": "Google Play Seller App",
-                        "jp": "Google Play セラーアプリ"
-                    },
-                    "url": "https://play.google.com/store/apps/details?id=net.dstruck.dieseltruckSeller"
-                },
-                {
-                    "type": "App Store",
-                    "name": {
-                        "ko": "App Store 딜러 앱",
-                        "en": "App Store Dealer App",
-                        "jp": "App Store ディーラーアプリ"
-                    },
-                    "url": "https://apps.apple.com/ko/app/%EB%94%94%EC%A0%A4%ED%8A%B8%EB%9F%AD-%EB%94%9C%EB%9F%AC%EC%9A%A9/id1558957863"
-                }
-            ],
+            "link": null,
             "thumbUrl": "https://imgur.com/XG5lc1T",
             "image": [
                 {
@@ -471,20 +434,11 @@
                 }
             },
             "description": {
-                "ko": "클럽 커뮤니티 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\nnpm private package와 Storybook으로 UI 컴포넌트를 표준화했습니다.\nApp Store와 Google Play에 정식 런칭했습니다.",
-                "en": "Developed mobile app and admin web for a club community platform.\nStandardized UI components with npm private package and Storybook.\nOfficially launched on App Store and Google Play.",
-                "jp": "クラブコミュニティプラットフォームのモバイルアプリと管理者ウェブを開発しました。\nnpm privateパッケージとStorybookでUIコンポーネントを標準化しました。\nApp StoreとGoogle Playに正式ローンチしました。"
+                "ko": "클럽 커뮤니티 플랫폼의 모바일 앱과 관리자 웹을 개발했습니다.\nnpm private package와 Storybook으로 UI 컴포넌트를 표준화했습니다.\nApp Store와 Google Play에 정식 런칭했습니다(현재 서비스 종료).",
+                "en": "Developed mobile app and admin web for a club community platform.\nStandardized UI components with npm private package and Storybook.\nOfficially launched on App Store and Google Play (service since discontinued).",
+                "jp": "クラブコミュニティプラットフォームのモバイルアプリと管理者ウェブを開発しました。\nnpm privateパッケージとStorybookでUIコンポーネントを標準化しました。\nApp StoreとGoogle Playに正式ローンチしました（現在はサービス終了）。"
             },
-            "link": [
-                {
-                    "type": "Google Play",
-                    "url": "https://play.google.com/store/apps/details?id=com.wonitclient"
-                },
-                {
-                    "type": "App Store",
-                    "url": "https://apps.apple.com/ko/app/clubber/id1561355313"
-                }
-            ],
+            "link": null,
             "thumbUrl": "https://imgur.com/jeeiMAc",
             "image": [
                 {
@@ -536,12 +490,7 @@
                 "en": "Developed a quiz event website for KT Enterprise.\nImplemented identity verification and event participation features.\nAchieved 7,300 participants in two weeks.",
                 "jp": "KTエンタープライズのクイズイベントウェブサイトを開発しました。\n本人確認とイベント参加機能を実装しました。\n2週間で7,300名の参加を達成しました。"
             },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://ideaoven.kr/PROJECTS/?q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&bmode=view&idx=8309038&t=board"
-                }
-            ],
+            "link": null,
             "thumbUrl": "17qWFUoWSJtMzN1sdSD_-Don0jKweUTTs",
             "image": [
                 {
@@ -632,24 +581,11 @@
                 }
             },
             "description": {
-                "ko": "3D 패션 커머스 메타버스 플랫폼을 풀스택으로 개발했습니다.\nFlutter XR 앱, React 웹 뷰(Babylon.js 3D), Next.js 랜딩 페이지를 구축했습니다.\n3개 패션 브랜드와 협업하며 App Store와 Google Play에 정식 런칭했습니다.",
-                "en": "Developed a full-stack 3D fashion commerce metaverse platform.\nBuilt Flutter XR app, React web view (Babylon.js 3D), and Next.js landing page.\nCollaborated with 3 fashion brands and officially launched on App Store and Google Play.",
-                "jp": "3Dファッションコマースメタバースプラットフォームをフルスタックで開発しました。\nFlutter XRアプリ、Reactウェブビュー（Babylon.js 3D）、Next.jsランディングページを構築しました。\n3つのファッションブランドと協業しApp StoreとGoogle Playに正式ローンチしました。"
+                "ko": "3D 패션 커머스 메타버스 플랫폼을 풀스택으로 개발했습니다.\nFlutter XR 앱, React 웹 뷰(Babylon.js 3D), Next.js 랜딩 페이지를 구축했습니다.\n3개 패션 브랜드와 협업하며 App Store와 Google Play에 정식 런칭했습니다(현재 서비스 종료).",
+                "en": "Developed a full-stack 3D fashion commerce metaverse platform.\nBuilt Flutter XR app, React web view (Babylon.js 3D), and Next.js landing page.\nCollaborated with 3 fashion brands and officially launched on App Store and Google Play (service since discontinued).",
+                "jp": "3Dファッションコマースメタバースプラットフォームをフルスタックで開発しました。\nFlutter XRアプリ、Reactウェブビュー（Babylon.js 3D）、Next.jsランディングページを構築しました。\n3つのファッションブランドと協業しApp StoreとGoogle Playに正式ローンチしました（現在はサービス終了）。"
             },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://www.haffn.com/"
-                },
-                {
-                    "type": "Google Play",
-                    "url": "https://play.google.com/store/apps/details?id=com.oldrookiecorp.haffn"
-                },
-                {
-                    "type": "App Store",
-                    "url": "https://apps.apple.com/us/app/haffn/id1588212092"
-                }
-            ],
+            "link": null,
             "image": [
                 {
                     "url": "https://imgur.com/Xda5lbq",
@@ -739,24 +675,11 @@
                 }
             },
             "description": {
-                "ko": "L2E 메타버스의 Unity 게임과 React Native 앱을 개발했습니다.\nUnity와 React Native를 통합한 하이브리드 구조를 구축했습니다.\nApp Store와 Google Play에 런칭하고 성능을 최적화했습니다.",
-                "en": "Developed Unity game and React Native app for an L2E metaverse.\nBuilt a hybrid architecture integrating Unity and React Native.\nLaunched on App Store and Google Play with performance optimization.",
-                "jp": "L2EメタバースのUnityゲームとReact Nativeアプリを開発しました。\nUnityとReact Nativeを統合したハイブリッド構造を構築しました。\nApp StoreとGoogle Playにローンチしパフォーマンスを最適化しました。"
+                "ko": "L2E 메타버스의 Unity 게임과 React Native 앱을 개발했습니다.\nUnity와 React Native를 통합한 하이브리드 구조를 구축했습니다.\nApp Store와 Google Play에 런칭하고 성능을 최적화했습니다(현재 서비스 종료).",
+                "en": "Developed Unity game and React Native app for an L2E metaverse.\nBuilt a hybrid architecture integrating Unity and React Native.\nLaunched on App Store and Google Play with performance optimization (service since discontinued).",
+                "jp": "L2EメタバースのUnityゲームとReact Nativeアプリを開発しました。\nUnityとReact Nativeを統合したハイブリッド構造を構築しました。\nApp StoreとGoogle Playにローンチしパフォーマンスを最適化しました（現在はサービス終了）。"
             },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://www.nextera.land/"
-                },
-                {
-                    "type": "Google Play",
-                    "url": "https://play.google.com/store/apps/details?id=com.nexterarnclient"
-                },
-                {
-                    "type": "App Store",
-                    "url": "https://apps.apple.com/ko/app/nextera/id1613060117"
-                }
-            ],
+            "link": null,
             "video": [
                 {
                     "url": "https://www.youtube.com/embed/Niwzj6IQJOc",
@@ -856,12 +779,7 @@
                 "en": "Developed and operated NFT marketplace 'NAEMO', including Beta 2.0, creator, and back office services.\nLed new feature development, UI enhancement, SEO/performance optimization, and in-house package development.\nAchieved 100% increase in new sign-ups during beta and a Lighthouse SEO score of 100.",
                 "jp": "NFT取引プラットフォーム「NAEMOマーケット」のベータ2.0、クリエイター、バックオフィスサービスを開発・運営しました。\n新機能開発、UI改善、SEO・パフォーマンス最適化、内部パッケージ化を主導しました。\nベータ期間に新規加入者100%増加、Lighthouse SEO 100点達成などの成果を上げました。"
             },
-            "link": [
-                {
-                    "type": "Website",
-                    "url": "https://naemo.io/"
-                }
-            ],
+            "link": null,
             "thumbUrl": "https://imgur.com/BMrQFF2",
             "image": [
                 {
