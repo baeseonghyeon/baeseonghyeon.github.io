@@ -1154,8 +1154,22 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         <div className={cn("base", "base--l")} style={leftSide} />
                         <div className={cn("base", "base--r")}>
                             {renderPage(pages.length - 1)}
+                            {(() => {
+                                const tab = tabFor(last);
+                                return tab ? (
+                                    <a
+                                        href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                        className={cn("tab", cur === last && "tab--on")}
+                                        style={{ top: tab.top, ...tabDepth(last - cur) }}
+                                        onClick={(e) => followInBook(e, () => goTo(last))}
+                                    >
+                                        <TabLabel tab={tab} compact={tabVis < 24} />
+                                    </a>
+                                ) : null;
+                            })()}
                         </div>
                         {Array.from({ length: leafCount }, (_, i) => {
+                            const tab = tabFor(i);
                             return (
                                 <div key={i} className={leafClass(i)} style={leafStyle(i)}>
                                     {/* 앞판지: 표지 장과 함께 넘어가 펼치면 왼쪽 판지가 된다(앞·뒤에서 각각 쪽 뒤에 깔림) */}
@@ -1178,43 +1192,36 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                         {i !== 0 && <div className={cn("shade", "shade--r")} />}
                                         {/* 넘길 수 있는 쪽 바깥 가장자리: 옅은 빗금으로 「여기를 누르면 넘어간다」 */}
                                         {i === cur && <div className={cn("turnHint", i === 0 && "turnHint--cover")} aria-hidden />}
+                                        {tab && (
+                                            <a
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                                className={cn("tab", cur === i && "tab--on")}
+                                                style={{ top: tab.top, ...tabDepth(i - cur) }}
+                                                onClick={(e) => followInBook(e, () => goTo(i))}
+                                            >
+                                                <TabLabel tab={tab} compact={tabVis < 24} />
+                                            </a>
+                                        )}
                                     </div>
                                     <div className={cn("face", "face--back")}>
                                         {renderPage(i * 2 + 1)}
                                         <div className={cn("shade", "shade--l")} />
                                         {/* 왼쪽(앞 쪽으로 되넘기는) 가장자리 — 올리면 옅은 빗금 */}
                                         {i === cur - 1 && <div className={cn("turnHint", "turnHint--l", i === 0 && "turnHint--coverL")} aria-hidden />}
+                                        {tab && (
+                                            <a
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                                className={cn("tab", "tab--l")}
+                                                style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
+                                                onClick={(e) => followInBook(e, () => goTo(i))}
+                                            >
+                                                <TabLabel tab={tab} compact={tabVis < 24} />
+                                            </a>
+                                        )}
                                     </div>
                                 </div>
                             );
                         })}
-                        {/* 색인 탭(갈피)은 장에 붙이지 않고 맨 위 층에 둔다 — 장에 붙이면 아래 장의 탭이 위 장 종이 밑으로 들어가
-                            가려졌다. 펼친 면 기준 오른쪽(아직 안 넘긴 장)·왼쪽(넘긴 장)에 나란히 놓고, 종이 안쪽으로 살짝 걸쳐 붙인 포스트잇처럼.
-                            넘기면 장이 내려앉을 즈음 반대쪽에 나타난다 */}
-                        <div className={cn("tabLayer", cur === 0 && "tabLayer--closed")} style={{ zIndex: 1000 }}>
-                            {tabs.map((tb, n) => {
-                                const s = tb.spread;
-                                const onLeft = s < cur;
-                                const d = onLeft ? cur - 1 - s : s - cur;
-                                const k = turnOrder(s);
-                                return (
-                                    <a
-                                        key={`${onLeft ? "l" : "r"}-${s}`}
-                                        href={hrefOfRoute(pages[tb.page]?.route ?? "/")}
-                                        className={cn("tab", onLeft && "tab--l", s === cur && "tab--on")}
-                                        style={{
-                                            top: tabTop(n),
-                                            ...tabDepth(d),
-                                            zIndex: 100 - d,
-                                            animationDelay: `${k >= 0 ? k * step + dur * 0.55 : 0}s`,
-                                        }}
-                                        onClick={(e) => followInBook(e, () => goTo(s))}
-                                    >
-                                        <TabLabel tab={tb} compact={tabVis < 24} />
-                                    </a>
-                                );
-                            })}
-                        </div>
                     </div>
                 </div>
             )}
