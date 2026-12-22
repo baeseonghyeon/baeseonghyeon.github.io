@@ -52,11 +52,20 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
                 el.removeAttribute("data-more");
                 return;
             }
+            // 데스크톱 작업 설명은 단으로 흘러 넘치면 옆 단(이어지는 쪽)으로 간다 — 조금 넘치는 글만 13.5px 까지 줄여
+            // 한 쪽에 담고, 그래도 넘치면 이어지는 쪽으로(book.tsx 가 단 수를 잰다). 상자 안 스크롤은 없다
+            const flow = skipMobile ? el.closest<HTMLElement>("[data-work-flow]") : null;
+            const over = () => (flow ? flow.scrollWidth > flow.clientWidth + 1 : el.scrollHeight > el.clientHeight + 1);
+            const floor = flow ? Math.max(min, 13.5) : min;
             let size = base;
             el.style.fontSize = `${size}px`;
-            while (el.scrollHeight > el.clientHeight + 1 && size > min) {
+            while (over() && size > floor) {
                 size -= 0.5;
                 el.style.fontSize = `${size}px`;
+            }
+            if (flow) {
+                el.removeAttribute("data-more");
+                return;
             }
             more();
         };
@@ -109,8 +118,9 @@ const VideoPlate = ({ url, title, isNear, isShown, language }: { url: string; ti
 };
 
 // 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
-const Flow = ({ part, pageIndex, children }: { part: number; pageIndex: number; children: React.ReactNode }) => (
-    <div className={cn("flow")} data-flow={pageIndex} data-part={part} style={{ ["--part" as string]: part } as React.CSSProperties}>
+// 작업 설명(workId)은 데스크톱에서도 단으로 흘려 이어지는 쪽 수를 잰다(data-work-flow)
+const Flow = ({ part, pageIndex, workId, children }: { part: number; pageIndex: number; workId?: string; children: React.ReactNode }) => (
+    <div className={cn("flow")} data-flow={pageIndex} data-work-flow={workId} data-part={part} style={{ ["--part" as string]: part } as React.CSSProperties}>
         {children}
     </div>
 );
@@ -306,7 +316,7 @@ const BookPageContent = (props: Props) => {
                 .filter(Boolean);
             return (
                 <div className={cn("pg", "pg--workText", "pg--flow")}>
-                    <Flow part={part} pageIndex={self}>
+                    <Flow part={part} pageIndex={self} workId={page.workId}>
                     {/* 머리 = 프로젝트 이름(큰 제목) + 기간·분류 */}
                     <div className={cn("work__head")}>
                         <h2 className={cn("work__name")}>{L(work.title)}</h2>

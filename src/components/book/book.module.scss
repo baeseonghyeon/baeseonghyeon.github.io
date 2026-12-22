@@ -139,6 +139,65 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 
 /* 다크 모드 = 불 꺼진 책상: 바탕·나무 결은 어둡게, 종이는 밝게 */
+// 다크 모드 독서등 빛 — 두 가지를 남겨 둔다(아래 .lamp 첫 칸에서 하나를 고른다)
+// 또렷한 경계(지금 쓰는 것): 책 위에만 빛, 경계에서 회색 두 단계로 딱 끊긴다
+// --lamp-k: 크게 보기(안경)로 책이 커진 배율 — 빛도 같은 만큼 커진다
+$lamp-shape: ellipse calc(58vmax * var(--lamp-k, 1)) calc(48vmax * var(--lamp-k, 1)) at var(--lamp-x, 50%) 50%; // 책 한가운데로(40% 면 빛이 책 위로 떠 책 아래가 잘렸다)
+$lamp-sharp: radial-gradient($lamp-shape, rgba(255, 226, 170, 0.06) 0 52%, rgba(0, 0, 0, 0.28) 52% 70%, rgba(0, 0, 0, 0.52) 70%);
+// 흐린 경계(2026-12-22 앞 버전): 경계를 3% 풀어 번지게
+$lamp-soft: radial-gradient(
+    ellipse 60vmax max(48vmax, 90vh) at var(--lamp-x, 50%) 46%,
+    rgba(255, 226, 170, 0.06) 0 54%,
+    rgba(0, 0, 0, 0.28) 57% 72%,
+    rgba(0, 0, 0, 0.52) 75%
+);
+// 그늘 위 빗금(2026-12-22 시험, 글·갈피 위로 선이 지나가 껐다): true 면 빛에서 멀수록 간격이 반씩 좁아지는 빗금 세 겹
+// (18 → 9 → 4.5px, 고리마다 하나씩이라 빗금끼리 겹치지 않는다)
+$lamp-hatch: false;
+// 동판화식 독서등: 위에서 내려온 빛이 책 위에 경계가 또렷한 타원으로 떨어지고, 그 밖은 회색 두 단계로 끊겨 어두워진다.
+// 책·물건은 덮고, 머리말·쪽 넘김·쪽지·창(z 10↑)은 그 위. 카메라(.cam)와 같은 transform 을 받아 도판 확대 때 빛도 같이 커진다
+.lamp {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    transform-origin: 0 0; // .cam 과 같은 기준점
+    transition: transform 0.55s $ease;
+    // 확대·이동해도 화면 가장자리가 비지 않도록 그늘 칸은 화면보다 크게(사방 같은 만큼 — 빛 중심은 그대로)
+    i {
+        position: absolute;
+        inset: -150vmax;
+        display: none;
+    }
+    i:nth-child(1) {
+        display: block;
+        background: $lamp-sharp;
+    }
+    @if $lamp-hatch {
+        i {
+            display: block;
+        }
+        i:nth-child(2) {
+            background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 18px);
+            -webkit-mask-image: radial-gradient($lamp-shape, transparent 0 52%, #000 52% 66%, transparent 66%);
+            mask-image: radial-gradient($lamp-shape, transparent 0 52%, #000 52% 66%, transparent 66%);
+        }
+        i:nth-child(3) {
+            background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 9px);
+            -webkit-mask-image: radial-gradient($lamp-shape, transparent 0 66%, #000 66% 80%, transparent 80%);
+            mask-image: radial-gradient($lamp-shape, transparent 0 66%, #000 66% 80%, transparent 80%);
+        }
+        i:nth-child(4) {
+            background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 4.5px);
+            -webkit-mask-image: radial-gradient($lamp-shape, transparent 0 80%, #000 80%);
+            mask-image: radial-gradient($lamp-shape, transparent 0 80%, #000 80%);
+        }
+    }
+}
+:global(.dark-theme) .lamp {
+    display: block;
+}
 // 다크 모드 = 불 끈 방의 스탠드: 책 가운데로 둥근 빛이 떨어지고 바깥은 어둠
 :global(.dark-theme) .desk {
     --lamp: var(--lamp-x, 50%) 55%;
@@ -153,22 +212,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         -webkit-mask-image: radial-gradient(circle at var(--lamp), #000 0, rgba(0, 0, 0, 0.7) 30vmax, transparent 60vmax);
         mask-image: radial-gradient(circle at var(--lamp), #000 0, rgba(0, 0, 0, 0.7) 30vmax, transparent 60vmax);
     }
-    // 동판화식 독서등: 위에서 내려온 빛이 책 위에 경계가 또렷한 타원으로 떨어지고,
-    // 그 밖은 번지지 않고 회색 두 단계로 끊겨 어두워진다. 책·물건은 덮고, 머리말·쪽 넘김·쪽지·창(z 10↑)은 그 위
-    &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 5;
-        pointer-events: none;
-        // 빛 타원은 책이 다 들어오게 세로로 넉넉히, 경계는 살짝 풀어 — 책 아래를 날카롭게 가로질러 표지·갈피가 반쯤 잘려 보였다
-        background: radial-gradient(
-            ellipse 60vmax max(48vmax, 90vh) at var(--lamp-x, 50%) 46%,
-            rgba(255, 226, 170, 0.06) 0 54%,
-            rgba(0, 0, 0, 0.28) 57% 72%,
-            rgba(0, 0, 0, 0.52) 75%
-        );
-    }
+    // 독서등 빛·그늘은 .lamp 가 맡는다(위)
     // 빛을 받은 책: 종이 둘레로 은은한 반사
     // (모바일은 쪽이 아니라 판지 둘레로 — 쪽에 걸면 판지 안쪽에 회색 테가 생긴다)
     .stage:not(.stage--mobile) .frame {
@@ -640,6 +684,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 // 위치·크기는 book.tsx 가 정수 픽셀로 넣는다(transform 으로 옮기거나 키우면 글씨가 번진다)
 .stage {
     position: absolute;
+    // 배율이 바뀌는 한 번의 그리기 동안 책 안 전환을 끈다(book.tsx rescaled)
+    &--rescale,
+    &--rescale * {
+        transition: none !important;
+    }
     width: $pw * 2;
     height: $ph;
     perspective: 2600px;
@@ -1015,11 +1064,12 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .tab {
     --shift: calc(min(var(--d, 0), 40) * var(--k, 0.9px)); // 덮인 책은 쪽 옆면이 숨으니 조금만
     position: absolute;
-    // 바깥 끝은 그대로 두고 안쪽만 종이 안으로 --in 만큼 늘린다 — 펼친 장의 탭만 종이 위에 걸쳐 보이고,
-    // 아래 장의 탭은 늘어난 부분이 위 장 종이에 덮여 가려진다
+    // 원래 자리에서 안쪽으로만 --in 만큼 늘린다 — 펼친 장의 탭만 종이 위에 걸쳐 보이고, 아래 장의 탭은 늘어난 부분이
+    // 위 장 종이에 덮여 가려진다. 글자는 앞당겨 늘어난 폭을 쓴다.
+    // (탭 뿌리를 종이 끝까지 늘리면 깊이만큼 밀려 나는 계단이 사라져 하지 않는다 — 2026-12-22)
     --in: 12px;
     right: calc(-#{$tab-w} - var(--shift));
-    width: calc(#{$tab-w} + var(--shift) + var(--in));
+    width: calc(#{$tab-w} + var(--in));
     height: 30px;
     background: color-mix(in srgb, var(--tab-bg, #fff), #c9c9c9 calc(min(var(--d, 0), 12) * 1.6%)) !important;
     border: 1px solid $ink !important;
@@ -1028,7 +1078,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     font-family: $serif;
     font-size: 11px;
     text-align: left;
-    padding: calc(30px - var(--vis, 30px)) 0 0 calc(16px + var(--shift) + var(--in)) !important; // 글자 자리는 그대로
+    padding: calc(30px - var(--vis, 30px)) 0 0 calc(10px + min(var(--d, 0) * 100px, var(--in))) !important; // 펼친 장 탭(--d 0)은 종이 위 부분까지 글자 자리로
     color: $ink !important;
     display: flex;
     flex-direction: column;
@@ -1037,7 +1087,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     transition: width 0.15s, margin 0.15s, right 0.6s $ease, left 0.6s $ease;
     // 호버: 옆으로 밀려 나와 판지와 사이가 뜨지 않게, 붙은 쪽은 그대로 두고 종이가 바깥으로 4px 더 나온다
     &:hover {
-        width: calc(#{$tab-w} + var(--shift) + var(--in) + 4px);
+        width: calc(#{$tab-w} + var(--in) + 4px);
         margin-right: -4px;
     }
     &--on {
@@ -1047,13 +1097,15 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     // 왼쪽 더미는 아래쪽 장(뒤에 넘긴 장)이 위에 놓인다 — 보이는 부분은 위쪽, 그림자는 위로
     &--l {
+        // 왼쪽(넘긴 장) 탭은 종이 안으로 들이지 않는다 — 넘긴 장 위로 겹쳐 보일 쪽이 아니다
+        --in: 0px;
         right: auto;
         left: calc(-#{$tab-w} - var(--shift));
         border-left: 1px solid $ink !important;
         border-right: 0 !important;
         box-shadow: 0 -2px 3px rgba(0, 0, 0, 0.13);
         text-align: right;
-        padding: 0 calc(16px + var(--shift) + var(--in)) calc(30px - var(--vis, 30px)) 0 !important;
+        padding: 0 calc(10px + min(var(--d, 0) * 100px, var(--in))) calc(30px - var(--vis, 30px)) 0 !important;
         &:hover {
             margin-right: 0;
             margin-left: -4px;
@@ -1956,6 +2008,41 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     line-height: 1.4;
 }
 
+/* ---------- 작업 설명 쪽 나누기(데스크톱) ----------
+   글을 단(column)으로 흘려, 넘치는 글은 옆 단 = 이어지는 쪽(같은 펼침면 오른쪽 쪽)에서 보인다(book.tsx 가 단 수를 재서 쪽을 끼운다).
+   쪽 안 스크롤은 없다 */
+.stage:not(.stage--mobile) .pg--workText.pg--flow {
+    display: block;
+    overflow: hidden;
+    overflow: clip;
+    .flow {
+        display: block;
+        height: 100%;
+        column-count: 1;
+        column-gap: 96px; // 쪽 좌우 여백(48+48) — 옆 단이 쪽 밖에서 시작한다
+        column-fill: auto;
+        transform: translateX(calc(var(--part, 0) * (-100% - 96px)));
+    }
+    .work__head {
+        break-inside: avoid;
+        break-after: avoid;
+    }
+    .work__body {
+        display: block;
+        overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
+        p + p {
+            margin-top: 0.55em;
+        }
+        p {
+            break-inside: auto;
+            orphans: 2;
+            widows: 2;
+        }
+    }
+}
+
 /* ---------- 글 쪽 나누기(모바일) ----------
    데스크톱은 쪽 배치(flex) 그대로. 모바일은 글을 단(column)으로 흘려, 넘치는 글이 옆 단으로 이어지면
    그 단을 다음 쪽(조각 --part)으로 보여 준다 — 쪽 안 스크롤 없이 책처럼 다음 쪽에서 이어 읽는다 */
@@ -2091,6 +2178,20 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 .head,
 .nav {
     transition: opacity 0.3s $ease;
+}
+// 크게 보기(안경): 책이 머리말 바로 아래까지 차므로 머리말을 줄인다 — 작업 제목·넘기기 안내는 숨기고(자리는 둔다),
+// 이름·다크/언어 버튼은 흐리게 두었다가 올리면 또렷하게
+.desk--reading .head {
+    opacity: 0.45;
+    &:hover,
+    &:focus-within {
+        opacity: 1;
+    }
+    .head__bar,
+    .head__section,
+    .head__hint {
+        visibility: hidden;
+    }
 }
 .desk--zoom {
     cursor: zoom-out;
