@@ -47,6 +47,7 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
         const fit = () => {
             if (skipMobile && window.matchMedia("(max-width: 767px)").matches) {
                 el.style.fontSize = "";
+                el.removeAttribute("data-more");
                 return;
             }
             let size = base;
@@ -55,11 +56,18 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
                 size -= 0.5;
                 el.style.fontSize = `${size}px`;
             }
+            more();
         };
+        // 가장 작게 줄여도 넘치면(긴 작업 설명) 상자 안에서 위아래로 밀어 읽는다 — 아래에 글이 더 있는 동안만 끝자락을 흐린다
+        const more = () => el.toggleAttribute("data-more", el.scrollHeight - el.clientHeight - el.scrollTop > 2);
         fit();
         document.fonts?.ready.then(fit);
         window.addEventListener("resize", fit);
-        return () => window.removeEventListener("resize", fit);
+        el.addEventListener("scroll", more, { passive: true });
+        return () => {
+            window.removeEventListener("resize", fit);
+            el.removeEventListener("scroll", more);
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps);
     return ref;
