@@ -742,7 +742,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     position: absolute;
     top: 0;
     height: $ph;
-    border: 1px solid rgba(34, 34, 34, 0.22); // 쪽 외곽선은 연하게 — 판지·그늘로 이미 경계가 보인다
+    border: 1px solid rgba(34, 34, 34, 0.22); // 쪽 외곽선은 연하게 — 판지·그늘로 이미 경계가 보인다 (색인 탭 층 1000 은 이 위)
     box-sizing: border-box;
     pointer-events: none;
     z-index: 999;
@@ -1006,6 +1006,33 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     &--l {
         background: linear-gradient(to left, rgba(0, 0, 0, 0.07), transparent 46px);
+    }
+}
+
+/* 색인 탭 층: 펼친 두 쪽과 같은 자리·크기, 맨 위 */
+.tabLayer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: $pw * 2;
+    height: $ph;
+    pointer-events: none;
+    // 안쪽 끝은 모두 종이 안쪽으로 12px 걸치고, 바깥 끝은 깊을수록(몇 장 아래인지) 조금씩 밀려 뒤로 빠져 보인다
+    .tab {
+        --in: 12px;
+        animation: tab-in 0.25s ease both;
+        &:hover {
+            z-index: 200 !important;
+        }
+    }
+    // 덮인 책: 표지 위로는 걸치지 않는다(속지에서 나온 탭이라)
+    &--closed .tab {
+        --in: 0px;
+    }
+}
+@keyframes tab-in {
+    from {
+        opacity: 0;
     }
 }
 
