@@ -25,6 +25,10 @@ jobs:
             - name: 의존성 설치
               run: yarn install --immutable
 
+            # 사이트맵·robots 는 배포 때마다 작업물 목록(src/data/work.json)으로 새로 만든다 — 작업물을 더하거나 지워도 낡지 않게
+            - name: 사이트맵 생성
+              run: node scripts/generate-sitemap.js
+
             - name: 빌드 및 정적 파일 생성
               run: yarn build && npx next export
               env:
