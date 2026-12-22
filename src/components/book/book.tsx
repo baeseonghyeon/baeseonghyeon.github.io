@@ -38,7 +38,7 @@ const pen = Nanum_Pen_Script({
 // 책 크기(디자인 기준값). 화면에 맞춰 통째로 줄인다.
 const PW = 540;
 const PH = 700;
-const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
+const TAB_W = 95; // 탭 폭(종이 가장자리부터) — scss $tab-w 와 같게
 const MOBILE_MAX = 767;
 const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
@@ -134,8 +134,22 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const grab = useRef<{ x: number; y: number; t: number; dir: 1 | -1 | 0; moved: boolean; p: number } | null>(null);
     const [drag, setDrag] = useState<{ leaf: number; angle: number } | null>(null);
     const [peek, setPeek] = useState<"next" | "prev" | null>(null);
+    // 가장자리에서 마우스가 막 벗어난 동안 — 열릴 때와 같은 빠르기로 내려앉게 한다(숨쉬기 곡선 1.5초를 타지 않게)
+    const [unpeek, setUnpeek] = useState(false);
+    const prevPeek = useRef(peek);
+    useEffect(() => {
+        const was = prevPeek.current;
+        prevPeek.current = peek;
+        if (!was || peek) return setUnpeek(false);
+        setUnpeek(true);
+        const t = setTimeout(() => setUnpeek(false), 600);
+        return () => clearTimeout(t);
+    }, [peek]);
     // 넘김 안내: 한동안 손대지 않으면 지금 장 귀퉁이를 한 번 들었다 내려놓는다(넘길 수 있다는 표시) — 두 번 넘기고 나면 그만
     const [nudge, setNudge] = useState(false);
+    // 숨쉬기로 들렸던 적이 있는지(내려앉는 빠르기를 고를 때)
+    const nudgeSeen = useRef(false);
+    if (nudge) nudgeSeen.current = true;
     const turns = useRef(0);
 
     // 최신 내용은 Firestore 에서 — 처음 데이터와 다를 때만 바꾼다. 못 읽으면 처음 데이터를 그대로 둔다
@@ -235,6 +249,31 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         landing.current = { at, route: pages[p].route };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
+
+    // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
+    // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
+    const [boot, setBoot] = useState<"hide" | "in" | "done">("hide");
+    useEffect(() => {
+        if (boot !== "hide") return;
+        let alive = true;
+        const show = () => alive && setBoot("in");
+        const late = window.setTimeout(show, 2500);
+        // 처음 데이터는 빌드 때 들어오지만, 화면 종류(모바일 여부)가 상태에 반영돼 주소의 쪽으로 펼친 뒤에 드러낸다
+        if (works.length > 0 && (window.innerWidth <= MOBILE_MAX) === isMobile)
+            Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() =>
+                // 모바일은 글 쪽 나눔을 80ms 뒤에 재서 자리를 다시 잡으므로 조금 더 기다린다
+                window.setTimeout(() => requestAnimationFrame(show), 160),
+            );
+        return () => {
+            alive = false;
+            window.clearTimeout(late);
+        };
+    }, [boot, works.length, isMobile]);
+    useEffect(() => {
+        if (boot !== "in") return;
+        const t = window.setTimeout(() => setBoot("done"), 1400);
+        return () => window.clearTimeout(t);
+    }, [boot]);
 
     useEffect(() => {
         if (prevMobile.current === isMobile) return;
@@ -369,18 +408,38 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         setZoom(null);
     }, [view, pos.cur, isMobile]);
 
-    // 넘김 안내 — 쪽에 3.5초 머무르면 한 번. 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다
+    // 넘김 안내 — 쪽에 머무는 동안 귀퉁이가 천천히 들렸다 내려가기를 두 번 한다(숨쉬기).
+    // 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다. 가장자리에 올리면(peek) 더 크게 열린다
     useEffect(() => {
-        if (turns.current >= 2 || pos.cur >= last || zoom || card || reading || drag) return;
-        const up = window.setTimeout(() => setNudge(true), 3500);
-        const down = window.setTimeout(() => setNudge(false), 3500 + 650);
+        if (pos.cur >= last || zoom || card || reading || drag) return;
+        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+        // 모바일은 한 번만(처음 넘기기 전, 들었다 내려놓기 1회) — 들린 동안 쪽 안 스크롤이 먹지 않을 수 있다(3D 로 놓임)
+        if (isMobile) {
+            if (turns.current >= 1) return;
+            const up = window.setTimeout(() => setNudge(true), 1600);
+            const down = window.setTimeout(() => setNudge(false), 1600 + 1600);
+            return () => {
+                window.clearTimeout(up);
+                window.clearTimeout(down);
+                setNudge(false);
+            };
+        }
+        // PC 는 두 번 넘기면 넘기는 법을 안 것으로 보고 멈춘다(읽는 동안 옆에서 계속 들썩이지 않게)
+        if (turns.current >= 2) return;
+        // 한 쪽에 머무는 동안 두 번만 — 열었다(1.4초 머묾) 닫고, 여유를 둔 뒤 한 번 더
+        const plan: [number, boolean][] = [
+            [2000, true],
+            [3400, false],
+            [6400, true],
+            [7800, false],
+        ];
+        const ids = plan.map(([at, on]) => window.setTimeout(() => setNudge(on), at));
         return () => {
-            window.clearTimeout(up);
-            window.clearTimeout(down);
+            ids.forEach((id) => window.clearTimeout(id));
             setNudge(false);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pos.cur, last, zoom, card, reading, !!drag]);
+    }, [pos.cur, last, zoom, card, reading, !!drag, isMobile]);
 
     const deskDown = useRef(false);
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
@@ -443,10 +502,15 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const lift = !drag && (((peek === "next" || nudge) && i === cur) || (peek === "prev" && i === cur - 1));
         if (lift)
             return {
-                // 넘김 안내는 마우스 올림보다 조금 더 크게, 천천히 든다
-                ...coverTurn(i, flipped ? -174 : nudge && peek !== "next" ? (isMobile ? -14 : -12) : -6),
+                // 숨쉬기도 가장자리에 올렸을 때만큼 연다(작게 열면 눈에 띄지 않는다) — 숨쉬기는 조금 천천히
+                ...coverTurn(i, flipped ? -174 : isMobile ? -14 : -20),
                 zIndex: flipped ? i + 1 : 2 * leafCount - i,
-                transition: `transform ${nudge ? 0.4 : 0.25}s cubic-bezier(.3,.08,.2,1)`,
+                // 내려앉을 땐 열릴 때보다 조금 더 천천히(급하게 닫혀 보이지 않게)
+                transition: peek
+                    ? "transform .3s cubic-bezier(.3,.08,.2,1)"
+                    : unpeek
+                      ? "transform .55s cubic-bezier(.35,.1,.25,1)"
+                      : "transform .9s ease-in-out",
             };
         // 모바일에서 지금 펼친 장은 넘기지 않는 동안 3D 를 풀어 둔다 — 3D 로 놓인 장 안은
         // 모바일 브라우저(특히 iOS Safari)에서 손가락 스크롤이 먹지 않는다
@@ -458,7 +522,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 겹침 순서는 장이 한가운데(90°)를 지나는 순간에 바꾼다. 이 곡선은 시간의 30% 에 90° 를 지난다 —
             // 절반(50%)에 바꾸면 뒤로 넘길 때 장이 오른쪽 더미 밑에 숨었다가 툭 튀어나온다
             // 넘기지 않는 장(가장자리에서 살짝 들렸다 내려앉는 장 포함)은 짧게
-            transition: `transform ${k < 0 ? 0.25 : dur}s cubic-bezier(.3,.08,.2,1) ${delay}s, z-index 0s linear ${
+            // 들렸던 장이 내려앉을 땐 서두르지 않게 — 가장자리에서 벗어난 직후는 조금 느긋하게, 숨쉬기는 열릴 때처럼 천천히
+            transition: `transform ${
+                k >= 0
+                    ? `${dur}s cubic-bezier(.3,.08,.2,1)`
+                    : unpeek
+                      ? ".55s cubic-bezier(.35,.1,.25,1)"
+                      : i === cur && nudgeSeen.current
+                        ? ".9s ease-in-out"
+                        : ".25s cubic-bezier(.3,.08,.2,1)"
+            } ${delay}s, z-index 0s linear ${
                 k < 0 ? 0 : delay + dur * TURN_CROSS
             }s`,
             // 넘어가는 동안 종이에 드리우는 그늘(scss 의 turn 애니메이션이 씀)
@@ -864,7 +937,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card")}
+            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
@@ -1027,7 +1100,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
                                 {renderPage(mp.i, mp.part, k)}
                                 {renderMTab(k)}
-                                {k === cur && <div className={cn("turnHint")} aria-hidden />}
+                                {k === cur && <div className={cn("turnHint", k === 0 && "turnHint--cover")} aria-hidden />}
                             </div>
                             <div className={cn("face", "face--back", "face--blank")} />
                         </div>
@@ -1036,7 +1109,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             ) : (
                 <div
                     ref={stageRef}
-                    className={cn("stage", drag && "stage--drag", peek && "stage--peek")}
+                    className={cn("stage", drag && "stage--drag", peek && "stage--peek", peek && `stage--peek-${peek}`)}
                     {...handDrag}
                     style={stageBox}
                 >
@@ -1044,9 +1117,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         className={cn("book")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
-                            // 덮을 땐 제자리에서 다 덮은 뒤 가운데로 옮긴다(옮기면서 덮으면 표지가 미끄러지며 닫혀 어색했다). 펼칠 땐 옮기면서 펼친다
+                            // 덮을 땐 표지가 거의 닫힐 무렵(70%)부터 가운데로 옮기기 시작해 닫힘에 이어 자연스럽게 자리에 온다.
+                            // 깊은 쪽에서 덮으면 장들이 차례로 넘어오고 표지는 맨 마지막이라, 표지 장이 출발하는 때((from-1)×step)부터 잰다
+                            // (동시에 옮기면 미끄러지며 닫히고, 다 덮은 뒤 옮기면 두 동작으로 끊겨 보였다). 펼칠 땐 옮기면서 펼친다
                             transition: closing
-                                ? `transform .5s cubic-bezier(.3,.08,.2,1) ${dur}s`
+                                ? `transform .6s ease-in-out ${(from - 1) * step + dur * 0.7}s`
                                 : `transform ${dur}s cubic-bezier(.3,.08,.2,1)`,
                         }}
                     >
@@ -1063,7 +1138,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
                         <div className={cn("frame")} style={{ left: 0, width: PW, ...leftSide }} />
                         <div className={cn("spine")} style={leftSide} />
-                        <div className={cn("edge")} style={{ left: -edgeL, width: edgeL }} />
+                        {/* 왼쪽 쪽 두께도 왼쪽 판지처럼 장이 내려앉은 뒤에 나타난다(펼치는 중 책 바깥에 선이 먼저 생겨 보였다) */}
+                        <div
+                            className={cn("edge")}
+                            style={{ left: -edgeL, width: edgeL, opacity: leftSide.opacity, transition: `${leftSide.transition}, width .6s, left .6s` }}
+                        />
                         <div
                             className={cn("edge", cur === 0 && "edge--hidden")}
                             style={{ left: PW * 2, width: edgeR }}
@@ -1108,7 +1187,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                         {/* 책등 그늘은 속지에만 — 표지(천 판지)에 깔면 쪽 높이에서 끊겨 보인다 */}
                                         {i !== 0 && <div className={cn("shade", "shade--r")} />}
                                         {/* 넘길 수 있는 쪽 바깥 가장자리: 옅은 빗금으로 「여기를 누르면 넘어간다」 */}
-                                        {i === cur && <div className={cn("turnHint")} aria-hidden />}
+                                        {i === cur && <div className={cn("turnHint", i === 0 && "turnHint--cover")} aria-hidden />}
                                         {tab && (
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
@@ -1123,6 +1202,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                     <div className={cn("face", "face--back")}>
                                         {renderPage(i * 2 + 1)}
                                         <div className={cn("shade", "shade--l")} />
+                                        {/* 왼쪽(앞 쪽으로 되넘기는) 가장자리 — 올리면 옅은 빗금 */}
+                                        {i === cur - 1 && <div className={cn("turnHint", "turnHint--l", i === 0 && "turnHint--coverL")} aria-hidden />}
                                         {tab && (
                                             <a
                                                 href={hrefOfRoute(pages[tab.page]?.route ?? "/")}

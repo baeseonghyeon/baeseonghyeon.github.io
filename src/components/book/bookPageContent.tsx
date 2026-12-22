@@ -138,7 +138,8 @@ const BookPageContent = (props: Props) => {
 
     switch (page.kind) {
         case "cover": {
-            const lead = profileText("bae-seonghyeon");
+            // 표지는 책 부제목처럼 짧게 — 긴 소개 문장은 소개 쪽 첫 줄에 그대로 둔다
+            const lead = profileText("cover-subtitle") ?? profileText("bae-seonghyeon");
             return (
                 <div className={cn("pg", "pg--cover")}>
                     <div className={cn("cover__rule")} aria-hidden />
