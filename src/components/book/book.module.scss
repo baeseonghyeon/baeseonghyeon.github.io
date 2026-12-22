@@ -2122,16 +2122,15 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     pointer-events: none;
 }
 
-// 붙인 플래그: 지금 장 탭도 다른 탭과 같은 모양(글자 끝맞춤·윗선 있음) — 색만 다르다
+// 쪽 끝에서 내려오는 플래그: 윗변은 쪽 아래 선이 맡는다(탭 윗선을 따로 그으면 두 줄). 지금 장 탭도 같은 모양 — 색만 다르다
 .stage--mobile .mtab {
-    border-top: 1px solid $ink !important;
+    border-top: 0 !important;
 }
 .stage--mobile .mtab--on {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     padding: 0 0 3px !important;
-    border-top-color: $blue !important;
 }
 
 // 모바일: 왼쪽에 엿보이는 넘긴 쪽 — 누르면 앞 쪽으로(묶음 .mLeft 는 손가락을 통과시키니 이 조각만 받는다)
@@ -2172,15 +2171,9 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 // 키 작은 모바일: 앞 쪽·다음 쪽 글자를 빼고 쪽 번호만 맨 아래 작게 — 그 위 줄(SHORT_ROW, book.tsx)에 물건을 작게
 .desk--short {
+    // 이동 단추가 없으면 쪽 번호도 아래에 둘 필요가 없다(쪽 안 쪽 번호·갈피로 충분)
     .nav {
-        bottom: 2px;
-        justify-content: center;
-        button {
-            display: none;
-        }
-    }
-    .nav__folio {
-        font-size: 11px;
+        display: none;
     }
     // 줄이 낮아 물건을 줄 높이에 맞추고, 커피잔은 화면 안쪽으로
     .objs--mobile .obj--mug {
