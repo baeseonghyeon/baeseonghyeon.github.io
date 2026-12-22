@@ -2228,3 +2228,38 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         width: calc(var(--m-h) * 0.15);
     }
 }
+
+// 넘길 수 있는 쪽의 바깥 가장자리 띠 — 옅은 빗금으로 누르는 자리를 알린다. 가장자리에 올리면 조금 진해진다
+.turnHint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 18px;
+    pointer-events: none;
+    z-index: 3;
+    background: repeating-linear-gradient(135deg, rgba(34, 34, 34, 0.16) 0 1px, transparent 1px 5px);
+    -webkit-mask-image: linear-gradient(to left, #000, transparent);
+    mask-image: linear-gradient(to left, #000, transparent);
+    // 숨 쉬듯 나타났다 사라지기를 되풀이해 눈길을 끈다 — 가장자리에 올리면 진하게 멈춘다
+    animation: turnHint 2.8s ease-in-out infinite;
+}
+@keyframes turnHint {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+.stage--peek .turnHint {
+    animation: none;
+    opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .turnHint {
+        animation: none;
+        opacity: 0.8;
+    }
+}
