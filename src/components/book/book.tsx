@@ -498,10 +498,43 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
             : d > 0
             ? 27 + tabJitter(tb.n) - Math.min(3, Math.floor(d / 12)) // 깊을수록 조금 짧게(아래 장일수록 위 장에 가려진다)
             : 17 + tabJitter(tb.n) / 2; // 넘긴 장 탭은 짧게
+        const slot = (mobileSize.w - 12) / Math.max(1, mTabs.length);
+        const tw = Math.min(22, slot - 2);
         return {
             height: hang,
+            width: tw,
+            left: Math.round(5 + tb.n * slot + (slot - tw) / 2),
+            top: `calc(100% + ${MOBILE_SQ - 2}px)`,
             ["--d" as string]: on ? 0 : Math.abs(d),
         } as React.CSSProperties;
+    };
+    // 갈피 탭은 그 장 첫 쪽(장)에 붙어 함께 넘어간다 — 넘긴 장의 탭은 왼쪽(화면 밖)으로 따라간다
+    const renderMTab = (k: number) => {
+        if (!isMobile || !mobileRow.tabs) return null;
+        const tb = mTabs.find((x) => x.at === k);
+        if (!tb) return null;
+        return (
+            <button
+                type="button"
+                className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
+                style={mTabStyle(tb)}
+                onClick={() => goTo(tb.at)}
+                aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
+                aria-current={tb.n === mTabOn ? "page" : undefined}
+            >
+                {/* 지금 장 탭은 이름 전체. 나머지는 실제 갈피처럼 끝(바깥으로 나온 쪽)에 적은 연도 두 자리만 —
+                    좁은 탭에서 이름 첫머리가 글자 중간에 잘리지 않게. 연도가 없는 장(차례·경력·연락)은 첫 글자 */}
+                <span className={cn("mtab__text")}>
+                    {tb.n === mTabOn ? (
+                        `${tb.label}${tb.sub ? ` · ${tb.sub}` : ""}`
+                    ) : tb.sub && /\d{4}/.test(tb.sub) ? (
+                        <span className={cn("mtab__yr")}>{tb.sub.match(/\d{4}/)![0].slice(2)}</span>
+                    ) : (
+                        Array.from(tb.label)[0]
+                    )}
+                </span>
+            </button>
+        );
     };
     // 화면에 적는 쪽 번호: 모바일은 나눈 조각까지 센 번호
     const numOf = useCallback((p: number) => (isMobile ? mIndexOf(p) : p), [isMobile, mIndexOf]);
@@ -878,41 +911,6 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         className={cn("edge", "edge--mobile", cur === 0 && "edge--hidden")}
                         style={{ left: mStageLeft + mobileSize.w, width: mEdgeR, top: Math.round(mobileRow.top) + 2, height: mobileSize.h - 4 }}
                     />
-                    {/* 갈피 탭: 책 아래 가장자리에 세로쓰기로(물건 줄이 없는 크게 보기·작은 화면에선 접는다) */}
-                    {mobileRow.tabs && mTabs.length > 0 && (
-                        <div
-                            className={cn("mtabs")}
-                            style={{
-                                left: mStageLeft + 6,
-                                width: mobileSize.w - 12,
-                                top: Math.round(mobileRow.top) + mobileSize.h + MOBILE_SQ - 1,
-                            }}
-                        >
-                            {mTabs.map((tb) => (
-                                <button
-                                    key={tb.page}
-                                    type="button"
-                                    className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
-                                    style={mTabStyle(tb)}
-                                    onClick={() => goTo(tb.at)}
-                                    aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
-                                    aria-current={tb.n === mTabOn ? "page" : undefined}
-                                >
-                                    {/* 지금 장 탭은 이름 전체. 나머지는 실제 갈피처럼 끝(바깥으로 나온 쪽)에 적은 연도 두 자리만 —
-                                        좁은 탭에서 이름 첫머리가 글자 중간에 잘리지 않게. 연도가 없는 장(차례·경력·연락)은 첫 글자 */}
-                                    <span className={cn("mtab__text")}>
-                                        {tb.n === mTabOn ? (
-                                            `${tb.label}${tb.sub ? ` · ${tb.sub}` : ""}`
-                                        ) : tb.sub && /\d{4}/.test(tb.sub) ? (
-                                            <span className={cn("mtab__yr")}>{tb.sub.match(/\d{4}/)![0].slice(2)}</span>
-                                        ) : (
-                                            Array.from(tb.label)[0]
-                                        )}
-                                    </span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
                 </>
             )}
             {isMobile ? (
@@ -926,7 +924,12 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         {(() => {
                             const k = mpages.length - 1;
                             const mp = mpages[k];
-                            return mp ? renderPage(mp.i, mp.part, k) : null;
+                            return mp ? (
+                                <>
+                                    {renderPage(mp.i, mp.part, k)}
+                                    {renderMTab(k)}
+                                </>
+                            ) : null;
                         })()}
                     </div>
                     {mpages.slice(0, -1).map((mp, k) => (
@@ -937,7 +940,10 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         >
                             {/* 표지 판지: 표지 쪽과 함께 넘어간다(판지만 남고 속 쪽만 열려 보이지 않게) */}
                             {k === 0 && <div className={cn("leafBoard", "leafBoard--front", "leafBoard--m")} aria-hidden />}
-                            <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>{renderPage(mp.i, mp.part, k)}</div>
+                            <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
+                                {renderPage(mp.i, mp.part, k)}
+                                {renderMTab(k)}
+                            </div>
                             <div className={cn("face", "face--back", "face--blank")} />
                         </div>
                     ))}
