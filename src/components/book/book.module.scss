@@ -2025,3 +2025,54 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         bottom: auto;
     }
 }
+
+// 작업 설명 쪽(모바일): 글씨를 줄이지 않고 넘치는 문단은 다음 쪽으로
+@include book-mobile {
+    .stage--mobile .flow {
+        > .work__body {
+            margin-top: 0;
+        }
+        .work__body {
+            flex: none;
+            min-height: 0;
+            overflow: visible;
+            display: block;
+            > * + * {
+                margin-top: 0.55em;
+            }
+        }
+        .work__head {
+            break-inside: avoid;
+        }
+    }
+}
+
+// 이어지는 쪽의 난외 표제 — 왼쪽 아래, 쪽 번호와 같은 줄에 작게
+.runFoot {
+    position: absolute;
+    left: 22px;
+    bottom: 18px;
+    max-width: calc(50% - 40px);
+    font-family: $serif;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: $gray;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// 물건 카드가 열려 있으면 카드를 갈피 탭보다 위에(탭이 카드 글을 덮지 않게)
+.desk--card .objs--mobile {
+    z-index: 5;
+}
+.mtabs {
+    transition: opacity 0.2s $ease;
+}
+.desk--card .mtabs {
+    opacity: 0;
+    pointer-events: none;
+    * {
+        pointer-events: none;
+    }
+}

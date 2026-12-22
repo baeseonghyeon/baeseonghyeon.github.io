@@ -528,6 +528,23 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         {no}
                     </div>
                 )}
+                {/* 이어지는 쪽: 제목이 없으니 왼쪽 아래에 어느 장인지 작게(책의 난외 표제처럼) */}
+                {part > 0 && (
+                    <div className={cn("runFoot")}>
+                        {page.work
+                            ? `${getLocalizedText(page.work.title, language)} · ${page.work.info.date}`
+                            : t(
+                                  page.kind === "contents"
+                                      ? "contents"
+                                      : page.kind === "experience"
+                                      ? "experience"
+                                      : page.kind === "skills"
+                                      ? "skills"
+                                      : "about",
+                                  language,
+                              )}
+                    </div>
+                )}
             </>
         );
     };
@@ -732,7 +749,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", reading && "desk--reading")}
+            className={cn("desk", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", reading && "desk--reading", card && "desk--card")}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;

@@ -38,12 +38,17 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * 글이 쪽 안에 다 들어가도록 글자 크기를 조금씩 줄인다(언어마다 글 길이가 달라서).
  * 담는 상자는 높이가 정해져 있어야 하고, 안쪽 글 크기는 em 으로 잡는다.
  */
-const useFitText = (base: number, min: number, active: boolean, deps: unknown[]) => {
+// skipMobile: 모바일에서는 줄이지 않는다(넘치는 글은 다음 쪽으로 이어진다 — book.tsx 쪽 나누기)
+const useFitText = (base: number, min: number, active: boolean, deps: unknown[], skipMobile = false) => {
     const ref = useRef<HTMLDivElement>(null);
     useIsoLayoutEffect(() => {
         const el = ref.current;
         if (!el || !active) return; // 화면 근처 쪽만 맞춘다
         const fit = () => {
+            if (skipMobile && window.matchMedia("(max-width: 767px)").matches) {
+                el.style.fontSize = "";
+                return;
+            }
             let size = base;
             el.style.fontSize = `${size}px`;
             while (el.scrollHeight > el.clientHeight + 1 && size > min) {
@@ -108,7 +113,13 @@ const BookPageContent = (props: Props) => {
         profile?.list.find((x) => x.title.toLowerCase() === key.toLowerCase());
 
     // 쪽마다 길이가 바뀌는 글 상자 (작업 설명·표지 소개)
-    const fitRef = useFitText(page.kind === "cover" ? 14 : 15, 11.5, isNear, [page.key, language, profile, isNear]);
+    const fitRef = useFitText(
+        page.kind === "cover" ? 14 : 15,
+        11.5,
+        isNear,
+        [page.key, language, profile, isNear],
+        page.kind === "workLeft",
+    );
 
     switch (page.kind) {
         case "cover": {
@@ -278,7 +289,8 @@ const BookPageContent = (props: Props) => {
                 .map((x) => x.trim())
                 .filter(Boolean);
             return (
-                <div className={cn("pg", "pg--workText")}>
+                <div className={cn("pg", "pg--workText", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
                     {/* 머리 = 프로젝트 이름(큰 제목) + 기간·분류 */}
                     <div className={cn("work__head")}>
                         <h2 className={cn("work__name")}>{L(work.title)}</h2>
@@ -293,6 +305,7 @@ const BookPageContent = (props: Props) => {
                             <p key={i}>{line}</p>
                         ))}
                     </div>
+                    </Flow>
                 </div>
             );
         }
