@@ -914,7 +914,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                 left: mLeftPage - mEdgeL - MOBILE_SQ,
                                 top: Math.round(mobileRow.top) - MOBILE_SQ,
                                 width: mobileSize.w + mEdgeL + MOBILE_SQ + 3,
-                                height: mobileSize.h + MOBILE_SQ * 2,
+                                height: mobileSize.h + MOBILE_SQ, // 펼친 책: 아래는 쪽 끝에 맞춘다(갈피 사이로 판지 아래 선이 두 줄로 보였다)
                             }}
                         />
                         <div
@@ -935,7 +935,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                             left: mStageLeft,
                             top: Math.round(mobileRow.top) - MOBILE_SQ,
                             width: mobileSize.w + mEdgeR + MOBILE_SQ,
-                            height: mobileSize.h + MOBILE_SQ * 2,
+                            height: mobileSize.h + MOBILE_SQ * (cur > 0 ? 1 : 2), // 덮인 책만 아래로도 판지가 나온다
                         }}
                     />
                     <div
