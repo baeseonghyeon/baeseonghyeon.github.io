@@ -1031,7 +1031,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
             ) : (
                 <div
                     ref={stageRef}
-                    className={cn("stage", drag && "stage--drag", peek && "stage--peek")}
+                    className={cn("stage", drag && "stage--drag", peek && "stage--peek", peek && `stage--peek-${peek}`)}
                     {...handDrag}
                     style={stageBox}
                 >
@@ -1039,9 +1039,11 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         className={cn("book")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
-                            // 덮을 땐 제자리에서 다 덮은 뒤 가운데로 옮긴다(옮기면서 덮으면 표지가 미끄러지며 닫혀 어색했다). 펼칠 땐 옮기면서 펼친다
+                            // 덮을 땐 표지가 거의 닫힐 무렵(70%)부터 가운데로 옮기기 시작해 닫힘에 이어 자연스럽게 자리에 온다.
+                            // 깊은 쪽에서 덮으면 장들이 차례로 넘어오고 표지는 맨 마지막이라, 표지 장이 출발하는 때((from-1)×step)부터 잰다
+                            // (동시에 옮기면 미끄러지며 닫히고, 다 덮은 뒤 옮기면 두 동작으로 끊겨 보였다). 펼칠 땐 옮기면서 펼친다
                             transition: closing
-                                ? `transform .5s cubic-bezier(.3,.08,.2,1) ${dur}s`
+                                ? `transform .6s ease-in-out ${(from - 1) * step + dur * 0.7}s`
                                 : `transform ${dur}s cubic-bezier(.3,.08,.2,1)`,
                         }}
                     >
@@ -1058,7 +1060,11 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                         <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
                         <div className={cn("frame")} style={{ left: 0, width: PW, ...leftSide }} />
                         <div className={cn("spine")} style={leftSide} />
-                        <div className={cn("edge")} style={{ left: -edgeL, width: edgeL }} />
+                        {/* 왼쪽 쪽 두께도 왼쪽 판지처럼 장이 내려앉은 뒤에 나타난다(펼치는 중 책 바깥에 선이 먼저 생겨 보였다) */}
+                        <div
+                            className={cn("edge")}
+                            style={{ left: -edgeL, width: edgeL, opacity: leftSide.opacity, transition: `${leftSide.transition}, width .6s, left .6s` }}
+                        />
                         <div
                             className={cn("edge", cur === 0 && "edge--hidden")}
                             style={{ left: PW * 2, width: edgeR }}
@@ -1118,6 +1124,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                     <div className={cn("face", "face--back")}>
                                         {renderPage(i * 2 + 1)}
                                         <div className={cn("shade", "shade--l")} />
+                                        {/* 왼쪽(앞 쪽으로 되넘기는) 가장자리 — 올리면 옅은 빗금 */}
+                                        {i === cur - 1 && <div className={cn("turnHint", "turnHint--l", i === 0 && "turnHint--coverL")} aria-hidden />}
                                         {tab && (
                                             <button
                                                 type="button"
