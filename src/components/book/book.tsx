@@ -188,16 +188,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             setIsMobile(mobile);
             if (mobile) {
                 // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
-                // 자리가 모자라거나 크게 보기면 쪽을 화면 높이만큼 키운다
-                // 크게 보기는 세로만이 아니라 좌우도 화면 가까이까지 넓힌다
-                const w = reading ? Math.min(vw - 22, 560) : Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
+                // 자리가 모자라면 쪽을 화면 높이만큼 키운다.
+                // 크게 보기도 쪽 크기는 그대로다 — 종이를 키우면 글이 다시 흘러 쪽 수·구성이 달라졌다. 책째 확대만 한다(아래 mZoom)
+                const w = Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
                 const full = vh - 128;
                 // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
                 // 쪽 넘김 줄을 없앴으니(2026-12-22) 머리글(52) 아래부터 물건 줄(M_OBJ) 위까지를 책·갈피가 쓴다
                 const room = vh - 52 - M_OBJ;
                 const ideal = Math.min(Math.round(w * 1.75), room - M_TABS - 8); // 글이 많은 쪽도 담기게 세로로 넉넉히
-                const fits = !reading && ideal >= w * 1.2;
-                // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다(크게 보기만 접는다)
+                const fits = ideal >= w * 1.2;
+                // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다
                 // 크게 보기에서도 갈피 탭은 남긴다 — 지금 어느 쪽인지 보이게
                 const tabs = true;
                 // 키 작은 폰: 앞 쪽·다음 쪽 글자를 빼고(밀기·가장자리·왼쪽 조각·갈피로 넘긴다) 쪽 번호만 맨 아래 작게,
@@ -205,7 +205,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 const short = !fits && tabs;
                 const row = fits ? M_OBJ : short ? SHORT_ROW : 0;
                 const h = fits ? ideal : full - (tabs ? M_TABS : 0);
-                setMobileSize({ w, h });
+                setMobileSize((p) => (p.w === w && p.h === h ? p : { w, h })); // 같으면 그대로 — 크게 보기를 켤 때 쪽을 다시 재지 않는다
                 // 남는 높이는 머리글과 물건 줄 사이 가운데로 나눠 책을 내린다(갈피 아래에 빈 띠가 남지 않게)
                 const top = fits
                     ? 52 + Math.max(0, (room - h - M_TABS) / 2)
@@ -249,7 +249,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 데스크톱: 작업 설명이 몇 쪽에 걸치는지(잰 값, 작업 id → 쪽 수). 넘치면 이어지는 쪽을 끼운다(모바일은 아래 flowParts 로 따로 나눈다)
     const [deskParts, setDeskParts] = useState<Record<string, number>>({});
-    const pages: BookPage[] = useMemo(() => buildPages(works, isMobile ? undefined : deskParts), [works, isMobile, deskParts]);
+    const pages: BookPage[] = useMemo(() => buildPages(works, isMobile ? undefined : deskParts, isMobile), [works, isMobile, deskParts]);
     const pagesRef = useRef(pages);
     const spreadCount = Math.floor((pages.length + 1) / 2); // 데스크톱 펼침면 수
     // 모바일: 글 쪽마다 몇 조각으로 나눌지(잰 값), 조금만 넘쳐 간격을 좁혀 한 쪽에 담는 쪽
@@ -518,6 +518,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 모바일은 단순하게: 몇 장을 건너든 한 번에, 짧게
     const step = isMobile ? 0 : Math.min(0.12, 0.8 / dist);
     const dur = isMobile ? 0.5 : dist > 2 ? 0.5 : 0.95;
+    // 다 넘어가면 「넘기는 중」을 푼다 — 풀지 않으면 멀리 건너뛴 뒤 사이의 장 수십 장이 다음에 넘길 때까지
+    // 모두 그려진 채 남아, 이어서 크게 보기·다크 모드를 누르면 사파리가 메모리가 모자라 새로고침됐다
+    useEffect(() => {
+        if (cur === from) return;
+        const id = window.setTimeout(
+            () => setPos((p) => (p.cur === cur && p.from === from ? { cur, from: cur } : p)),
+            (step * (dist - 1) + dur) * 1000 + 150,
+        );
+        return () => window.clearTimeout(id);
+    }, [cur, from, step, dist, dur]);
     const turnOrder = (i: number) => {
         if (cur > from && i >= from && i < cur) return i - from;
         if (cur < from && i >= cur && i < from) return from - 1 - i;
@@ -603,6 +613,19 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const mEdgeR = cur === 0 ? 0 : edgeW(mpages.length - 1 - cur);
     const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
     const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
+    // 모바일 크게 보기: 쪽 나눔은 그대로 두고 책(판지·쪽·갈피)을 통째로 확대한다. 좌우는 쪽이 화면 끝 4px 까지,
+    // 아래는 「크게 보기 끄기」 단추(64px) 위까지 — 남는 높이는 가운데로
+    const mZoom = (() => {
+        if (!isMobile || !reading) return undefined;
+        const tabsH = mobileRow.tabs ? M_TABS : 0;
+        const room = view.h - 52 - 64;
+        const z = Math.max(1, Math.min(1.5, (view.w - 8) / mobileSize.w, room / (mobileSize.h + tabsH)));
+        const top = 52 + Math.max(0, (room - (mobileSize.h + tabsH) * z) / 2);
+        return {
+            transform: `translateY(${Math.round(top - mobileRow.top)}px) scale(${z})`,
+            transformOrigin: `50% ${Math.round(mobileRow.top)}px`,
+        };
+    })();
     const leftSide = {
         opacity: cur === 0 ? 0 : 1,
         // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
@@ -612,10 +635,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     };
     // 넘어가는 장: 방향마다 다른 이름이라 같은 장이 되돌아갈 때도 그늘이 다시 돈다
     // 여러 장을 촤르륵 넘길 땐 처음·마지막 장 사이의 장은 빈 종이로(깔끔하고 그릴 것도 줄어든다)
+    // 모바일은 몇 장을 건너든 겹쳐서 한 번에 넘어가 앞뒤 몇 장만 보인다 — 사이의 장은 넘기는 중에도 그리지 않는다
+    // (표지로 덮거나 갈피로 멀리 건너뛸 때 60장 가까이를 한꺼번에 그려 사파리가 새로고침됐다)
     const isFar = (i: number) =>
-        i !== 0 && turnOrder(i) < 0 && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2;
+        i !== 0 && (isMobile || turnOrder(i) < 0) && drag?.leaf !== i && Math.abs(i - cur) > 2 && Math.abs(i - from) > 2;
     const leafClass = (i: number) => {
-        const k = turnOrder(i);
+        const k = isFar(i) ? -1 : turnOrder(i);
         return cn(
             "leaf",
             i === 0 && !isMobile && "leaf--cover",
@@ -776,6 +801,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                       ? "experience"
                                       : page.kind === "skills"
                                       ? "skills"
+                                      : page.kind === "early"
+                                      ? "early"
                                       : "about",
                                   language,
                               )}
@@ -886,10 +913,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 parts[i] = n;
                 if (n === 2 && !tight[i]) {
                     const box = f.getBoundingClientRect();
+                    const k = box.width / w || 1; // 크게 보기로 확대한 배율 — 화면 좌표를 쪽 크기로 되돌려 잰다
                     let fill = 0;
                     f.querySelectorAll("*").forEach((el) => {
                         Array.from(el.getClientRects()).forEach((r) => {
-                            if (r.left >= box.left + w + gap / 2 && r.height > 0) fill = Math.max(fill, r.bottom - box.top);
+                            if ((r.left - box.left) / k >= w + gap / 2 && r.height > 0) fill = Math.max(fill, (r.bottom - box.top) / k);
                         });
                     });
                     if (fill > 0 && fill <= 64) nextTight[i] = true;
@@ -1158,12 +1186,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     </a>
                 </div>
             )}
-            {isMobile && (
-                // 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
-                // 펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
-                // 왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
-                // 판지 폭을 늘였다 줄이면 덮을 때 판지 끝이 화면을 가로질러 미끄러져 어색하다
-                <>
+            {isMobile ? (
+                <div style={mZoom}>
+                {/* 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
+                    펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
+                    왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
+                    판지 폭을 늘였다 줄이면 덮을 때 판지 끝이 화면을 가로질러 미끄러져 어색하다 */}
                     <div className={cn("mLeft")} style={leftSide} aria-hidden>
                         <div
                             className={cn("board", "board--mobile", "board--l")}
@@ -1199,9 +1227,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         className={cn("edge", "edge--mobile", cur === 0 && "edge--hidden")}
                         style={{ left: mStageLeft + mobileSize.w, width: mEdgeR, top: Math.round(mobileRow.top) + 2, height: mobileSize.h - 4 }}
                     />
-                </>
-            )}
-            {isMobile ? (
                 <div
                     ref={stageRef}
                     className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", (cur === 0 || coverTurning || drag?.leaf === 0) && "stage--cover", drag && "stage--drag", peek && "stage--peek")}
@@ -1238,6 +1263,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             {isFar(k) && renderMTab(k)}
                         </div>
                     ))}
+                </div>
                 </div>
             ) : (
                 <div
