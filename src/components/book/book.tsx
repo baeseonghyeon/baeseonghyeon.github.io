@@ -481,6 +481,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     }, [pos.cur, last, zoom, card, reading, !!drag, isMobile]);
 
     const deskDown = useRef(false);
+    const deskOverlay = useRef(false);
+    // 빈 책상: 책상·카메라 층 자체, 또는 모바일 물건 줄의 물건 사이 빈 곳(물건 줄 상자 자체가 눌린 경우)
+    const isDeskTarget = (target: EventTarget, desk: EventTarget) =>
+        target === desk || target === camRef.current || (target as Element).classList?.contains(cn("objs--mobile"));
     // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -1050,19 +1054,23 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
             // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
             onPointerDown={(e) => {
-                deskDown.current = e.target === e.currentTarget || e.target === camRef.current;
+                deskDown.current = isDeskTarget(e.target, e.currentTarget);
+                // 누를 때 카드·크게 보기가 열려 있었으면 그것만 닫는다 — 카드는 누르는 순간(deskObjects) 먼저 닫혀서 뗄 때는 이미 없다
+                deskOverlay.current = !!(card || reading);
             }}
             onClick={(e) => {
-                if (!deskDown.current || (e.target !== e.currentTarget && e.target !== camRef.current)) return;
+                if (!deskDown.current || !isDeskTarget(e.target, e.currentTarget)) return;
                 deskDown.current = false;
-                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다
-                const near = Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
+                // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다.
+                // 모바일은 책이 화면 폭을 거의 다 차지해 늘 가까운 셈이라 이 여유를 두지 않는다(갈피·쪽은 따로 눌린다)
+                const near = !isMobile && Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
                     const r = el.getBoundingClientRect();
                     const m = 48;
                     return r.width > 0 && Number(getComputedStyle(el).opacity) > 0 &&
                         e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
                 });
-                if (card || reading) {
+                if (card || reading || deskOverlay.current) {
+                    deskOverlay.current = false;
                     setCard(null);
                     setReading(false);
                     return;
