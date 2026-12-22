@@ -2446,6 +2446,15 @@ $lamp-hatch: false;
 .desk--zoom .stage--mobile .pg {
     overflow: hidden;
 }
+// 모바일: 넘어가는·끄는 장은 네 변 모두 쪽 아래 선과 같은 연한 선 — 멈춰 있을 땐 밑 종이 더미가 경계가 되지만
+// 들리면 흰 쪽 위 흰 장이라 위·왼쪽 경계가 사라졌다
+.stage--mobile .leaf--moving > .face {
+    outline: 1px solid rgba(34, 34, 34, 0.22);
+    outline-offset: -1px;
+}
+.stage--mobile .leaf--moving > .leafBoard ~ .face--front {
+    outline: none; // 표지 앞면은 판지가 가장자리
+}
 // 모바일 표지 장(판지 붙은 장)에는 쪽 아래 선을 긋지 않는다
 .stage--mobile .leafBoard ~ .face--front::before {
     display: none;
@@ -2657,11 +2666,14 @@ $lamp-hatch: false;
 
 // 지금 펼친 곳에서 먼 장은 그리지 않는다(갈피 탭만 남긴다) — 장마다 입체 층을 그려 두면
 // 사파리가 다크 모드 전환·확대 때 메모리가 모자라 새로고침됐다. 넘기는 장·들리는 장·그 밑 장은 그대로 그린다.
-// 갈피는 PC(.tab)·모바일(.mtab, 쪽 면 안에 붙어 있다) 둘 다 남긴다
+// 모바일 갈피(.mtab)는 먼 장에서 면 밖(장 바로 아래)에 그려 숨은 면이 층을 잡지 않게 한다(book.tsx)
 .leaf--far > .face {
     visibility: hidden;
 }
-.leaf--far .tab,
-.leaf--far .mtab {
+.leaf--far .tab {
     visibility: visible;
+}
+.leaf--far > .mtab {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
