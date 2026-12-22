@@ -483,41 +483,49 @@ $lamp-hatch: false;
     z-index: 3;
     left: 0;
     right: 0;
-    top: calc(var(--m-top) + var(--m-h) + 14px + var(--m-tabs, 0px)); // 책 판지·갈피 탭 아래로 여유를 두고
-    height: calc(var(--m-row) - 12px);
+    // 물건은 크게, 화면 아래 끝에 1/3쯤 걸쳐 책상 가장자리처럼 놓는다(쪽 넘김 줄은 없앴다 — 밀기·가장자리·갈피로 넘긴다).
+    // 누르면 그 물건이 위로 올라와 다 보이고 카드가 뜬다
+    top: auto;
+    bottom: 0;
+    height: 120px;
     .obj {
         inset: auto;
         scale: none;
         -webkit-tap-highlight-color: transparent;
+        translate: 0 34%;
+        transition: translate 0.35s cubic-bezier(0.3, 1.3, 0.5, 1);
         img {
             width: 100%;
         }
-        &:active img {
-            transform: translateY(2px);
+        // 누른 물건은 맨 위로 — 옆 물건(안경 등)에 가리지 않게
+        &:active,
+        &.is-open {
+            translate: 0 0;
+            z-index: 20;
         }
     }
     .obj--note {
-        left: 14px;
-        bottom: 8%;
-        width: min(25%, calc(var(--m-row) * 0.85));
+        left: -6px;
+        bottom: 0;
+        width: 30%;
         transform: rotate(-6deg);
     }
     .obj--pen {
-        left: 28%;
-        top: 4%;
-        width: min(28%, calc(var(--m-row) * 0.9));
+        left: 24%;
+        bottom: 6px;
+        width: 34%;
         transform: rotate(8deg);
     }
     .obj--glasses {
-        left: 55%;
-        top: 12%;
-        width: min(24%, calc(var(--m-row) * 0.85));
+        left: 52%;
+        bottom: 4px;
+        width: 30%;
         transform: rotate(-8deg);
     }
     .obj--mug {
-        right: -24px;
-        bottom: -12%;
-        width: min(32%, calc(var(--m-row) * 1.05));
+        right: -34px;
+        bottom: -8px;
+        width: 38%;
         transform: none;
         &.is-open {
             transform: rotate(-10deg);
@@ -2363,10 +2371,12 @@ $lamp-hatch: false;
     .nav {
         display: none;
     }
-    // 줄이 낮아 물건을 줄 높이에 맞추고, 커피잔은 화면 안쪽으로
-    .objs--mobile .obj--mug {
-        right: -8px;
-        bottom: -18%;
+}
+// 모바일은 아래 쪽 넘김 줄(앞 쪽·쪽 번호·다음 쪽)을 두지 않는다 — 그 자리에 물건이 걸친다
+@include book-mobile {
+    .stage--mobile ~ .nav,
+    .desk .nav {
+        display: none;
     }
 }
 // 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
