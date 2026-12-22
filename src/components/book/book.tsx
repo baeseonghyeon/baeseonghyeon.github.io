@@ -1002,6 +1002,7 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                             <div className={cn("face", "face--front", tight[mp.i] && "face--tight")}>
                                 {renderPage(mp.i, mp.part, k)}
                                 {renderMTab(k)}
+                                {k === cur && <div className={cn("turnHint")} aria-hidden />}
                             </div>
                             <div className={cn("face", "face--back", "face--blank")} />
                         </div>
@@ -1081,6 +1082,8 @@ const Book = ({ initialRoute, notFound = false }: BookProps) => {
                                         {renderPage(i * 2)}
                                         {/* 책등 그늘은 속지에만 — 표지(천 판지)에 깔면 쪽 높이에서 끊겨 보인다 */}
                                         {i !== 0 && <div className={cn("shade", "shade--r")} />}
+                                        {/* 넘길 수 있는 쪽 바깥 가장자리: 옅은 빗금으로 「여기를 누르면 넘어간다」 */}
+                                        {i === cur && <div className={cn("turnHint")} aria-hidden />}
                                         {tab && (
                                             <button
                                                 type="button"
