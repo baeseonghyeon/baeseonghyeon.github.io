@@ -86,6 +86,14 @@ const TEXT = {
     pen: { ko: "제가 쓴 글", en: "My writing", jp: "書いた記事" },
     glasses: { ko: "크게 보기", en: "Read larger", jp: "大きく表示" },
     glassesOff: { ko: "크게 보기 끄기", en: "Normal size", jp: "元の大きさ" },
+    // 도판을 눌러 그 자리로 다가가 볼 때 아래 여백 안내
+    zoomHint: {
+        ko: "← → 다른 도판 · Esc·누르면 원래대로",
+        en: "← → other figures · Esc or click to step back",
+        jp: "← → ほかの図版 · Esc・押すと元に戻る",
+    },
+    zoomHintMobile: { ko: "누르면 원래대로", en: "Tap to step back", jp: "押すと元に戻る" },
+    zoomIn: { ko: "가까이 보기", en: "Look closer", jp: "近くで見る" },
     role_Development: { ko: "개발", en: "Development", jp: "開発" },
     role_Planning: { ko: "기획", en: "Planning", jp: "企画" },
     role_Design: { ko: "디자인", en: "Design", jp: "デザイン" },

@@ -17,6 +17,12 @@ interface Props {
     // 화면 근처 쪽만 그림·영상을 불러온다
     isNear: boolean;
     onGo: (pageIndex: number) => void;
+    // 모바일: 한 쪽에 다 담기지 않는 글 쪽을 이어지는 쪽으로 나눌 때 몇 번째 조각인지(0부터)
+    part?: number;
+    // 화면에 적는 쪽 번호(모바일은 나눈 쪽까지 세어 번호가 달라진다)
+    num?: (pageIndex: number) => number;
+    // 도판을 누르면 그 자리로 다가가 본다
+    onZoom?: (el: HTMLElement) => void;
 }
 
 
@@ -32,12 +38,17 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
  * 글이 쪽 안에 다 들어가도록 글자 크기를 조금씩 줄인다(언어마다 글 길이가 달라서).
  * 담는 상자는 높이가 정해져 있어야 하고, 안쪽 글 크기는 em 으로 잡는다.
  */
-const useFitText = (base: number, min: number, active: boolean, deps: unknown[]) => {
+// skipMobile: 모바일에서는 줄이지 않는다(넘치는 글은 다음 쪽으로 이어진다 — book.tsx 쪽 나누기)
+const useFitText = (base: number, min: number, active: boolean, deps: unknown[], skipMobile = false) => {
     const ref = useRef<HTMLDivElement>(null);
     useIsoLayoutEffect(() => {
         const el = ref.current;
         if (!el || !active) return; // 화면 근처 쪽만 맞춘다
         const fit = () => {
+            if (skipMobile && window.matchMedia("(max-width: 767px)").matches) {
+                el.style.fontSize = "";
+                return;
+            }
             let size = base;
             el.style.fontSize = `${size}px`;
             while (el.scrollHeight > el.clientHeight + 1 && size > min) {
@@ -82,8 +93,17 @@ const VideoPlate = ({ url, title, isNear, language }: { url: string; title: stri
     );
 };
 
+// 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
+const Flow = ({ part, pageIndex, children }: { part: number; pageIndex: number; children: React.ReactNode }) => (
+    <div className={cn("flow")} data-flow={pageIndex} data-part={part} style={{ ["--part" as string]: part } as React.CSSProperties}>
+        {children}
+    </div>
+);
+
 const BookPageContent = (props: Props) => {
-    const { page, pages, profile, language, isNear, onGo } = props;
+    const { page, pages, profile, language, isNear, onGo, part = 0, onZoom } = props;
+    const num = props.num ?? ((i: number) => i);
+    const self = pages.indexOf(page);
     const L = (c: Parameters<typeof getLocalizedText>[0]) =>
         getLocalizedText(c, language);
     const indexOf = (key: string) => pages.findIndex((p) => p.key === key);
@@ -93,7 +113,13 @@ const BookPageContent = (props: Props) => {
         profile?.list.find((x) => x.title.toLowerCase() === key.toLowerCase());
 
     // 쪽마다 길이가 바뀌는 글 상자 (작업 설명·표지 소개)
-    const fitRef = useFitText(page.kind === "cover" ? 14 : 15, 11.5, isNear, [page.key, language, profile, isNear]);
+    const fitRef = useFitText(
+        page.kind === "cover" ? 14 : 15,
+        11.5,
+        isNear,
+        [page.key, language, profile, isNear],
+        page.kind === "workLeft",
+    );
 
     switch (page.kind) {
         case "cover": {
@@ -123,7 +149,8 @@ const BookPageContent = (props: Props) => {
                 .filter(({ p }) => p.kind === "workLeft");
             let lastYear = "";
             return (
-                <div className={cn("pg")}>
+                <div className={cn("pg", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
                     <h2 className={cn("pg__title")}>{t("contents", language)}</h2>
                     <div className={cn("pg__hint")}>
                         {t("contentsHint", language)}
@@ -142,7 +169,7 @@ const BookPageContent = (props: Props) => {
                                     </span>
                                     <span className={cn("leader")} />
                                     <span className={cn("toc__page")}>
-                                        {indexOf(k)}
+                                        {num(indexOf(k))}
                                     </span>
                                 </button>
                             ),
@@ -168,13 +195,14 @@ const BookPageContent = (props: Props) => {
                                         </span>
                                         <span className={cn("leader")} />
                                         <span className={cn("toc__page")}>
-                                            {i}
+                                            {num(i)}
                                         </span>
                                     </button>
                                 </Fragment>
                             );
                         })}
                     </div>
+                    </Flow>
                 </div>
             );
         }
@@ -183,10 +211,12 @@ const BookPageContent = (props: Props) => {
             const lead = profileText("bae-seonghyeon");
             const about = profileText("about");
             return (
-                <div className={cn("pg")}>
-                    <h2 className={cn("pg__title")}>{t("about", language)}</h2>
-                    {lead && <p className={cn("about__lead")}>{L(lead)}</p>}
-                    {about && <p className={cn("body")}>{L(about)}</p>}
+                <div className={cn("pg", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
+                        <h2 className={cn("pg__title")}>{t("about", language)}</h2>
+                        {lead && <p className={cn("about__lead")}>{L(lead)}</p>}
+                        {about && <p className={cn("body")}>{L(about)}</p>}
+                    </Flow>
                 </div>
             );
         }
@@ -194,7 +224,8 @@ const BookPageContent = (props: Props) => {
         case "experience": {
             const list = profileList("experience");
             return (
-                <div className={cn("pg")}>
+                <div className={cn("pg", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
                     <h2 className={cn("pg__title")}>
                         {t("experience", language)}
                     </h2>
@@ -221,6 +252,7 @@ const BookPageContent = (props: Props) => {
                             </div>
                         ))}
                     </div>
+                    </Flow>
                 </div>
             );
         }
@@ -230,18 +262,21 @@ const BookPageContent = (props: Props) => {
                 .map((k) => profileList(k))
                 .filter(Boolean);
             return (
-                <div className={cn("pg")}>
-                    <h2 className={cn("pg__title")}>{t("skills", language)}</h2>
-                    <dl className={cn("skills")}>
-                        {groups.flatMap((g) =>
-                            g!.listData.map((item, i) => (
-                                <Fragment key={`${g!.title}-${i}`}>
-                                    <dt>{L({ ...item.title, common: undefined })}</dt>
-                                    <dd>{item.title.common}</dd>
-                                </Fragment>
-                            )),
-                        )}
-                    </dl>
+                <div className={cn("pg", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
+                        <h2 className={cn("pg__title")}>{t("skills", language)}</h2>
+                        {/* 항목마다 묶어 둔다 — 모바일에서 다음 쪽으로 넘어갈 때 이름과 내용이 갈라지지 않게 */}
+                        <dl className={cn("skills")}>
+                            {groups.flatMap((g) =>
+                                g!.listData.map((item, i) => (
+                                    <div className={cn("skill")} key={`${g!.title}-${i}`}>
+                                        <dt>{L({ ...item.title, common: undefined })}</dt>
+                                        <dd>{item.title.common}</dd>
+                                    </div>
+                                )),
+                            )}
+                        </dl>
+                    </Flow>
                 </div>
             );
         }
@@ -254,7 +289,8 @@ const BookPageContent = (props: Props) => {
                 .map((x) => x.trim())
                 .filter(Boolean);
             return (
-                <div className={cn("pg", "pg--workText")}>
+                <div className={cn("pg", "pg--workText", "pg--flow")}>
+                    <Flow part={part} pageIndex={self}>
                     {/* 머리 = 프로젝트 이름(큰 제목) + 기간·분류 */}
                     <div className={cn("work__head")}>
                         <h2 className={cn("work__name")}>{L(work.title)}</h2>
@@ -269,6 +305,7 @@ const BookPageContent = (props: Props) => {
                             <p key={i}>{line}</p>
                         ))}
                     </div>
+                    </Flow>
                 </div>
             );
         }
@@ -342,7 +379,24 @@ const BookPageContent = (props: Props) => {
                                 {p.type === "video" ? (
                                     <VideoPlate url={p.media.url} title={`${label(p)}. ${title}`} isNear={isNear} language={language} />
                                 ) : (
-                                    <div className={cn("plate__frame")}>
+                                    <div
+                                        className={cn("plate__frame", onZoom && "plate__frame--zoom")}
+                                        data-zoom
+                                        role={onZoom ? "button" : undefined}
+                                        tabIndex={onZoom ? 0 : undefined}
+                                        aria-label={onZoom ? `${t("zoomIn", language)} — ${label(p)}` : undefined}
+                                        onClick={onZoom ? (e) => onZoom(e.currentTarget) : undefined}
+                                        onKeyDown={
+                                            onZoom
+                                                ? (e) => {
+                                                      if (e.key === "Enter" || e.key === " ") {
+                                                          e.preventDefault();
+                                                          onZoom(e.currentTarget);
+                                                      }
+                                                  }
+                                                : undefined
+                                        }
+                                    >
                                         {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} loading="lazy" />}
                                     </div>
                                 )}
