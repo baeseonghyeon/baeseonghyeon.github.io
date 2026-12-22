@@ -8,6 +8,8 @@ import { ProfileDTO } from "interface/dto/profile";
 import { WorkData } from "interface/dto/work";
 import { fetchProfile, fetchWork } from "libs/firestore";
 import { getLocalizedText } from "libs/languageHelper";
+import { Language } from "interface/enums";
+import { withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
 import DeskObjects, { DeskCard } from "./deskObjects";
@@ -82,16 +84,18 @@ interface BookProps {
     notFound?: boolean;
 }
 
-// Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해)
-const syncUrl = (route: string) => {
+// Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해). 언어 접두어(/en·/ja)도 함께 맞춘다.
+// 끝의 / 는 책 안 링크·canonical·사이트맵과 같게 붙인다(호스팅이 / 붙은 주소로 내준다 — 들어온 주소를 그대로 둔다)
+const syncUrl = (route: string, lang: Language) => {
     if (typeof window === "undefined") return;
-    if (window.location.pathname + window.location.hash === route) return;
+    const target = hrefOfRoute(route, lang);
+    if (window.location.pathname + window.location.hash === target) return;
     const m = route.match(/^\/works\/(.+)$/);
-    const url = m ? `/works/[id]?id=${m[1]}` : route;
+    const url = m ? `${withLang("/works/[id]", lang)}?id=${m[1]}` : target;
     window.history.replaceState(
-        { ...(window.history.state || {}), url, as: route },
+        { ...(window.history.state || {}), url, as: target },
         "",
-        route,
+        target,
     );
 };
 
@@ -356,10 +360,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (land && pos.cur !== land.at && pos.from === pos.cur) return; // 첫 펼침이 아직 그려지기 전
         if (land && pos.cur === land.at) {
             // 404: 표지에 머무는 동안은 잘못 들어온 주소를 그대로 둔다(주소를 확인·복사할 수 있게)
-            if (!notFound) syncUrl(land.route);
+            if (!notFound) syncUrl(land.route, language);
         } else {
             landing.current = null;
-            syncUrl(mainPage.route);
+            syncUrl(mainPage.route, language);
         }
         const name = t("name", language);
         const section = mainPage.work
@@ -699,7 +703,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (!tb) return null;
         return (
             <a
-                href={hrefOfRoute(pages[tb.page]?.route ?? "/")}
+                href={hrefOfRoute(pages[tb.page]?.route ?? "/", language)}
                 className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
                 style={mTabStyle(tb)}
                 onClick={(e) => followInBook(e, () => goTo(tb.at))}
@@ -1136,7 +1140,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     <div className={cn("lost__no")}>— 404 —</div>
                     <div className={cn("lost__title")}>{t("lostTitle", language)}</div>
                     <p className={cn("lost__body")}>{t("lostBody", language)}</p>
-                    <a href={hrefOfRoute("/")} className={cn("lost__go")}>
+                    <a href={hrefOfRoute("/", language)} className={cn("lost__go")}>
                         {t("lostGo", language)}
                     </a>
                 </div>
@@ -1268,7 +1272,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                 const tab = tabFor(last);
                                 return tab ? (
                                     <a
-                                        href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                        href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                         className={cn("tab", cur === last && "tab--on")}
                                         style={{ top: tab.top, ...tabDepth(last - cur) }}
                                         onClick={(e) => followInBook(e, () => goTo(last))}
@@ -1304,7 +1308,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                         {i === cur && <div className={cn("turnHint", i === 0 && "turnHint--cover")} aria-hidden />}
                                         {tab && (
                                             <a
-                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", cur === i && "tab--on")}
                                                 style={{ top: tab.top, ...tabDepth(i - cur) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
@@ -1320,7 +1324,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                                         {i === cur - 1 && <div className={cn("turnHint", "turnHint--l", i === 0 && "turnHint--coverL")} aria-hidden />}
                                         {tab && (
                                             <a
-                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/")}
+                                                href={hrefOfRoute(pages[tab.page]?.route ?? "/", language)}
                                                 className={cn("tab", "tab--l")}
                                                 style={{ top: tab.top, ...tabDepth(cur - 1 - i) }}
                                                 onClick={(e) => followInBook(e, () => goTo(i))}
