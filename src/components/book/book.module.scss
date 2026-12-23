@@ -2352,6 +2352,10 @@ $lamp-hatch: false;
 }
 .desk--zoom {
     cursor: zoom-out;
+    // 당김줄 손잡이는 스스로 눌림을 켜 두어, 머리말이 사라져도 보이지 않는 채 눌렸다
+    .head [class*="lampCord"] {
+        pointer-events: none;
+    }
     .head,
     .nav {
         opacity: 0;
