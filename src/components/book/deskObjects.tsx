@@ -1,10 +1,11 @@
 import cb from "classnames/bind";
-import { MOBILE_QUERY } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
 import { useEffect, useRef } from "react";
 import { Language } from "interface/enums";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
+import ObjImg, { LATER } from "./objImg";
+import { Season } from "libs/season";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
@@ -30,17 +31,9 @@ interface DeskObjectsProps {
     mail?: string;
     blog?: string;
     contacts: Contact[];
+    season: Season | null;
+    onCover: boolean; // 책이 덮여 있을 때
 }
-
-// 글꼴·초상화를 먼저 받게 책상 물건은 뒤로 미룬다(이 React 판의 타입에는 없는 속성이라 펼쳐 넣는다)
-const LATER = { fetchpriority: "low" };
-// 모바일은 물건을 작게 놓으니 작은 그림을 받는다(PC 는 원래 크기)
-const ObjImg = ({ name }: { name: string }) => (
-    <picture>
-        <source media={MOBILE_QUERY} srcSet={`/img/book/${name}-m.webp`} />
-        <img src={`/img/book/${name}.webp`} alt="" {...LATER} />
-    </picture>
-);
 
 const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안 닫히지 않게
 
@@ -51,7 +44,7 @@ const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안
  * 쪽지는 PC 에선 연락처가 이미 적혀 있어 카드가 없고, 모바일에선 카드에 연락처를 보여 준다.
  */
 const DeskObjects = (props: DeskObjectsProps) => {
-    const { language, isMobile, low, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts } =
+    const { language, isMobile, low, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts, season, onCover } =
         props;
     const L = (k: Parameters<typeof t>[0]) => t(k, language);
     const cardRef = useRef<HTMLDivElement>(null);
@@ -225,7 +218,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 aria-controls="desk-card"
                 {...trigger("coffee")}
             >
-                <ObjImg name="mug" />
+                <ObjImg name={season?.mug ?? "mug"} />
             </button>
 
             {/* 쪽지 = 연락처 */}
@@ -290,6 +283,17 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 >
                     <img src="/img/book/keyring.webp?v=2" alt="" loading="lazy" />
                 </button>
+            )}
+
+            {/* 특별한 날의 꾸밈 — 펼치면 책이 놓일 자리라 표지에서만 보인다 */}
+            {!isMobile && !low && season?.object && (
+                <div
+                    className={cn("obj", "obj--season", !onCover && "obj--away")}
+                    style={{ "--w": season.size ?? 260 } as React.CSSProperties}
+                    aria-hidden
+                >
+                    <ObjImg name={season.object} />
+                </div>
             )}
 
             {/* 카드는 늘 그려 두고 열고 닫을 때 모두 움직인다(닫힌 동안은 보이지도, 눌리지도 않는다) */}
