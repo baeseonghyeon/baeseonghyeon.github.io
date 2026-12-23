@@ -3,6 +3,7 @@ import { Language } from "interface/enums";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { JAPAN, KOREA, UK, US } from "./countryShapes";
 import styles from "./languageStamps.module.scss";
+import { screenRect } from "libs/screenRect";
 
 const cn = cb.bind(styles);
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -116,7 +117,7 @@ const LanguageStamps = ({ language, open, label, onPick, onClosed }: Props) => {
         const fit = () => {
             const host = boxRef.current?.parentElement;
             if (!host) return;
-            const r = host.getBoundingClientRect();
+            const r = screenRect(host);
             const zoom = r.width / host.offsetWidth || 1;
             setScale(Math.min(1, ((r.left + r.width / 2) / zoom - 6) / REACH));
         };

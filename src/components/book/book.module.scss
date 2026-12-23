@@ -2459,6 +2459,7 @@ $lamp-hatch: false;
         display: block;
         height: 100%;
         column-count: 1;
+        column-width: 10px; // 사파리 18 은 column-count: 1 만으로는 단을 나누지 않아 글이 쪽 아래로 흘러 사라졌다(단 수는 그대로 1)
         column-gap: 96px; // 쪽 좌우 여백(48+48) — 옆 단이 쪽 밖에서 시작한다
         column-fill: auto;
         transform: translateX(calc(var(--part, 0) * (-100% - 96px)));
@@ -2504,6 +2505,7 @@ $lamp-hatch: false;
         display: block;
         height: 100%;
         column-count: 1;
+        column-width: 10px; // 위와 같은 까닭(사파리 18)
         column-gap: 44px; // 쪽 좌우 여백(22+22)만큼 — 옆 단이 쪽 밖에서 시작한다
         column-fill: auto;
         transform: translateX(calc(var(--part, 0) * (-100% - 44px)));

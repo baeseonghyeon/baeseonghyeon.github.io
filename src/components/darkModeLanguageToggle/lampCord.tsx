@@ -1,6 +1,7 @@
 import cb from "classnames/bind";
 import { forwardRef, PointerEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
 import styles from "./lampCord.module.scss";
+import { screenRect } from "libs/screenRect";
 
 const cn = cb.bind(styles);
 
@@ -122,7 +123,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
         const at = `${e.clientX},${e.clientY}`;
         if (brushed.current === at) return;
         brushed.current = at;
-        const box = e.currentTarget.getBoundingClientRect();
+        const box = screenRect(e.currentTarget);
         m.va += e.clientX < box.left + box.width / 2 ? -0.35 : 0.35;
         m.vy += 50;
         run();
@@ -137,7 +138,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
             pull.current();
         }
         // k: 화면에 그려진 배율(큰 화면은 크게, 모바일은 작게) — 손가락이 간 만큼 그대로 따라오게
-        const k = (cordRef.current?.getBoundingClientRect().width ?? WIDTH) / WIDTH || 1;
+        const k = (cordRef.current ? screenRect(cordRef.current).width : WIDTH) / WIDTH || 1;
         drag.current = { x: e.clientX, y: e.clientY, far: 0, armed: true, k, id: e.pointerId };
         if (still()) return;
         m.held = true;

@@ -9,6 +9,7 @@ import { WorkData } from "interface/dto/work";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
 import { isMobileView } from "libs/mobileView";
+import { screenRect } from "libs/screenRect";
 import { withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
@@ -495,7 +496,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 지금 보이는 도판만(넘긴 장 뒷면에 가려진 것은 빼고) — 확대 전 자리를 적어 둔다.
             // 누른 도판은 가운데가 쪽 밖(스크롤)이라도 넣는다
             const items = Array.from(stage.querySelectorAll<HTMLElement>("[data-zoom]"))
-                .map((x) => ({ el: x, r: x.getBoundingClientRect() }))
+                .map((x) => ({ el: x, r: screenRect(x) }))
                 .filter(({ el: x, r }) => {
                     if (x === el) return true;
                     if (r.width < 20 || r.height < 20) return false;
@@ -1087,7 +1088,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const zoneOf = (x: number): 1 | -1 | 0 => {
         const el = stageRef.current;
         if (!el) return 0;
-        const r = el.getBoundingClientRect();
+        const r = screenRect(el);
         if (isMobile) {
             if (cur < last && x > r.right - r.width * 0.22) return 1;
             if (cur > 0 && x < r.left + r.width * 0.18) return -1;
@@ -1124,7 +1125,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const el = stageRef.current;
         let dir: 1 | -1 | 0 = 0;
         if (!isMobile && el) {
-            const r = el.getBoundingClientRect();
+            const r = screenRect(el);
             dir = cur === 0 ? 1 : cur === last ? -1 : e.clientX > r.left + r.width / 2 ? 1 : -1;
         }
         grab.current = { x: e.clientX, y: e.clientY, t: performance.now(), dir, moved: false, p: 0 };
@@ -1226,7 +1227,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 // 책 가장자리 가까이(48px 안)는 넘기려다 빗나간 것일 수 있어 덮지 않는다.
                 // 모바일은 책 바로 위아래까지 책상으로 치되, 책 높이 안의 좌우 좁은 띠는 넘기려고 끝을 누른 것이라 덮지 않는다
                 const near = Array.from(e.currentTarget.querySelectorAll(`.${cn("board")}`)).some((el) => {
-                    const r = el.getBoundingClientRect();
+                    const r = screenRect(el);
                     const m = 48;
                     if (isMobile) return r.height > 0 && e.clientY > r.top && e.clientY < r.bottom;
                     return r.width > 0 && Number(getComputedStyle(el).opacity) > 0 &&
