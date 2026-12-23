@@ -271,11 +271,11 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 <img src="/img/book/glasses.webp" alt="" {...LATER} />
             </button>
 
-            {/* 지게차 열쇠고리 = 호주 이야기 — PC 에만 놓는다(모바일은 그림도 받지 않는다) */}
+            {/* 지게차 열쇠고리 = 호주 이야기 — 책상 배치에만 놓는다(모바일은 책 사이, tuckedKeyring). obj--ringAway 는 옆자리가 좁은 화면에서만 치운다 */}
             {!isMobile && !low && (
                 <button
                     type="button"
-                    className={cn("obj", "obj--keyring", card === "keyring" && "is-open")}
+                    className={cn("obj", "obj--keyring", !onCover && "obj--ringAway", card === "keyring" && "is-open")}
                     aria-label={L("keyring")}
                     aria-expanded={card === "keyring"}
                     aria-controls="desk-card"

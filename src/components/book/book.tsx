@@ -700,8 +700,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const mEdgeL = edgeW(cur);
     const mEdgeR = cur === 0 ? 0 : edgeW(mpages.length - 1 - cur);
     const seasonOn = cur === 0 && !notFound; // 특별한 날의 눈·불빛은 표지에서만
-    // 모바일 표지 모서리에 놓는 특별한 날 물건의 폭 — 낮은 폰에서는 소개 글에 닿지 않게 덜 키운다
-    const toyW = Math.round(Math.min((season?.size ?? 260) * 0.38, mobileSize.h * 0.23));
+    // 모바일 표지 모서리에 놓는 특별한 날 물건의 폭 — 쪽 폭에 맞춰 키우되(358 = 보통 폰), 낮은 폰에서는 소개 글에 닿지 않게 덜 키운다
+    const toyW = Math.round(Math.min((season?.size ?? 260) * 0.38 * Math.max(1, mobileSize.w / 358), mobileSize.h * 0.23));
     const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
     const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
     // 모바일 크게 보기: 쪽 나눔은 그대로 두고 책(판지·쪽·갈피)을 통째로 확대한다. 좌우는 쪽이 화면 끝 4px 까지,
