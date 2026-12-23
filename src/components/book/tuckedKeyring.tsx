@@ -5,6 +5,7 @@ import styles from "./book.module.scss";
 const cn = cb.bind(styles);
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+const SRC = "/img/book/keyring.webp?v=2";
 const FULL = 168; // 자리가 넉넉할 때 그림 폭(px)
 const SMALL = 84; // 이보다 작아져야 하면 놓지 않는다
 // 기울기별 실제로 차지하는 높이·왼쪽/아래로 비어져 나오는 만큼(그림 폭에 대한 비율, 그림에서 잰 값). 자리가 낮을수록 눕힌다
@@ -20,7 +21,8 @@ type Props = {
     leaf: number; // 지금 펼친 장
     show: boolean; // 경력 마지막 쪽이 펼쳐져 있고 넘기는 중이 아닐 때
     up: boolean; // 이어지는 쪽 — 아래에 장 이름이 있다
-    delay: number; // 장이 내려앉은 뒤 나타나게(초)
+    soon: boolean; // 책을 펼쳤을 때 — 그 쪽에 닿기 전에 그림을 미리 받아 둔다
+    dur: number; // 한 장 넘어가는 시간(초)
     label: string;
     open: boolean;
     onToggle: () => void;
@@ -32,7 +34,7 @@ type Props = {
  * 쪽 무대는 넘치는 것을 자르므로 장 안이 아니라 무대 위에 놓고, 넘기는 동안에는 숨긴다.
  * 언어·화면 크기마다 글이 끝나는 자리가 달라, 마지막 줄 아래 남은 높이를 재서 크기와 기울기를 정한다.
  */
-const TuckedKeyring = ({ stageRef, leaf, show, up, delay, label, open, onToggle, deps }: Props) => {
+const TuckedKeyring = ({ stageRef, leaf, show, up, soon, dur, label, open, onToggle, deps }: Props) => {
     const ref = useRef<HTMLButtonElement>(null);
     const [put, setPut] = useState<{ w: number; h: number; top: number; lay: (typeof LAY)[number] } | null>(null);
     useIsoLayoutEffect(() => {
@@ -69,13 +71,21 @@ const TuckedKeyring = ({ stageRef, leaf, show, up, delay, label, open, onToggle,
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show, leaf, up, ...deps]);
+    useEffect(() => {
+        if (soon) new Image().src = SRC;
+    }, [soon]);
+    // 그 쪽으로 넘어올 때는 공중에서 톡 떨어져 얹힌다(장이 다 넘어갈 즈음 내려앉게). 넘기려다 만 때는 그 자리에 바로 다시 보인다
+    const last = useRef({ leaf, shown: false, drop: true });
+    if (last.current.leaf !== leaf) last.current = { leaf, shown: false, drop: true };
+    else if (show) last.current.shown = true;
+    else if (last.current.shown) last.current.drop = false;
     const on = show && !!put;
     return (
         <button
             ref={ref}
             type="button"
-            className={cn("tucked", on && "tucked--on")}
-            style={{ top: put?.top, width: put ? put.w * 1.1 : 0, height: put?.h, transitionDelay: on ? `${delay}s` : "0s" }}
+            className={cn("tucked", on && "tucked--on", on && last.current.drop && "tucked--drop")}
+            style={{ top: put?.top, width: put ? put.w * 1.1 : 0, height: put?.h, animationDelay: `${dur * 0.3}s` }}
             aria-label={label}
             aria-expanded={open}
             aria-controls="desk-card"
@@ -84,7 +94,7 @@ const TuckedKeyring = ({ stageRef, leaf, show, up, delay, label, open, onToggle,
         >
             {put && (
                 <img
-                    src="/img/book/keyring.webp?v=2"
+                    src={SRC}
                     alt=""
                     style={{ width: put.w, left: -put.lay.left * put.w, bottom: -put.lay.below * put.w, transform: `rotate(${put.lay.deg}deg)` }}
                 />
