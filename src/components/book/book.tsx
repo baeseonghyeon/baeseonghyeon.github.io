@@ -1332,7 +1332,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     style={stageBox}
                 >
                     <div
-                        className={cn("book")}
+                        className={cn("book", cur === 0 && "book--closed")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
                             // 덮을 땐 표지가 거의 닫힐 무렵(70%)부터 가운데로 옮기기 시작해 닫힘에 이어 자연스럽게 자리에 온다.
@@ -1366,7 +1366,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             style={{ left: PW * 2, width: edgeR }}
                         />
                         <div className={cn("base", "base--l")} style={leftSide} />
-                        <div className={cn("base", "base--r", cur === 0 && "base--closed")}>
+                        <div className={cn("base", "base--r")}>
                             {renderPage(pages.length - 1)}
                             {(() => {
                                 const tab = tabFor(last);

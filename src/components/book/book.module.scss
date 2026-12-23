@@ -829,7 +829,7 @@ $lamp-hatch: false;
         // 표지 장은 책등 홈(12px) 왼쪽이 잘려 있어, 그 자리로 밑의 흰 쪽이 비쳐 판지 왼쪽 테두리가 끊겨 보였다.
         // 덮인 책에선 그 띠를 판지 천·책등 그늘·테두리로 덮는다. 책 왼쪽 끝은 판지 높이 전체를 이 띠 한 겹만 그린다 —
         // 밝은 판지·쪽이 같은 자리에 겹치면 끝이 픽셀 중간에 걸릴 때 번짐이 쌓여 테두리 밖에 흰 줄이 생긴다
-        // (판지는 book.tsx 의 CLOSED_IN, 밑 쪽은 .base--closed 로 안쪽에서 시작한다)
+        // (판지는 book.tsx 의 CLOSED_IN, 속지·맨 뒤 쪽은 .book--closed 로 안쪽에서 시작한다)
         &::before {
             content: "";
             position: absolute;
@@ -949,10 +949,6 @@ $lamp-hatch: false;
         left: $pw;
         box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
     }
-    // 덮인 책: 왼쪽 끝은 .frame--closed 띠만 그린다(흰 쪽이 테두리 밖으로 번지지 않게)
-    &--closed {
-        clip-path: inset(-40px -40px -40px 4px);
-    }
 }
 
 .leaf {
@@ -1038,6 +1034,12 @@ $lamp-hatch: false;
 .leaf--cover .face--front,
 .leaf--cover .leafBoard--front {
     clip-path: inset(-20px -20px -20px 12px);
+}
+// 덮인 책: 왼쪽 끝은 .frame--closed 띠만 그린다. 밑에 쌓인 속지·맨 뒤 쪽의 끝이 테두리 밖으로 번지지 않게 안쪽부터 보인다
+// (오른쪽은 쪽 밖으로 나온 책갈피가 잘리지 않게 넉넉히 둔다)
+.book--closed .leaf:not(.leaf--cover) .face--front,
+.book--closed .base--r {
+    clip-path: inset(-40px -400px -40px 4px);
 }
 // 판지에 남는 책등 띠 — 덮인 책에서 표지 홈 왼쪽으로 이어 보인다
 .board--r::before {
