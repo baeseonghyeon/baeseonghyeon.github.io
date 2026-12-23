@@ -7,7 +7,10 @@ export default function Document(props: DocumentProps) {
     const lang = (props.__NEXT_DATA__.props?.pageProps as { lang?: Language } | undefined)?.lang ?? Language.ko;
     return (
         <Html lang={HREFLANG[lang]}>
-            <Head />
+            <Head>
+                {/* 구글 서치 콘솔 소유권 확인 — 지우면 확인이 풀린다 */}
+                <meta name="google-site-verification" content="I3hsSn73hCJWA8OpYYr2y8N2OUr8o3r0xmSItUjTiX4" />
+            </Head>
             <body>
                 {/* 다크모드 FOUC 방지 - HTML 파싱 전에 즉시 실행 */}
                 <script
