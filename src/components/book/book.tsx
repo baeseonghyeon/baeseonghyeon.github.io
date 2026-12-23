@@ -8,6 +8,7 @@ import { ProfileDTO } from "interface/dto/profile";
 import { WorkData } from "interface/dto/work";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
+import { isMobileView } from "libs/mobileView";
 import { withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
@@ -40,7 +41,6 @@ const pen = Nanum_Pen_Script({
 const PW = 540;
 const PH = 700;
 const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
-const MOBILE_MAX = 767;
 // PC 책 양옆 물건 자리(책 배율 1 기준 px) — 장면 폭 = 책+탭 + 양옆 이 폭
 const DESK_SIDE = 300;
 const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
@@ -52,7 +52,6 @@ const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 
 const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
 const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
 const LOW_MAX = 500; // 이 높이 이하로 납작한 가로 화면 = 옆으로 눕힌 휴대폰
-const LOW_ROW = 44; // 눕힌 휴대폰(모바일 배치): 책 아래 물건 줄 높이(px)
 const M_TABS = 30; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
@@ -191,16 +190,17 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             setView({ w: vw, h: vh });
-            const mobile = vw <= MOBILE_MAX;
+            const mobile = isMobileView();
             setIsMobile(mobile);
             const flat = vw > vh && vh <= LOW_MAX;
             setLow(flat);
             if (mobile && flat) {
-                // 눕힌 폰: 머리글 아래부터 갈피·물건 줄 위까지를 모두 쪽으로 쓴다
+                // 눕힌 폰: 높이에 맞춰 줄이면 쪽이 납작해지고 글씨가 작아진다 —
+                // 책의 원래 비율(PW:PH)로 두고 책상을 위아래로 스크롤한다(높이는 아래 deskH)
                 const w = Math.min(vw - 32, 460);
-                const h = vh - 52 - M_TABS - LOW_ROW;
+                const h = Math.round((w * PH) / PW);
                 setMobileSize((p) => (p.w === w && p.h === h ? p : { w, h }));
-                setMobileRow({ top: 52, row: LOW_ROW, tabs: true, short: true });
+                setMobileRow({ top: 52, row: M_OBJ, tabs: true, short: false });
                 setLampK(1);
                 return;
             }
@@ -295,7 +295,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (placed.current || works.length === 0) return;
         // 처음 데이터가 빌드 때 들어와 첫 효과에서 바로 펼치게 되었다 — 화면 크기를 재어 모바일 여부가
         // 상태에 반영된 뒤에 펼친다(아직 데스크톱 값이면 펼침면 번호로 잡혀 모바일에서 한 쪽 앞이 열렸다)
-        if ((window.innerWidth <= MOBILE_MAX) !== isMobile) return;
+        if (isMobileView() !== isMobile) return;
         placed.current = true;
         prevMobile.current = isMobile; // 이 화면 종류로 펼쳤으니 아래 전환 효과가 다시 바꾸지 않게
         const p = Math.max(0, pageOfRoute(pages, initialRoute + window.location.hash));
@@ -317,7 +317,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const show = () => alive && setBoot("in");
         const late = window.setTimeout(show, 2500);
         // 처음 데이터는 빌드 때 들어오지만, 화면 종류(모바일 여부)가 상태에 반영돼 주소의 쪽으로 펼친 뒤에 드러낸다
-        if (works.length > 0 && (window.innerWidth <= MOBILE_MAX) === isMobile)
+        if (works.length > 0 && isMobileView() === isMobile)
             Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() =>
                 // 모바일은 글 쪽 나눔을 80ms 뒤에 재서 자리를 다시 잡으므로 조금 더 기다린다
                 window.setTimeout(() => requestAnimationFrame(show), 160),
@@ -421,17 +421,20 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         (r: DOMRect) => {
             const vw = window.innerWidth;
             const vh = window.innerHeight;
-            const s = Math.max(
+            // 눕힌 폰은 도판이 화면보다 커서, 키우는 대신 한 화면에 다 들어오게 맞춘다
+            const s = isMobile && low ? Math.min(4, (vw * 0.94) / r.width, (vh * 0.86) / r.height) : Math.max(
                 1.15,
                 Math.min(4, Math.min((vw * (isMobile ? 0.94 : 0.62)) / r.width, (vh * (isMobile ? 0.7 : 0.6)) / r.height)),
             );
             const cx = r.left + r.width / 2;
             const cy = r.top + r.height / 2;
             const tx = vw / 2 - s * cx;
-            const ty = vh / 2 - (isMobile ? 10 : 20) - s * cy;
+            // 눕힌 폰은 책상이 스크롤된 만큼 기준점이 위로 올라가 있다(다른 화면은 0)
+            const sy = window.scrollY;
+            const ty = vh / 2 - (isMobile ? (low ? 0 : 10) : 20) + sy - s * (cy + sy);
             return `translate(${tx}px, ${ty}px) scale(${s})`;
         },
-        [isMobile],
+        [isMobile, low],
     );
     const zoomTo = useCallback(
         (el: HTMLElement) => {
@@ -473,6 +476,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     useEffect(() => {
         setZoom(null);
     }, [view, pos.cur, isMobile]);
+
+    // 옆으로 눕힌 폰은 책상째 위아래로 스크롤한다. 쪽을 넘기면 새 쪽의 첫 줄부터 보이게 위로 올린다
+    const scrolls = isMobile && low && !notFound;
+    useEffect(() => {
+        if (scrolls && window.scrollY > 0) window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    }, [scrolls, pos.cur, calm]);
 
     // 넘김 안내 — 쪽에 머무는 동안 귀퉁이가 천천히 들렸다 내려가기를 두 번 한다(숨쉬기).
     // 끝 쪽·가까이 보기·카드·크게 보기·끄는 중엔 하지 않는다. 가장자리에 올리면(peek) 더 크게 열린다
@@ -648,14 +657,18 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const mZoom = (() => {
         if (!isMobile || !reading) return undefined;
         const tabsH = mobileRow.tabs ? M_TABS : 0;
-        const room = view.h - 52 - 64;
+        // 눕힌 폰은 스크롤로 보니 폭에만 맞춘다
+        const room = low ? Infinity : view.h - 52 - 64;
         const z = Math.max(1, Math.min(1.5, (view.w - 8) / mobileSize.w, room / (mobileSize.h + tabsH)));
-        const top = 52 + Math.max(0, (room - (mobileSize.h + tabsH) * z) / 2);
+        const top = 52 + (low ? 0 : Math.max(0, (room - (mobileSize.h + tabsH) * z) / 2));
         return {
+            z,
             transform: `translateY(${Math.round(top - mobileRow.top)}px) scale(${z})`,
             transformOrigin: `50% ${Math.round(mobileRow.top)}px`,
         };
     })();
+    // 옆으로 눕힌 폰: 책상 전체 높이 = 머리글 + 책 + 갈피 + 물건 줄(크게 보기는 끄기 단추 자리 64)
+    const deskH = Math.round(mobileRow.top + (mobileSize.h + M_TABS) * (mZoom?.z ?? 1) + (reading ? 64 : M_OBJ + 8));
     const leftSide = {
         opacity: cur === 0 ? 0 : 1,
         // 넘김 곡선이 앞쪽에서 빨라 55% 시점엔 장이 아직 떠 있다 → 거의 내려앉은 88% 에 나타나게
@@ -1113,7 +1126,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
@@ -1161,6 +1174,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     "--bw": `${((PW * 2 + TAB_W * 2) * scale) / 2}px`,
                     "--bh": `${(PH * scale) / 2}px`,
                     "--cx": `${shiftX}px`,
+                    "--desk-h": scrolls ? `${deskH}px` : undefined,
                     "--m-top": `${mobileRow.top}px`,
                     "--m-h": `${mobileSize.h}px`,
                     "--m-row": `${mobileRow.row}px`,
@@ -1226,7 +1240,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 </div>
             )}
             {isMobile ? (
-                <div style={mZoom}>
+                <div style={mZoom && { transform: mZoom.transform, transformOrigin: mZoom.transformOrigin }}>
                 {/* 양장본 판지 — 데스크톱과 같은 천. 쪽보다 위·아래·바깥쪽으로 MOBILE_SQ 만큼 크다.
                     펼친 뒤에는 왼쪽에 넘긴 쪽(조각 + 쪽 두께)이, 오른쪽에 남은 쪽 두께가 보여 한 쪽만 보여도 책으로 읽힌다
                     왼쪽(넘긴 쪽·판지)은 자리를 옮기지 않고 데스크톱 왼쪽 면처럼 나타나고 사라지기만 한다 —
