@@ -1,5 +1,5 @@
 import cb from "classnames/bind";
-import { forwardRef, PointerEvent, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, PointerEvent, useEffect, useImperativeHandle, useRef, useState } from "react";
 import styles from "./lampCord.module.scss";
 
 const cn = cb.bind(styles);
@@ -32,9 +32,11 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     const lineRef = useRef<HTMLDivElement>(null);
     const pull = useRef(onPull);
     pull.current = onPull;
-    const m = useRef({ y: 0, vy: 0, a: 0, va: 0, ty: 0, ta: 0, rest: 0, held: false, raf: 0, last: 0, side: 1 }).current;
-    const drag = useRef<{ x: number; y: number; far: number; armed: boolean; k: number } | null>(null);
+    const [y0] = useState(tucked ? TUCK : 0); // 걷은 채로 다시 나타날 때 내려왔다 올라가지 않게
+    const m = useRef({ y: y0, vy: 0, a: 0, va: 0, ty: 0, ta: 0, rest: y0, held: false, raf: 0, last: 0, side: 1 }).current;
+    const drag = useRef<{ x: number; y: number; far: number; armed: boolean; k: number; id: number } | null>(null);
     const tug = useRef<number>();
+    const owed = useRef(false); // 눌러서 당기는 중 — 딸깍이 아직 남았다
 
     const run = () => {
         if (m.raf) return;
@@ -73,10 +75,9 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // 쪽 글을 가리는 자리에서는 줄을 걷어 올린다(표지로 돌아오면 다시 내려온다)
     useEffect(() => {
-        const to = tucked ? TUCK : 0;
-        if (m.rest === to) return;
-        m.rest = to;
-        if (still()) m.y = to;
+        m.rest = tucked ? TUCK : 0;
+        if (m.y === m.rest) return;
+        if (still()) m.y = m.rest;
         run();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [tucked]);
@@ -114,13 +115,17 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     }));
 
     const onDown = (e: PointerEvent<HTMLDivElement>) => {
-        if (e.button) return;
-        e.stopPropagation();
+        if (e.button || drag.current) return; // 두 번째 손가락은 무시
         e.currentTarget.setPointerCapture(e.pointerId);
         window.clearTimeout(tug.current);
+        // 빠르게 두 번 누르면 앞 번 딸깍을 먼저 치른다
+        if (owed.current) {
+            owed.current = false;
+            pull.current();
+        }
         // k: 화면에 그려진 배율(큰 화면은 크게, 모바일은 작게) — 손가락이 간 만큼 그대로 따라오게
         const k = (cordRef.current?.getBoundingClientRect().width ?? WIDTH) / WIDTH || 1;
-        drag.current = { x: e.clientX, y: e.clientY, far: 0, armed: true, k };
+        drag.current = { x: e.clientX, y: e.clientY, far: 0, armed: true, k, id: e.pointerId };
         if (still()) return;
         m.held = true;
         m.ty = 3; // 잡는 순간 살짝 눌린다
@@ -129,7 +134,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     };
     const onMove = (e: PointerEvent<HTMLDivElement>) => {
         const d = drag.current;
-        if (!d) return;
+        if (!d || d.id !== e.pointerId) return;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
         d.far = Math.max(d.far, Math.hypot(dx, dy));
@@ -142,10 +147,13 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     };
     const onUp = (e: PointerEvent<HTMLDivElement>) => {
         const d = drag.current;
-        if (!d) return;
-        e.stopPropagation();
+        if (!d || d.id !== e.pointerId) return;
         drag.current = null;
-        if (d.far >= 4 || e.type === "pointercancel") {
+        if (d.far >= 4 || e.type !== "pointerup") {
+            if (still()) {
+                m.held = false;
+                return;
+            }
             if (Math.abs(m.va) < 0.4) sway(0.45);
             letGo();
             return;
@@ -158,7 +166,9 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
         m.held = true;
         m.ty = travel(CLICK);
         run();
+        owed.current = true;
         tug.current = window.setTimeout(() => {
+            owed.current = false;
             pull.current();
             sway(0.6);
             letGo();
@@ -168,7 +178,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     return (
         <div ref={cordRef} className={cn("cord", tucked && "cord--tucked")} aria-hidden>
             <div ref={swingRef} className={cn("swing")}>
-                <div ref={lineRef} className={cn("line")}>
+                <div ref={lineRef} className={cn("line")} style={{ transform: `translateY(${y0}px)` }}>
                     <div className={cn("beads")} />
                     <div
                         className={cn("grip")}
@@ -176,6 +186,9 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
                         onPointerMove={onMove}
                         onPointerUp={onUp}
                         onPointerCancel={onUp}
+                        onLostPointerCapture={onUp} // 우클릭 등으로 놓침을 못 받아도 끝낸다
+                        // 책 위로 끌 때 글이 선택되지 않게 — Safari 는 선택된 글을 끄는 동작으로 바뀌어 줄이 먹통이 됐다
+                        onMouseDown={(e) => e.preventDefault()}
                         onClick={(e) => e.stopPropagation()}
                     />
                 </div>
