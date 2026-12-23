@@ -336,14 +336,9 @@ $lamp-hatch: false;
         // 해·달 아이콘 그림은 빛살 끝까지 상자를 채워 글자보다 1px 남짓 높아 보인다 — 잉크 중심을 글자(안내·EN)에 맞춤
         top: 1px;
         svg {
-            width: 17px;
-            stroke-width: 1.6;
+            width: 24px;
+            stroke-width: 1.25;
         }
-    }
-    // 지구본은 테·받침까지 있어 전구보다 조금 크게
-    [class*="toggle__globe"] svg {
-        width: 21px;
-        stroke-width: 1.35;
     }
     @include book-mobile {
         left: 16px;
@@ -378,10 +373,10 @@ $lamp-hatch: false;
         pointer-events: auto;
         font-size: 15px;
         padding: 6px 10px;
-        &:hover:not(:disabled) {
+        &:hover:not([aria-disabled="true"]) {
             color: $blue;
         }
-        &:disabled {
+        &[aria-disabled="true"] {
             opacity: 0.3;
             cursor: default;
         }
@@ -731,6 +726,18 @@ $lamp-hatch: false;
             flex: none;
         }
     }
+}
+
+// 연락처를 다 적지 못하는 작은 쪽지(모바일·낮은 창): 글자 대신 편지봉투만 그려 둔다 — 누르면 카드로 연락처가 뜬다
+.obj__mail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 25%;
+    display: flex;
+    justify-content: center;
+    transform: rotate(-4deg); // 쪽지가 붙은 기울기
+    pointer-events: none;
 }
 
 /* ---------- 책 ---------- */

@@ -365,6 +365,32 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             }),
         [last],
     );
+    // 더 넘길 쪽이 없는데 넘기려 하면(표지에서 앞으로·끝에서 뒤로) 책이 그쪽으로 덜그럭하고 제자리로 온다
+    const rattling = useRef<Animation | null>(null);
+    const rattle = useCallback(
+        (dir: 1 | -1) => {
+            const stage = stageRef.current;
+            // 모바일은 판지·쪽 두께가 무대 밖에 따로 있어 그 묶음째 움직인다
+            const el = isMobile ? stage?.parentElement : stage;
+            if (!el?.animate || calm) return;
+            const at = (x: number, y: number, deg: number) => ({ translate: `${x * dir}px ${y}px`, rotate: `${deg * dir}deg` });
+            rattling.current?.cancel();
+            rattling.current = el.animate(
+                [at(0, 0, 0), at(7, -3, 0.8), at(-4, 0, -0.45), at(3, -1, 0.3), at(-1, 0, -0.1), at(0, 0, 0)],
+                { duration: 440, easing: "ease-out" },
+            );
+        },
+        [isMobile, calm],
+    );
+    // 한 장 넘기기 — 끝이면 덜그럭
+    const turn = useCallback(
+        (dir: 1 | -1) => {
+            const to = pos.cur + dir;
+            if (to >= 0 && to <= last) goTo(to);
+            else if (pos.cur === pos.from) rattle(dir); // 아직 넘어가는 중이면 겹치지 않게
+        },
+        [goTo, last, pos.cur, pos.from, rattle],
+    );
     // 쪽 번호로 이동 (차례·탭·링크)
     const goPage = useCallback(
         (p: number) => goTo(isMobile ? mIndexOf(p) : spreadOfPage(p)),
@@ -547,13 +573,15 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 }
                 if (pos.cur !== 0) goTo(0);
             }
-            if (e.key === "ArrowRight") goTo(pos.cur + 1);
-            if (e.key === "ArrowLeft") goTo(pos.cur - 1);
+            const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+            // 누르고 있어 끝까지 넘어온 것이면 덜그럭하지 않는다
+            if (dir && e.repeat) goTo(pos.cur + dir);
+            else if (dir) turn(dir);
         };
         window.addEventListener("keydown", onKey);
         return () => window.removeEventListener("keydown", onKey);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [goTo, pos.cur, card, reading, zoom, camTransform]);
+    }, [goTo, turn, pos.cur, card, reading, zoom, camTransform]);
 
     // 넘김: 사이 장들을 차례로 빠르게 넘긴다
     const leafCount = isMobile ? mpages.length - 1 : spreadCount - 1;
@@ -1094,6 +1122,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             if (isMobile) g.dir = dx < 0 ? 1 : -1;
             if ((g.dir === 1 && cur >= last) || (g.dir === -1 && cur <= 0) || g.dir === 0) {
                 grab.current = null;
+                if (g.dir) rattle(g.dir);
                 return;
             }
             g.moved = true;
@@ -1458,14 +1487,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             )}
 
             <nav className={cn("nav")} aria-label={t("contents", language)}>
-                <button type="button" onClick={() => goTo(cur - 1)} disabled={cur === 0}>
+                <button type="button" onClick={() => turn(-1)} aria-disabled={cur === 0}>
                     {t("prev", language)}
                 </button>
                 <span className={cn("nav__folio")}>
                     {folioText}
                     
                 </span>
-                <button type="button" onClick={() => goTo(cur + 1)} disabled={cur === last}>
+                <button type="button" onClick={() => turn(1)} aria-disabled={cur === last}>
                     {t("next", language)}
                 </button>
             </nav>
