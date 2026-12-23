@@ -1,9 +1,8 @@
 import cb from "classnames/bind";
-import { NextPage } from "next";
 import { useRecoilState } from "recoil";
 import { darkModeState, languageState } from "recoil/ui";
 import styles from "./darkModeLanguageToggle.module.scss";
-import { FiSun, FiMoon } from "react-icons/fi";
+import LampCord, { LampCordHandle } from "./lampCord";
 import { Language } from "interface/enums";
 import {
     darkModeStateCookieKey,
@@ -12,7 +11,7 @@ import {
     setCookie,
 } from "libs/cookies";
 import { langOfPath } from "libs/langRoute";
-import { useEffect, useCallback, useMemo, useState } from "react";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 
 const cn = cb.bind(styles);
 
@@ -23,10 +22,23 @@ let hasInitialized = false;
 const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
 const NEXT_LABEL = { ko: "EN — Switch to English", en: "JP — 日本語に切り替える", jp: "KO — 한국어로 바꾸기" };
 
-const DarkModeLanguageToggle: NextPage = () => {
+// 다크 모드 = 독서등을 켠 방: 켜지면 전구에 빛살이 돋고, 라이트 모드에선 빈 전구
+const Bulb = ({ on }: { on: boolean }) => (
+    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M9.2 18.5h5.6M10.3 21.3h3.4" />
+        <path
+            className={cn("bulb", on && "bulb--on")}
+            d="M9 15.8C7.2 14.7 6 12.8 6 10.5a6 6 0 0 1 12 0c0 2.3-1.2 4.2-3 5.3v.2H9z"
+        />
+        {on && <path d="M12 1v1.2M4 3.8l.9.9M20 3.8l-.9.9M1.5 10.5h1.2M21.3 10.5h1.2" />}
+    </svg>
+);
+
+// cord: 전구에 당김줄을 매단다(책 화면)
+const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean }) => {
     const [darkMode, setDarkMode] = useRecoilState(darkModeState);
     const [language, setLanguage] = useRecoilState(languageState);
-    const [isDarkModeAnimating, setIsDarkModeAnimating] = useState(false);
+    const cordRef = useRef<LampCordHandle>(null);
     const [isLanguageAnimating, setIsLanguageAnimating] = useState(false);
     const [isInitialized, setIsInitialized] = useState(hasInitialized);
 
@@ -76,13 +88,7 @@ const DarkModeLanguageToggle: NextPage = () => {
 
     // toggleDarkMode를 useCallback으로 메모이제이션
     const toggleDarkMode = useCallback(() => {
-        setIsDarkModeAnimating(true);
         darkModeCookieHandler(!darkMode);
-
-        // 애니메이션 완료 후 상태 리셋
-        setTimeout(() => {
-            setIsDarkModeAnimating(false);
-        }, 300);
     }, [darkMode, darkModeCookieHandler]);
 
     // toggleLanguage를 useCallback으로 메모이제이션
@@ -135,23 +141,23 @@ const DarkModeLanguageToggle: NextPage = () => {
     return (
         <div className={cn("container", !isInitialized && "hidden")}>
             <span className={cn("toggle__container")}>
-                <button
-                    type="button"
-                    className={cn("toggle__wrapper")}
-                    onClick={toggleDarkMode}
-                    aria-label={DARK_LABEL[language]}
-                    aria-pressed={!!darkMode}
-                >
-                    <span
-                        className={cn(
-                            "toggle__darkmode",
-                            isDarkModeAnimating && "animating",
-                        )}
-                        key={darkMode ? "sun" : "moon"} // key 변경으로 리마운트
+                <span className={cn("toggle__lamp")}>
+                    <button
+                        type="button"
+                        className={cn("toggle__wrapper")}
+                        onClick={() => {
+                            toggleDarkMode();
+                            cordRef.current?.kick();
+                        }}
+                        aria-label={DARK_LABEL[language]}
+                        aria-pressed={!!darkMode}
                     >
-                        {darkMode ? <FiSun size="20" /> : <FiMoon size="20" />}
-                    </span>
-                </button>
+                        <span className={cn("toggle__darkmode")}>
+                            <Bulb on={!!darkMode} />
+                        </span>
+                    </button>
+                    {cord && <LampCord ref={cordRef} onPull={toggleDarkMode} />}
+                </span>
                 <button
                     type="button"
                     className={cn("toggle__wrapper")}

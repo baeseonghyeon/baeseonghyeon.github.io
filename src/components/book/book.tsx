@@ -1199,7 +1199,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         : null}
                 </span>
                 <span className={cn("head__hint")}>{t("hint", language)}</span>
-                <DarkModeLanguageToggle />
+                <DarkModeLanguageToggle cord={!isMobile && !reading} />
             </header>
 
             {/* 카메라: 책상 위 모든 것(책·물건)을 한 층으로 묶어 도판 가까이 보기 때 함께 다가간다 */}
