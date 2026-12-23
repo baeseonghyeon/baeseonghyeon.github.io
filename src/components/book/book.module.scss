@@ -31,8 +31,8 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 /* ---------- 책상 ---------- */
 .desk {
     // 사이트 글자만 담은 글꼴 → 없는 글자만 구글 조각(book.tsx)
-    --font-serif: var(--font-serif-book), var(--font-serif-more, serif);
-    font-family: var(--font-sans-book), var(--font-sans-more, sans-serif), sans-serif;
+    --font-serif: "Book Serif", var(--font-serif-more, serif);
+    font-family: "Book Sans", var(--font-sans-more, sans-serif), sans-serif;
     // 양장본 천: 색 없는 흰 천 — 날실·씨실 결만 옅게
     --cloth: #fbfbfa;
     --weave-hi: rgba(0, 0, 0, 0.022);
@@ -67,7 +67,7 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         background: url("/img/book/wood.webp") center / 2300px auto; // 거울 배치 2×2 타일을 원래 크기로 — 선이 책·물건의 가는 선과 맞고 이음매가 없다
         // 모바일은 가운데만 보이니 가운데 1000px 만 잘라 둔 그림을 받는다
         @include book-mobile {
-            background: url("/img/book/wood-m.webp") center / 1000px auto;
+            background: url("/img/book/wood-m.webp?v=2") center / 1000px auto;
         }
         opacity: 0.18;
         pointer-events: none;
@@ -561,7 +561,7 @@ $lamp-hatch: false;
     }
     .obj--glasses {
         left: 52%;
-        bottom: 4px;
+        bottom: 2px;
         width: 30%;
         --rot: -8deg;
     }
@@ -667,7 +667,7 @@ $lamp-hatch: false;
     &__title {
         margin-top: 2px !important;
         padding-right: 20px;
-        font-family: var(--font-pen), cursive;
+        font-family: "Book Pen", cursive;
         font-size: 29px;
         line-height: 1.1;
     }
@@ -2176,7 +2176,7 @@ $lamp-hatch: false;
 }
 .lost__title {
     margin: 6px 0 6px;
-    font-family: var(--font-pen), cursive;
+    font-family: "Book Pen", cursive;
     font-size: 34px;
     line-height: 1.15;
 }

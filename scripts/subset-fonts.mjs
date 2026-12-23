@@ -1,13 +1,14 @@
 /*
- * 책 화면 글꼴 만들기 — 사이트 글에 실제로 쓰는 글자만 담은 작은 woff2 를 src/components/book/fonts 에 쓴다.
+ * 책 화면 글꼴 만들기 — 사이트 글에 실제로 쓰는 글자만 담은 작은 woff2 를 public/fonts 에 쓴다.
  * 글(src/data·화면 문구)에 새 글자가 많이 늘었을 때만 다시 돌리면 된다. 빠진 글자는 구글 글꼴 조각으로 넘어가 깨지지 않는다.
  *
  * 준비: 아무 폴더에서 `npm i subset-font`, 원본은 google/fonts 의 ofl/notosanskr·ofl/notoserifkr·ofl/nanumpenscript (SIL OFL 1.1)
  *   NotoSansKR.ttf · NotoSerifKR.ttf · NanumPen.ttf 로 저장
- * 실행: node scripts/subset-fonts.mjs <그 폴더>
+ * 실행: (글이 바뀌었으면 collect-font-chars.mjs 를 먼저) node scripts/subset-fonts.mjs <그 폴더>
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 
 const tools = path.resolve(process.argv[2] ?? ".");
@@ -30,18 +31,25 @@ collect("src");
 // 한국어·영어 화면에 나오는 일본어(제품 화면 그림의 문구)와 언어 우표 — 빌드한 화면에서 빠진 글자를 세어 적었다
 for (const c of "日本語マートお店のすべてをもっとかんたんに花丸") chars.add(c);
 const text = [...chars].join("");
-for (const [ttf, wght, out] of [
+// 명조는 제목·쪽 머리에만 쓴다 — 굵기별로 실제 쓰는 글자만(collect-font-chars.mjs 가 모은다)
+const serif = JSON.parse(fs.readFileSync("scripts/font-chars.json", "utf8"));
+const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
+for (const [ttf, wght, out, only] of [
     ["NotoSansKR.ttf", 400, "sans-400"],
-    ["NotoSerifKR.ttf", 300, "serif-300"],
-    ["NotoSerifKR.ttf", 400, "serif-400"],
+    ["NotoSerifKR.ttf", 300, "serif-300", serif[300]],
+    ["NotoSerifKR.ttf", 400, "serif-400", serif[400]],
 ]) {
-    const font = await subsetFont(fs.readFileSync(path.join(tools, ttf)), text, { targetFormat: "woff2", variationAxes: { wght } });
-    fs.writeFileSync(`src/components/book/fonts/${out}.woff2`, font);
-    console.log(out, `${chars.size}자`, `${Math.round(font.length / 1024)}KB`);
+    const font = await subsetFont(fs.readFileSync(path.join(tools, ttf)), only ? only + ascii : text, { targetFormat: "woff2", variationAxes: { wght } });
+    fs.writeFileSync(`public/fonts/${out}.woff2`, font);
+    console.log(out, `${only ? only.length : chars.size}자`, `${Math.round(font.length / 1024)}KB`);
 }
 // 손글씨는 카드 제목과 「찾는 쪽 없음」 화면에만 — bookText 의 …Title 문구에 쓰는 글자만
 const titles = fs.readFileSync("src/components/book/bookText.ts", "utf8").match(/^\s*\w+Title: .*$/gm).join("").replace(/jp: ".*?"/g, "");
-const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
 const penFont = await subsetFont(fs.readFileSync(path.join(tools, "NanumPen.ttf")), [...new Set(titles + ascii)].join(""), { targetFormat: "woff2" });
-fs.writeFileSync("src/components/book/fonts/pen.woff2", penFont);
+fs.writeFileSync("public/fonts/pen.woff2", penFont);
 console.log("pen", `${Math.round(penFont.length / 1024)}KB`);
+// 주소의 판 번호를 내용에 맞춘다
+const hash = createHash("md5");
+for (const name of ["sans-400", "serif-300", "serif-400", "pen"]) hash.update(fs.readFileSync(`public/fonts/${name}.woff2`));
+const file = "src/libs/bookFonts.ts";
+fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace(/VERSION = ".*?"/, `VERSION = "${hash.digest("hex").slice(0, 8)}"`));
