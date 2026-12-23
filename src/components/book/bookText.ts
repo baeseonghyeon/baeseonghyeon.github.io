@@ -84,6 +84,13 @@ const TEXT = {
         en: "Clears the desk and makes the page fill the screen.",
         jp: "机を片づけてページを画面いっぱいに広げます。",
     },
+    keyring: { ko: "호주에서 온 열쇠고리", en: "A keyring from Australia", jp: "オーストラリアのキーホルダー" },
+    keyringTitle: { ko: "지게차도 몰았습니다", en: "I used to drive a forklift", jp: "フォークリフトにも乗っていました" },
+    keyringBody: {
+        ko: "호주 워킹홀리데이 1년, 낮에는 지게차를 몰고 밤에는 코드를 짰습니다. 생각보다 잘 탔고, 적성에도 맞았어요. 지금은 코드만 옮깁니다.",
+        en: "A year on a working holiday in Australia: forklift by day, code by night. I was better at it than I expected, and it suited me. These days I only move code.",
+        jp: "オーストラリアでのワーキングホリデーの1年間、昼はフォークリフト、夜はコード。思ったより上手で、性にも合っていました。今はコードだけ運んでいます。",
+    },
     glassesCta: { ko: "크게 보기 켜기", en: "Turn on", jp: "大きく表示する" },
     pen: { ko: "제가 쓴 글", en: "My writing", jp: "書いた記事" },
     glasses: { ko: "크게 보기", en: "Read larger", jp: "大きく表示" },

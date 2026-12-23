@@ -1,4 +1,5 @@
 import cb from "classnames/bind";
+import { MOBILE_QUERY } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
 import { useEffect, useRef } from "react";
 import { Language } from "interface/enums";
@@ -8,8 +9,8 @@ import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
 
-// 책상 위 물건마다 하는 일: 커피 = 커피챗, 쪽지 = 연락처, 만년필 = 쓴 글(블로그), 안경 = 크게 보기
-export type DeskCard = "coffee" | "note" | "pen" | "glasses";
+// 책상 위 물건마다 하는 일: 커피 = 커피챗, 쪽지 = 연락처, 만년필 = 쓴 글(블로그), 안경 = 크게 보기, 열쇠고리(PC 만) = 호주 이야기
+export type DeskCard = "coffee" | "note" | "pen" | "glasses" | "keyring";
 
 interface Contact {
     label: string;
@@ -30,6 +31,14 @@ interface DeskObjectsProps {
     blog?: string;
     contacts: Contact[];
 }
+
+// 모바일은 물건을 작게 놓으니 작은 그림을 받는다(PC 는 원래 크기)
+const ObjImg = ({ name }: { name: string }) => (
+    <picture>
+        <source media={MOBILE_QUERY} srcSet={`/img/book/${name}-m.webp`} />
+        <img src={`/img/book/${name}.webp`} alt="" />
+    </picture>
+);
 
 const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안 닫히지 않게
 
@@ -99,7 +108,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                   onBlur: (e: React.FocusEvent) => {
                       if (!cardRef.current?.contains(e.relatedTarget as Node)) closeSoon();
                   },
-                  // 카드는 물건 네 개 뒤에 그려져 있어 Tab 이 다음 물건으로 건너뛰고 카드가 닫혔다 — 열린 카드 안으로 먼저 들어간다
+                  // 카드는 물건들 뒤에 그려져 있어 Tab 이 다음 물건으로 건너뛰고 카드가 닫혔다 — 열린 카드 안으로 먼저 들어간다
                   onKeyDown: (e: React.KeyboardEvent) => {
                       if (e.key !== "Tab" || e.shiftKey || card !== kind) return;
                       const first = cardItems()[0];
@@ -164,6 +173,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 </button>
             ),
         },
+        keyring: { kicker: L("keyring"), title: L("keyringTitle"), body: L("keyringBody") },
         note: {
             kicker: L("noteLabel"),
             title: L("noteTitle"),
@@ -213,7 +223,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 aria-controls="desk-card"
                 {...trigger("coffee")}
             >
-                <img src="/img/book/mug.webp" alt="" />
+                <ObjImg name="mug" />
             </button>
 
             {/* 쪽지 = 연락처 */}
@@ -226,14 +236,11 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("note")}
                 >
-                    <img src="/img/book/note.webp" alt="" />
-                    <span className={cn("obj__mail")}>
-                        <EngravedIcon kind="mail" size={38} />
-                    </span>
+                    <ObjImg name="note" />
                 </button>
             ) : (
                 <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>
-                    <img src="/img/book/note.webp" alt="" />
+                    <ObjImg name="note" />
                     {contactList}
                 </div>
             )}
@@ -268,6 +275,20 @@ const DeskObjects = (props: DeskObjectsProps) => {
             >
                 <img src="/img/book/glasses.webp" alt="" />
             </button>
+
+            {/* 지게차 열쇠고리 = 호주 이야기 — PC 에만 놓는다(모바일은 그림도 받지 않는다) */}
+            {!isMobile && !low && (
+                <button
+                    type="button"
+                    className={cn("obj", "obj--keyring", card === "keyring" && "is-open")}
+                    aria-label={L("keyring")}
+                    aria-expanded={card === "keyring"}
+                    aria-controls="desk-card"
+                    {...trigger("keyring")}
+                >
+                    <img src="/img/book/keyring.webp" alt="" loading="lazy" />
+                </button>
+            )}
 
             {/* 카드는 늘 그려 두고 열고 닫을 때 모두 움직인다(닫힌 동안은 보이지도, 눌리지도 않는다) */}
             <div
