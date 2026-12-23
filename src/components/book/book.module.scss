@@ -1998,6 +1998,26 @@ $lamp-hatch: false;
 .chat--pen {
     top: calc(46vh + 74px * var(--obj-s, 1) - 32px);
 }
+// 모바일 경력 쪽: 책 안쪽(제본선)에 고리가 물린 열쇠고리 — 고리 왼쪽은 책 사이로 들어가 보이지 않는다.
+// 크기(--kw)는 남은 자리에 맞춰 tuckedKeyring.tsx 가 정한다
+.tucked {
+    position: absolute;
+    z-index: 4; // 쪽 무대(4)와 같은 층에서 뒤에 그려져 그 위 — 제본선을 넘어 옆 쪽까지 걸친다
+    left: 2px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+    -webkit-tap-highlight-color: transparent;
+    img {
+        position: absolute;
+        max-width: none;
+    }
+    &--on {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.25s ease-out, visibility 0s;
+    }
+}
 // 카드 안 단추(크게 보기 켜기)도 글자 단추처럼
 .chat__cta:is(button) {
     padding: 0;
@@ -2043,6 +2063,11 @@ $lamp-hatch: false;
     .chat--glasses {
         --tail: 67%;
     }
+    // 경력 쪽에 끼운 열쇠고리 바로 위
+    .chat--keyring {
+        --tail: 27%;
+        bottom: calc(100% + var(--ring-up, 220px));
+    }
     .chat--coffee {
         --tail: 86%;
     }
@@ -2061,7 +2086,8 @@ $lamp-hatch: false;
 }
 
 /* 손으로 넘기기: 가장자리에선 손 모양, 끄는 동안엔 쥔 손·글 선택 막기. 모바일은 가로 끌기를 넘김에 쓴다 */
-.stage {
+.stage,
+.cam--mobile {
     touch-action: pan-y;
 }
 .stage--peek {
