@@ -106,6 +106,12 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     .obj {
         opacity: 0 !important;
     }
+    // 감춘 동안 잡은 자리로 미끄러지는 모습이 드러날 때까지 이어지지 않게 — 왼쪽 판지·넘긴 쪽이 화면을 가로질렀다
+    .board,
+    .edge,
+    .mPeek {
+        transition: none !important;
+    }
 }
 .desk--boot-in {
     > :not(.cam),

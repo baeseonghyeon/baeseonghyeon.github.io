@@ -84,18 +84,7 @@ $fade-h: 36px;
         inset: -14px -8px -8px;
     }
 }
-// 다크 모드: 책상 물건들처럼 등불 그늘에 묻혀 있다가, 올리거나 당기면 밝아진다
+// 전구 바로 밑이라 불을 켜든 끄든 늘 밝다(책상 물건들처럼 그늘에 묻히지 않는다)
 .line {
-    transition: filter 0.3s;
-}
-:global(.dark-theme) .line {
-    filter: brightness(0.5);
-    @media (hover: hover) {
-        &:hover {
-            filter: brightness(1.12);
-        }
-    }
-    &:active {
-        filter: brightness(1.12);
-    }
+    filter: brightness(1.35);
 }
