@@ -98,7 +98,7 @@ const TuckedKeyring = ({ stageRef, leaf, show, up, soon, dur, label, open, onTog
         <button
             ref={ref}
             type="button"
-            className={cn("tucked", on && "tucked--on", on && last.current.drop && "tucked--drop")}
+            className={cn("tucked", on && "tucked--on", on && last.current.drop && "tucked--drop", on && open && "tucked--open")}
             style={{ top: put?.top, width: put ? put.w * 1.1 : 0, height: put?.h, animationDelay: `${dur * 0.3}s`, pointerEvents: ready ? undefined : "none" }}
             aria-label={label}
             aria-expanded={open}

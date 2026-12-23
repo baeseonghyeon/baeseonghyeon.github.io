@@ -2758,19 +2758,20 @@ $lamp-hatch: false;
     text-overflow: ellipsis;
 }
 
-// 물건 카드가 열려 있으면 카드를 갈피 탭보다 위에(탭이 카드 글을 덮지 않게)
+// 물건 카드가 열려 있으면 카드와 누른 물건만 갈피 탭·다크 모드 그늘(.lamp, 5)보다 위에.
+// 묶음째 올리면 다크 모드에서 누르지 않은 물건까지 모두 밝아졌다 — 묶음의 층을 풀고 하나씩 놓는다(카드는 .chat 의 30)
 .desk--card .objs--mobile {
-    z-index: 5;
-}
-.mtabs {
-    transition: opacity 0.2s $ease;
-}
-.desk--card .mtabs {
-    opacity: 0;
-    pointer-events: none;
-    * {
-        pointer-events: none;
+    z-index: auto;
+    .obj {
+        z-index: 3;
+        &.is-open {
+            z-index: 20;
+        }
     }
+}
+// 누른 열쇠고리도 그늘 위로 올라와 밝게
+.tucked.tucked--open {
+    z-index: 20;
 }
 
 // 갈피 탭(지금 장 말고): 글자를 바깥 끝에 맞춘다 — 연도 두 자리는 가로로 묶어 한 칸에
@@ -2801,10 +2802,6 @@ $lamp-hatch: false;
 .stage--mobile .mtab {
     position: absolute;
     z-index: 3; // 쪽 아래 선(z 2)을 덮는다 — 쪽 위에 겹쳐 붙인 플래그
-}
-.desk--card .mtab {
-    opacity: 0;
-    pointer-events: none;
 }
 
 // 붙인 플래그: 쪽 위에 겹쳐 붙고 쪽 아래 선을 덮는다. 지금 장 탭도 같은 모양(글자 끝맞춤·윗선 있음) — 색만 다르다
