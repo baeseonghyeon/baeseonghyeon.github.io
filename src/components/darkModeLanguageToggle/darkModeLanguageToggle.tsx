@@ -2,6 +2,7 @@ import cb from "classnames/bind";
 import { useRecoilState } from "recoil";
 import { darkModeState, languageState } from "recoil/ui";
 import styles from "./darkModeLanguageToggle.module.scss";
+import Globe, { GlobeHandle } from "./globe";
 import LampCord, { LampCordHandle } from "./lampCord";
 import { Language } from "interface/enums";
 import {
@@ -44,6 +45,7 @@ const LanguageMenu = ({ language, onPick }: { language: Language; onPick: (l: La
     const [open, setOpen] = useState(false);
     const boxRef = useRef<HTMLSpanElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
+    const globeRef = useRef<GlobeHandle>(null);
     useEffect(() => {
         if (!open) return;
         const onDown = (e: PointerEvent) => {
@@ -75,15 +77,18 @@ const LanguageMenu = ({ language, onPick }: { language: Language; onPick: (l: La
                 ref={buttonRef}
                 type="button"
                 className={cn("toggle__wrapper")}
-                onClick={() => setOpen((v) => !v)}
+                onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse" && !open) globeRef.current?.spin(0.125, 700);
+                }}
+                onClick={() => {
+                    if (!open) globeRef.current?.spin(0.5, 1100);
+                    setOpen((v) => !v);
+                }}
                 aria-label={LANG_LABEL[language]}
                 aria-expanded={open}
             >
-                <span className={cn("toggle__darkmode")}>
-                    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                        <circle cx="12" cy="12" r="9" />
-                        <path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.500-4 9c-2.600-2.500-4-5.600-4-9s1.400-6.500 4-9z" />
-                    </svg>
+                <span className={cn("toggle__darkmode", "toggle__globe")}>
+                    <Globe ref={globeRef} />
                 </span>
             </button>
             {open && (
@@ -96,6 +101,8 @@ const LanguageMenu = ({ language, onPick }: { language: Language; onPick: (l: La
                             className={cn("menu__item", language === l.value && "menu__item--on")}
                             aria-pressed={language === l.value}
                             onClick={() => {
+                                // 다른 언어를 고르면 지구본이 한 바퀴 돌아 그 나라로 간다
+                                if (l.value !== language) globeRef.current?.spin(1, 1500);
                                 onPick(l.value);
                                 setOpen(false);
                                 buttonRef.current?.focus({ preventScroll: true });

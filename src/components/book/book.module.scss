@@ -340,6 +340,11 @@ $lamp-hatch: false;
             stroke-width: 1.6;
         }
     }
+    // 지구본은 테·받침까지 있어 전구보다 조금 크게
+    [class*="toggle__globe"] svg {
+        width: 21px;
+        stroke-width: 1.35;
+    }
     @include book-mobile {
         left: 16px;
         right: 16px;
