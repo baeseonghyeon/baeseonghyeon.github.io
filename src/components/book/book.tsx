@@ -47,6 +47,7 @@ const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
+const CLOSED_IN = 4; // 덮인 책에서 밑판지를 왼쪽 끝보다 안에서 시작하는 폭(px) — 끝선은 .frame--closed 띠만 그린다
 const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
 const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
@@ -1331,7 +1332,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     style={stageBox}
                 >
                     <div
-                        className={cn("book")}
+                        className={cn("book", cur === 0 && "book--closed")}
                         style={{
                             transform: `translateX(${cur === 0 ? -PW / 2 : 0}px)`,
                             // 덮을 땐 표지가 거의 닫힐 무렵(70%)부터 가운데로 옮기기 시작해 닫힘에 이어 자연스럽게 자리에 온다.
@@ -1347,10 +1348,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             className={cn("board", "board--l", cur > 0 && "board--open")}
                             style={{ left: -(edgeL + BOARD_SQ), width: PW + edgeL + BOARD_SQ + 1, ...leftSide }}
                         />
-                        {/* 덮인 책은 앞판지와 딱 겹치게(1px 삐져나오면 책등 쪽에 겹선이 생긴다) */}
+                        {/* 덮인 책은 앞판지와 딱 겹치게. 왼쪽 끝은 .frame--closed 띠만 그리도록 CLOSED_IN 만큼 안에서 시작한다 */}
                         <div
                             className={cn("board", "board--r", cur > 0 && "board--open")}
-                            style={{ left: cur === 0 ? PW : PW - 1, width: PW + (cur === 0 ? 0 : edgeR) + BOARD_SQ + (cur === 0 ? 0 : 1) }}
+                            style={{ left: cur === 0 ? PW + CLOSED_IN : PW - 1, width: PW + BOARD_SQ + (cur === 0 ? -CLOSED_IN : edgeR + 1) }}
                         />
                         <div className={cn("frame", cur === 0 && "frame--closed")} style={{ left: PW, width: PW }} />
                         <div className={cn("frame")} style={{ left: 0, width: PW, ...leftSide }} />
