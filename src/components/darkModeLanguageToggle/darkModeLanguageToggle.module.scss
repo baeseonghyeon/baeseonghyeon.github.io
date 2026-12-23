@@ -90,6 +90,7 @@
             padding-bottom: 1px;
             padding-left: 1px;
             display: inline-block;
+            white-space: nowrap; // 글꼴 폭이 달라도 「KO」가 두 줄로 꺾이지 않게
 
             // 텍스트 전환 애니메이션
             &.animating {
