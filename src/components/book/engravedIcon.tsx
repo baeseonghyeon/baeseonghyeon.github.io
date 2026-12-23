@@ -51,19 +51,25 @@ const EngravedIcon = ({ kind, size = 22 }: { kind: Kind; size?: number }) => {
         return (
             <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
                 <Hatch id={id} gap={1.9} />
-                <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill={`url(#${id})`} stroke={INK} strokeWidth="1" />
-                <path d="M7 7.5 L9.6 17 L17 7.5" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinejoin="round" />
+                {/* V 둘레는 흰색을 칠하지 않고 사선을 비운다 — 어두운 종이에서도 종이색이 비친다 */}
+                <mask id={`${id}-v`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+                    <rect width="24" height="24" fill="#fff" />
+                    <path d="M7 7.5 L9.6 17 L17 7.5" fill="none" stroke="#000" strokeWidth="3.6" strokeLinejoin="round" />
+                </mask>
+                <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill={`url(#${id})`} mask={`url(#${id}-v)`} />
+                <rect x="1.5" y="1.5" width="21" height="21" rx="4" fill="none" stroke={INK} strokeWidth="1" />
                 <path d="M7 7.5 L9.6 17 L17 7.5" fill="none" stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />
             </svg>
         );
     }
 
-    // 편지 봉투
+    // 편지 봉투 — 덮개는 칠하지 않고 비워 종이색이 비친다
     return (
         <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
             <Hatch id={id} gap={1.9} />
-            <rect x="1.5" y="4.5" width="21" height="15" rx="1.5" fill={`url(#${id})`} stroke={INK} strokeWidth="1" />
-            <path d="M2 5.5 L12 13 L22 5.5" fill="#fff" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
+            <path d="M2 5.5 L12 13 L22 5.5 L22.5 18 Q22.5 19.5 21 19.5 H3 Q1.5 19.5 1.5 18 Z" fill={`url(#${id})`} />
+            <rect x="1.5" y="4.5" width="21" height="15" rx="1.5" fill="none" stroke={INK} strokeWidth="1" />
+            <path d="M2 5.5 L12 13 L22 5.5" fill="none" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
         </svg>
     );
 };
