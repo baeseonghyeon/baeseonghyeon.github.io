@@ -1,5 +1,6 @@
 import cb from "classnames/bind";
-import { Nanum_Pen_Script, Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
+import { Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
+import localFont from "next/font/local";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRecoilValue } from "recoil";
 import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLanguageToggle";
@@ -24,20 +25,36 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
 const cn = cb.bind(styles);
 
 
-// 굵기는 실제로 쓰는 것만 받는다 (sans 500 은 책 화면에서 쓰지 않아 뺐다)
-const sans = Noto_Sans_KR({ weight: ["400"], subsets: ["latin"], display: "swap" });
-const serif = Noto_Serif_KR({
-    weight: ["300", "400"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-serif",
-});
-const pen = Nanum_Pen_Script({
+// 사이트 글에 쓰는 글자만 담은 글꼴(scripts/subset-fonts.mjs). 구글 글꼴은 첫 화면에서만 50여 조각(1.2MB)을 받아 모바일이 느렸다
+const sans = localFont({
+    src: "./fonts/sans-400.woff2",
     weight: "400",
-    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-sans-book",
+    adjustFontFallback: false,
+    preload: false, // 일본어 화면은 기기 글꼴을 써서, 미리 받으면 헛받는다
+});
+const serif = localFont({
+    src: [
+        { path: "./fonts/serif-300.woff2", weight: "300" },
+        { path: "./fonts/serif-400.woff2", weight: "400" },
+    ],
+    display: "swap",
+    variable: "--font-serif-book",
+    adjustFontFallback: false,
+    preload: false,
+});
+// 위 파일에 없는 글자(글을 고쳐 새로 생긴 글자)가 있을 때만 그 조각을 받는다
+const sansMore = Noto_Sans_KR({ weight: ["400"], display: "swap", preload: false, variable: "--font-sans-more" });
+const serifMore = Noto_Serif_KR({ weight: ["300", "400"], display: "swap", preload: false, variable: "--font-serif-more" });
+// 손글씨는 카드 제목에만 쓴다 — 그 글자만 담은 파일(제목을 고치면 scripts/subset-fonts.mjs 로 다시 만든다)
+const pen = localFont({
+    src: "./fonts/pen.woff2",
+    weight: "400",
     display: "swap",
     variable: "--font-pen",
-    adjustFontFallback: false, // 이 글꼴은 대체 글꼴 보정값이 없어 빌드 경고가 난다
+    adjustFontFallback: false,
+    preload: false,
 });
 
 // 책 크기(디자인 기준값). 화면에 맞춰 통째로 줄인다.
@@ -312,6 +329,23 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         landing.current = { at, route, key: pages[p].key };
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
+
+    // 예비 글꼴(구글 조각)은 책 글꼴이 다 온 뒤에 잇는다 — 먼저 이어 두면 받는 동안 브라우저가 조각까지 함께 받는다
+    const [moreFonts, setMoreFonts] = useState(false);
+    useEffect(() => {
+        if (language === Language.jp || !document.fonts?.load) return; // 일본어는 기기 글꼴
+        let alive = true;
+        Promise.all([
+            document.fonts.load(`400 16px ${sans.style.fontFamily}`),
+            document.fonts.load(`300 16px ${serif.style.fontFamily}`),
+            document.fonts.load(`400 16px ${serif.style.fontFamily}`),
+        ])
+            .catch(() => undefined) // 못 받았으면 예비 글꼴이 대신한다
+            .then(() => alive && setMoreFonts(true));
+        return () => {
+            alive = false;
+        };
+    }, [language]);
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
@@ -1169,7 +1203,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", sans.variable, serif.variable, moreFonts && [sansMore.variable, serifMore.variable], pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
