@@ -78,7 +78,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
         if (!card) return;
         const onDown = (e: PointerEvent) => {
             const el = e.target as Element;
-            if (cardRef.current?.contains(el) || el.closest?.(`.${cn("obj")}`)) return;
+            if (cardRef.current?.contains(el) || el.closest?.("[data-card]") || el.closest?.(`.${cn("obj")}`)) return;
             setCard(null);
         };
         document.addEventListener("pointerdown", onDown);

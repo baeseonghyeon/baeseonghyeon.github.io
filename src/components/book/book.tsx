@@ -17,6 +17,7 @@ import { iconKindOf } from "./engravedIcon";
 import { BOOK_SANS, BOOK_SERIF } from "libs/bookFonts";
 import { t } from "./bookText";
 import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
+import TuckedKeyring from "./tuckedKeyring";
 import styles from "./book.module.scss";
 
 // 화면에 그리기 전에 실행(빌드할 때 서버에서는 그릴 화면이 없어 useEffect 로 — React 경고 방지)
@@ -711,6 +712,9 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             transformOrigin: `50% ${Math.round(mobileRow.top)}px`,
         };
     })();
+    // 경력 마지막 쪽(글이 이어지면 이어진 끝 쪽)에 열쇠고리를 얹는다
+    const ringPage = mpages[cur];
+    const ringHere = isMobile && !!ringPage && pages[ringPage.i]?.kind === "experience" && mpages[cur + 1]?.i !== ringPage.i;
     // 책이 머리말에 붙는 폰에서는 당김줄이 쪽 첫 줄을 가린다 — 표지에만 걸어 두고 펼치면 걷어 올린다
     const cordTucked = isMobile && !scrolls && cur > 0 && mobileRow.top < CORD_TOP;
     // 옆으로 눕힌 폰: 책상 전체 높이 = 머리글 + 책 + 갈피 + 물건 줄(크게 보기는 끄기 단추 자리 64)
@@ -1092,6 +1096,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 도판 액자([data-zoom])는 누르면 확대지만, 그 위에서 밀면 넘겨야 한다(모바일 도판 쪽은 그림이 대부분을 덮는다) — 끌기 판정에서 뺀다
     const interactive = (t: EventTarget | null) =>
         t instanceof Element && !!t.closest("a, button, iframe, input, textarea, video, [role=button]:not([data-zoom])");
+    // 모바일은 화면 끝에서 끝까지가 넘기는 자리다 — 책 밖 좁은 띠에서 시작해도, 링크 위에서 시작해도(차례는 줄 전체가 링크) 밀면 넘긴다.
+    // 책상 물건·카드, 영상처럼 스스로 손을 받는 것만 뺀다
+    const canGrab = (e: React.PointerEvent) => {
+        if (!isMobile) return !interactive(e.target);
+        const r = stageRef.current?.getBoundingClientRect();
+        if (!r || e.clientY < r.top - 8 || e.clientY > r.bottom + M_TABS) return false;
+        return !(e.target as Element).closest(`iframe, input, textarea, video, .${cn("obj")}, .${cn("chat")}`);
+    };
     const onPlate = (t: EventTarget | null) => t instanceof Element && !!t.closest("[data-zoom]");
     // 방금 끌어서 넘겼으면 손을 뗄 때 따라오는 클릭으로 확대하지 않는다
     const dragged = useRef(false);
@@ -1100,14 +1112,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         zoomTo(el);
     };
     const onPointerDown = (e: React.PointerEvent) => {
-        if (e.button !== 0 || interactive(e.target) || zoom) return;
+        dragged.current = false;
+        if (e.button !== 0 || zoom || !canGrab(e)) return;
         const el = stageRef.current;
         let dir: 1 | -1 | 0 = 0;
         if (!isMobile && el) {
             const r = el.getBoundingClientRect();
             dir = cur === 0 ? 1 : cur === last ? -1 : e.clientX > r.left + r.width / 2 ? 1 : -1;
         }
-        dragged.current = false;
         grab.current = { x: e.clientX, y: e.clientY, t: performance.now(), dir, moved: false, p: 0 };
     };
     const onPointerMove = (e: React.PointerEvent) => {
@@ -1115,7 +1127,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (!g) {
             // 마우스를 가장자리에 올리면 장 귀퉁이가 살짝 들린다(누를 수 있다는 표시)
             if (e.pointerType === "mouse" && !reading && !zoom) {
-                const z = interactive(e.target) || onPlate(e.target) ? 0 : zoneOf(e.clientX);
+                const z = !canGrab(e) || interactive(e.target) || onPlate(e.target) ? 0 : zoneOf(e.clientX);
                 setPeek(z === 1 ? "next" : z === -1 ? "prev" : null);
             }
             return;
@@ -1151,7 +1163,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (!g) return;
         if (!g.moved) {
             // 도판을 누른 건 확대(액자 클릭)가 맡는다 — 가장자리 넘김 구역이어도 넘기지 않는다
-            if (cancel || onPlate(e.target)) return;
+            if (cancel || onPlate(e.target) || interactive(e.target)) return;
+            // 책 밖 띠: 왼쪽에 엿보이는 앞 쪽(mPeek)은 스스로 넘긴다. 오른쪽 쪽 두께는 다음 쪽으로
+            if (isMobile && !stageRef.current?.contains(e.target as Node)) {
+                if (cur > 0 && cur < last && e.clientX > (stageRef.current?.getBoundingClientRect().right ?? Infinity)) goTo(cur + 1);
+                return;
+            }
             const z = zoneOf(e.clientX);
             if (z) {
                 setPeek(null);
@@ -1161,7 +1178,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         }
         // 3분의 1 넘게 넘겼거나 빠르게 튕기면 넘기고, 아니면 제자리로
         const v = Math.abs(e.clientX - g.x) / Math.max(1, performance.now() - g.t);
-        const commit = !cancel && (g.p > 0.33 || (v > 0.6 && g.p > 0.05));
+        // 모바일은 미는 쪽 끝 가까이에서 시작하면 3분의 1을 밀 자리가 없다 — 남은 거리의 절반만 밀어도 넘긴다
+        const room = (g.dir === 1 ? g.x : view.w - g.x) / Math.max(1, view.w * 0.9);
+        const need = isMobile ? Math.min(0.28, Math.max(0.06, room * 0.5)) : 0.33;
+        const commit = !cancel && (g.p > need || (v > (isMobile ? 0.4 : 0.6) && g.p > 0.05));
         dragged.current = true;
         setDrag(null);
         if (commit) goTo(cur + g.dir);
@@ -1257,7 +1277,19 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 <i />
                 <i />
             </div>
-            <div ref={camRef} className={cn("cam")} style={{ transform: zoom?.tf }}>
+            <div
+                ref={camRef}
+                className={cn("cam", isMobile && "cam--mobile")}
+                style={{ transform: zoom?.tf }}
+                {...(isMobile ? handDrag : {})}
+                // 밀어서 넘긴 뒤 따라오는 클릭으로 링크가 열리거나 책이 덮이지 않게
+                onClickCapture={(e) => {
+                    if (!isMobile || !dragged.current) return;
+                    dragged.current = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                }}
+            >
             {/* 책상 위 물건 — 저마다 하는 일이 있다(카드로 뜻을 말한다) */}
             <DeskObjects
                 language={language}
@@ -1335,7 +1367,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 <div
                     ref={stageRef}
                     className={cn("stage", "stage--mobile", cur === 0 && "stage--closed", (cur === 0 || coverTurning || drag?.leaf === 0) && "stage--cover", drag && "stage--drag", peek && "stage--peek")}
-                    {...handDrag}
                     style={{ width: mobileSize.w, height: mobileSize.h, top: Math.round(mobileRow.top), left: mStageLeft }}
                 >
                     <div className={cn("base")} style={{ width: mobileSize.w, height: mobileSize.h }}>
@@ -1369,6 +1400,17 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         </div>
                     ))}
                 </div>
+                    <TuckedKeyring
+                        stageRef={stageRef}
+                        leaf={cur}
+                        show={ringHere && !drag}
+                        up={(mpages[cur]?.part ?? 0) > 0}
+                        delay={dur * 0.7}
+                        label={t("keyring", language)}
+                        open={card === "keyring"}
+                        onToggle={() => setCard(card === "keyring" ? null : "keyring")}
+                        deps={[language, mobileSize, mpages, profile]}
+                    />
                 </div>
             ) : (
                 <div
