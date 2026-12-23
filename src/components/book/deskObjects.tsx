@@ -19,6 +19,7 @@ interface Contact {
 interface DeskObjectsProps {
     language: Language;
     isMobile: boolean;
+    low: boolean; // 옆으로 눕힌 휴대폰 — 쪽지를 작게 놓고 연락처는 카드로
     tight: boolean; // 책상이 좁아 쪽지를 내려 둘 때
     hidden: boolean; // 크게 보기·모바일 자리 없음
     reading: boolean;
@@ -39,17 +40,25 @@ const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안
  * 쪽지는 PC 에선 연락처가 이미 적혀 있어 카드가 없고, 모바일에선 카드에 연락처를 보여 준다.
  */
 const DeskObjects = (props: DeskObjectsProps) => {
-    const { language, isMobile, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts } =
+    const { language, isMobile, low, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts } =
         props;
     const L = (k: Parameters<typeof t>[0]) => t(k, language);
     const cardRef = useRef<HTMLDivElement>(null);
     const objsRef = useRef<HTMLDivElement>(null);
     const closeTimer = useRef<number>();
+    const skipOpen = useRef(false); // 카드를 닫으며 물건으로 초점을 돌릴 때는 다시 열지 않는다
+
+    // 카드 안 링크·단추(키보드로 오갈 때 쓴다)
+    const cardItems = () => Array.from(cardRef.current?.querySelectorAll<HTMLElement>("a[href], button") ?? []);
+    const triggerOf = (kind: DeskCard) => objsRef.current?.querySelector<HTMLElement>(`[data-card="${kind}"]`);
 
     const keepOpen = () => window.clearTimeout(closeTimer.current);
     const closeSoon = () => {
         keepOpen();
-        closeTimer.current = window.setTimeout(() => setCard(null), CLOSE_DELAY);
+        closeTimer.current = window.setTimeout(() => {
+            // 키보드로 카드 안을 고르는 중이면 마우스가 벗어나도 닫지 않는다
+            if (!cardRef.current?.querySelector(":focus-visible")) setCard(null);
+        }, CLOSE_DELAY);
     };
     useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
@@ -69,23 +78,34 @@ const DeskObjects = (props: DeskObjectsProps) => {
     const trigger = (kind: DeskCard) =>
         isMobile
             ? {
+                  "data-card": kind,
                   onClick: (e: React.MouseEvent) => {
                       e.preventDefault();
                       setCard(card === kind ? null : kind);
                   },
               }
             : {
+                  "data-card": kind,
                   onMouseEnter: () => {
                       keepOpen();
                       setCard(kind);
                   },
                   onMouseLeave: closeSoon,
                   onFocus: () => {
+                      if (skipOpen.current) return;
                       keepOpen();
                       setCard(kind);
                   },
                   onBlur: (e: React.FocusEvent) => {
                       if (!cardRef.current?.contains(e.relatedTarget as Node)) closeSoon();
+                  },
+                  // 카드는 물건 네 개 뒤에 그려져 있어 Tab 이 다음 물건으로 건너뛰고 카드가 닫혔다 — 열린 카드 안으로 먼저 들어간다
+                  onKeyDown: (e: React.KeyboardEvent) => {
+                      if (e.key !== "Tab" || e.shiftKey || card !== kind) return;
+                      const first = cardItems()[0];
+                      if (!first) return;
+                      e.preventDefault();
+                      first.focus();
                   },
               };
 
@@ -196,7 +216,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
             </button>
 
             {/* 쪽지 = 연락처 */}
-            {isMobile ? (
+            {isMobile || low ? (
                 <button
                     type="button"
                     className={cn("obj", "obj--note", card === "note" && "is-open")}
@@ -255,6 +275,30 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 aria-hidden={!card}
                 onMouseEnter={isMobile ? undefined : keepOpen}
                 onMouseLeave={isMobile ? undefined : closeSoon}
+                onKeyDown={
+                    isMobile
+                        ? undefined
+                        : (e) => {
+                              if (e.key === "Escape") {
+                                  // 카드만 닫고 초점은 물건으로 — 감춰진 링크에 초점이 남지 않게
+                                  e.stopPropagation();
+                                  skipOpen.current = true;
+                                  triggerOf(shown.current)?.focus();
+                                  skipOpen.current = false;
+                                  setCard(null);
+                                  return;
+                              }
+                              if (e.key !== "Tab") return;
+                              const items = cardItems();
+                              if (document.activeElement !== items[e.shiftKey ? 0 : items.length - 1]) return;
+                              // 카드 끝에서는 물건으로 돌아간다 — 앞으로 갈 땐 브라우저가 거기서 다음 물건으로 이어 간다
+                              if (e.shiftKey) e.preventDefault();
+                              triggerOf(shown.current)?.focus();
+                          }
+                }
+                onBlur={(e) => {
+                    if (!isMobile && !e.currentTarget.contains(e.relatedTarget as Node)) closeSoon();
+                }}
             >
                 <div className={cn("chat__kicker")}>{c.kicker}</div>
                 <div className={cn("chat__title")}>{c.title}</div>
