@@ -1254,6 +1254,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     "--bw": `${((PW * 2 + TAB_W * 2) * scale) / 2}px`,
                     "--bh": `${(PH * scale) / 2}px`,
                     "--cx": `${shiftX}px`,
+                    "--bl": `${((cur === 0 ? PW / 2 : PW + edgeL) + BOARD_SQ) * scale}px`, // 책 가운데에서 왼쪽 판지 끝까지(다크 모드 쪽지를 이 앞까지만 그린다)
                     "--desk-h": scrolls ? `${deskH}px` : undefined,
                     "--m-top": `${mobileRow.top}px`,
                     "--m-h": `${mobileSize.h}px`,

@@ -435,6 +435,26 @@ $lamp-hatch: false;
             }
         }
     }
+    // 쪽지를 그늘 위로 올리면 책보다도 위가 된다 — 책과 겹치는 자리는 도려내 라이트 모드처럼 책 밑에 깔린 것으로 보이게.
+    // 쪽지는 기울어 있어, 기울지 않은 칸(noteSlot)에서 책 왼쪽 끝(--bl)·아래 끝에 맞춰 자른다. 올리거나 링크를 고르면 다 보인다
+    .objs:not(.objs--mobile) .noteSlot {
+        --x: calc(50% + var(--cx, 0px) - var(--bl, 0px));
+        --y: calc(var(--B) + 9 * var(--u));
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        clip-path: polygon(-50px -50px, var(--x) -50px, var(--x) var(--y), 100% var(--y), 100% calc(100% + 400px), -50px calc(100% + 400px));
+        .obj--note {
+            pointer-events: auto;
+        }
+        &:hover,
+        &:focus-within {
+            z-index: 20;
+            clip-path: none;
+        }
+    }
     .readingOff {
         color: #ddd !important;
     }
@@ -576,7 +596,8 @@ $lamp-hatch: false;
 
 /* ---------- 책상 위 물건 ---------- */
 // 물건마다 하는 일이 있다: 커피 = 커피챗, 포스트잇 = 연락처, 만년필 = 쓴 글, 안경 = 크게 보기
-.objs {
+.objs,
+.noteSlot {
     display: contents;
 }
 .obj {
@@ -3068,11 +3089,13 @@ $lamp-hatch: false;
     }
 }
 // 옆자리가 좁은 화면(아이패드 가로 등): 펼친 책 옆에는 자리가 없으니 열쇠고리도 덮인 책 옆 빈자리에 두고, 펼치면 치운다
-@media screen and (min-width: 768px) and (max-width: 1365px), screen and (min-width: 768px) and (max-aspect-ratio: 3/2) {
+// (폭 1400 까지: 13인치 아이패드 사파리는 1366×900 안팎이라 비율만으로는 걸리지 않아 열쇠고리가 87px 로 줄었다)
+@media screen and (min-width: 768px) and (max-width: 1400px), screen and (min-width: 768px) and (max-aspect-ratio: 3/2) {
     .objs:not(.objs--mobile) {
         .obj--keyring {
-            width: calc(190 * var(--u));
-            left: calc(var(--R) - 215 * var(--u));
+            width: calc(275 * var(--u)); // 안경(440)·만년필(340)과 어울리는 크기
+            left: calc(var(--R) - 222 * var(--u));
+            top: calc(var(--T) + 45 * var(--u));
             transition: opacity 0.6s 0.5s;
         }
         .obj--ringAway {
@@ -3081,7 +3104,8 @@ $lamp-hatch: false;
             transition: opacity 0.15s, visibility 0s 0.15s;
         }
         .chat--keyring {
-            right: calc(100% - var(--R) + 215 * var(--u) + 14px);
+            right: calc(100% - var(--R) + 222 * var(--u) + 14px);
+            top: calc(var(--T) + 80 * var(--u));
         }
         // 왼쪽 아래 쪽지와 겹치지 않게 조금 작게, 조금 위로
         .obj--season {
@@ -3112,6 +3136,7 @@ $lamp-hatch: false;
         }
         // 열쇠고리는 책 위 안경과 만년필 사이(펼쳐도 그대로), 특별한 날의 물건은 책 아래 왼쪽
         .obj--keyring {
+            width: calc(190 * var(--u));
             left: calc(var(--L) + 575 * var(--u));
             top: calc(var(--T) - 262 * var(--u));
         }
