@@ -18,6 +18,9 @@ import { BOOK_SANS, BOOK_SERIF } from "libs/bookFonts";
 import { t } from "./bookText";
 import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
 import TuckedKeyring from "./tuckedKeyring";
+import Falling from "./falling";
+import { useSeason } from "libs/season";
+import ObjImg from "./objImg";
 import styles from "./book.module.scss";
 
 // 화면에 그리기 전에 실행(빌드할 때 서버에서는 그릴 화면이 없어 useEffect 로 — React 경고 방지)
@@ -326,6 +329,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
+    const season = useSeason();
     const [calm, setCalm] = useState(false);
     useEffect(() => setCalm(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches), []);
     useEffect(() => {
@@ -695,6 +699,9 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const edgeW = (n: number) => (n <= 0 ? 0 : Math.max(2, Math.min(6, Math.round(n * 0.1))));
     const mEdgeL = edgeW(cur);
     const mEdgeR = cur === 0 ? 0 : edgeW(mpages.length - 1 - cur);
+    const seasonOn = cur === 0 && !notFound; // 특별한 날의 눈·불빛은 표지에서만
+    // 모바일 표지 모서리에 놓는 특별한 날 물건의 폭 — 낮은 폰에서는 소개 글에 닿지 않게 덜 키운다
+    const toyW = Math.round(Math.min((season?.size ?? 260) * 0.38, mobileSize.h * 0.23));
     const mStageLeft = Math.round((view.w - mobileSize.w) / 2);
     const mLeftPage = mStageLeft - mobileSize.w; // 넘긴 쪽(대부분 화면 밖)
     // 모바일 크게 보기: 쪽 나눔은 그대로 두고 책(판지·쪽·갈피)을 통째로 확대한다. 좌우는 쪽이 화면 끝 4px 까지,
@@ -1271,12 +1278,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             {/* 카메라: 책상 위 모든 것(책·물건)을 한 층으로 묶어 도판 가까이 보기 때 함께 다가간다 */}
             {/* 다크 모드 독서등 그늘(scss .lamp) — 카메라와 같은 transform 이라 도판을 가까이 볼 때 빛도 함께 다가간다.
                 첫 칸은 단색 그늘, 나머지 셋은 빗금(지금은 꺼 둠, scss $lamp-hatch) */}
-            <div className={cn("lamp")} aria-hidden style={{ transform: zoom?.tf }}>
+            <div className={cn("lamp", season?.light && `lamp--${season.light}`, seasonOn && "lamp--on")} aria-hidden style={{ transform: zoom?.tf }}>
                 <i />
                 <i />
                 <i />
                 <i />
             </div>
+            {season?.light && <div className={cn("glow", `glow--${season.light}`, seasonOn && "glow--on", boot === "done" && "glow--lit")} aria-hidden />}
+            {season?.fall && !calm && <Falling kind={season.fall} on={boot === "done" && seasonOn && !reading} />}
             <div
                 ref={camRef}
                 className={cn("cam", isMobile && "cam--mobile")}
@@ -1304,6 +1313,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 mail={mail}
                 blog={blog}
                 contacts={contacts}
+                season={season}
+                onCover={cur === 0}
             />
             {reading && (
                 <button type="button" className={cn("readingOff")} onClick={() => setReading(false)}>
@@ -1400,6 +1411,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         </div>
                     ))}
                 </div>
+                    {/* 특별한 날의 물건: 모바일은 책상에 자리가 없어 덮인 표지 오른쪽 아래 모서리에 작게 얹는다 */}
+                    {season?.object && !low && (
+                        <div
+                            className={cn("coverToy", cur === 0 && !drag && "coverToy--on")}
+                            style={{ width: toyW, left: mStageLeft + mobileSize.w - toyW + 4, top: Math.round(mobileRow.top) + mobileSize.h - Math.round(toyW * 0.66) }}
+                            aria-hidden
+                        >
+                            <ObjImg name={season.object} />
+                        </div>
+                    )}
                     <TuckedKeyring
                         stageRef={stageRef}
                         leaf={cur}

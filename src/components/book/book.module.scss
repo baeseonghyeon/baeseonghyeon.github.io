@@ -113,6 +113,79 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         transition: none !important;
     }
 }
+/* 특별한 날(libs/season.ts) 표지에 내리는 눈·꽃잎(falling.tsx) — 책·글 위로 지나가되 누르는 것은 막지 않는다 */
+.fall {
+    position: absolute;
+    inset: 0;
+    z-index: 6; // 어두운 화면의 그늘(5) 위
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0s 0.4s;
+    svg {
+        position: absolute;
+        top: -30px;
+        overflow: visible;
+        fill: none;
+        stroke: #2b2b2b;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation: fall linear infinite paused;
+    }
+    &__bold {
+        stroke-width: 1.15;
+    }
+    &__thin {
+        stroke-width: 0.6;
+    }
+    &__edge {
+        display: none;
+    }
+    &__fill {
+        fill: #fff;
+        stroke-width: 0.8;
+    }
+    &--on {
+        opacity: 0.8;
+        visibility: visible;
+        transition: opacity 1.2s;
+        svg {
+            animation-play-state: running;
+        }
+    }
+    @include book-mobile {
+        svg:nth-child(n + 15) {
+            display: none;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        display: none;
+    }
+}
+// 어두운 화면: 흰 눈 — 불빛 받은 종이 위에서도 보이게 가는 먹 테두리를 두른다
+:global(.dark-theme) .fall {
+    &__bold,
+    &__thin {
+        stroke: #fff;
+    }
+    &__edge {
+        display: inline;
+        stroke: rgba(30, 28, 24, 0.55);
+        stroke-width: 2.1;
+    }
+    &__fill {
+        stroke: rgba(30, 28, 24, 0.7);
+        & + .fall__thin {
+            stroke: rgba(30, 28, 24, 0.55);
+        }
+    }
+}
+@keyframes fall {
+    to {
+        transform: translate(var(--drift), calc(100vh + 60px)) rotate(var(--turn));
+    }
+}
 .desk--boot-in {
     > :not(.cam),
     .cam > * {
@@ -171,6 +244,89 @@ $lamp-soft: radial-gradient(
 // 그늘 위 빗금(2026-12-22 시험, 글·갈피 위로 선이 지나가 껐다): true 면 빛에서 멀수록 간격이 반씩 좁아지는 빗금 세 겹
 // (18 → 9 → 4.5px, 고리마다 하나씩이라 빗금끼리 겹치지 않는다)
 $lamp-hatch: false;
+// 특별한 날의 불빛(다크 모드, libs/season.ts 의 light): 표지에서만 들어왔다가 책을 펼치면 평소 빛으로 돌아온다.
+// 색을 바꾸지 않고 덧칸의 투명도만 움직인다 — 책장을 넘기는 동안 화면을 다시 칠하지 않게
+@mixin desk-floor($a, $b, $c) {
+    background: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 5px),
+        radial-gradient(circle at var(--lamp), $a 0, $b 24vmax, $c 36vmax, #121211 50vmax, #070707 70vmax);
+}
+// 책상 바닥에 닿은 빛 — 책상 바탕 바로 위, 나무 결·책 아래
+.glow {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.9s;
+    &--on {
+        opacity: 1;
+    }
+    &--candle {
+        @include desk-floor(#665039, #52402e, #30261c);
+        // 촛불 둘레에 번지는 꼬마전구의 빨강·초록 — 불을 켤 때 한 번 밝게 들어왔다가 옅게 가라앉는다
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at calc(var(--lamp-x, 50%) - 25vmax) 26%, rgba(196, 40, 34, 0.62), transparent 15vmax),
+                radial-gradient(circle at calc(var(--lamp-x, 50%) + 25vmax) 30%, rgba(34, 132, 66, 0.62), transparent 15vmax),
+                radial-gradient(circle at calc(var(--lamp-x, 50%) - 24vmax) 80%, rgba(34, 132, 66, 0.62), transparent 15vmax),
+                radial-gradient(circle at calc(var(--lamp-x, 50%) + 24vmax) 82%, rgba(196, 40, 34, 0.62), transparent 15vmax);
+            opacity: 0.48;
+        }
+        &.glow--lit::after {
+            animation: glowFlare 2.2s ease-out;
+        }
+    }
+    &--pumpkin {
+        @include desk-floor(#604a38, #4d3b2c, #2e241d);
+    }
+    &--cool {
+        @include desk-floor(#53565a, #424548, #27292a);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+        &.glow--lit::after {
+            animation: none;
+        }
+    }
+}
+@keyframes glowFlare {
+    from {
+        opacity: 0;
+    }
+    22%,
+    38% {
+        opacity: 1;
+    }
+}
+:global(.dark-theme) .glow {
+    display: block;
+}
+// 종이에 닿은 빛은 아주 조금만 — 독서등(.lamp)의 둘째 칸에 덧댄다
+.lamp--candle {
+    --lamp-tint: rgba(255, 160, 70, 0.03);
+}
+.lamp--pumpkin {
+    --lamp-tint: rgba(255, 130, 50, 0.035);
+}
+.lamp--cool {
+    --lamp-tint: rgba(205, 226, 255, 0.09);
+}
+.lamp--candle,
+.lamp--pumpkin,
+.lamp--cool {
+    i:nth-child(2) {
+        display: block !important; // 아래 .lamp i 의 감춤보다 앞선다
+        background: radial-gradient($lamp-shape, var(--lamp-tint) 0 52%, transparent 52%);
+        opacity: 0;
+        transition: opacity 0.9s;
+    }
+    &.lamp--on i:nth-child(2) {
+        opacity: 1;
+    }
+}
 // 동판화식 독서등: 위에서 내려온 빛이 책 위에 경계가 또렷한 타원으로 떨어지고, 그 밖은 회색 두 단계로 끊겨 어두워진다.
 // 책·물건은 덮고, 머리말·쪽 넘김·쪽지·창(z 10↑)은 그 위. 카메라(.cam)와 같은 transform 을 받아 도판 확대 때 빛도 같이 커진다
 .lamp {
@@ -1440,11 +1596,19 @@ $lamp-hatch: false;
     display: block;
     mix-blend-mode: multiply;
     clip-path: ellipse(49.6% 49.6% at 50% 50%); // 그림 속 타원 테두리 밖의 바탕을 잘라 낸다
+    position: relative;
     width: 200px;
+    aspect-ratio: 3 / 4;
     margin-bottom: 28px;
     @include book-mobile {
         width: 150px;
         margin-bottom: 20px;
+    }
+    img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
 }
 .cover__name {
@@ -2022,6 +2186,23 @@ $lamp-hatch: false;
         opacity: 1;
         visibility: visible;
         transition: opacity 0.25s ease-out, visibility 0s;
+    }
+}
+// 모바일 표지 모서리에 얹은 특별한 날의 물건(PC 는 책상 위 .obj--season)
+.coverToy {
+    position: absolute;
+    z-index: 4;
+    img {
+        display: block;
+        width: 100%;
+    }
+    transform: rotate(-5deg);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s linear;
+    &--on {
+        opacity: 1;
+        transition: opacity 0.3s ease-out 0.45s;
     }
 }
 // 카드 안 단추(크게 보기 켜기)도 글자 단추처럼
@@ -2799,6 +2980,20 @@ $lamp-hatch: false;
         left: calc(var(--R) + 10 * var(--u));
         top: calc(var(--B) - 330 * var(--u));
     }
+    // 특별한 날의 물건: 덮인 책 왼쪽 아래의 빈 책상
+    .obj--season {
+        --rot: -7deg;
+        // 크기는 물건마다(libs/season.ts 의 size) — 책 쪽 끝과 바닥 선은 그대로 두고 왼쪽 위로 커진다
+        width: calc(var(--w) * var(--u));
+        left: calc(var(--L) + (315 - var(--w)) * var(--u));
+        top: calc(var(--B) - (90 + var(--w) * 0.66) * var(--u));
+        pointer-events: none;
+        transition: opacity 0.6s 0.5s;
+    }
+    .obj--away {
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
     // 지게차 열쇠고리: 당김줄과 머그 사이
     .obj--keyring {
         --rot: 8deg;
@@ -2835,6 +3030,8 @@ $lamp-hatch: false;
     }
 }
 
+// 특별한 날의 물건도 열쇠고리와 같은 화면에서만 — 좁으면 쪽지와 겹친다
+.obj--season,
 // 열쇠고리는 PC 책상에만 — 처음 그릴 때(폭을 재기 전)의 모바일과 옆자리가 좁은 화면에서는 감추고, 감춘 동안은 그림도 받지 않는다(lazy)
 .obj--keyring {
     @include book-mobile {

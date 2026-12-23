@@ -8,6 +8,8 @@ import { safeUrl } from "libs/safeUrl";
 import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
+import { useSeason } from "libs/season";
+import ObjImg from "./objImg";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
@@ -167,6 +169,7 @@ const BookPageContent = (props: Props) => {
         page.kind === "workLeft",
     );
 
+    const season = useSeason();
     // 초기 작업 연도 범위 (예: 2018 — 2020)
     const earlyYears = (() => {
         const ys = pages.filter((p) => p.kind === "early").flatMap((p) => p.early ?? []).map((w) => w.info.date.slice(0, 4)).sort();
@@ -180,11 +183,11 @@ const BookPageContent = (props: Props) => {
             return (
                 <div className={cn("pg", "pg--cover")}>
                     <div className={cn("cover__rule")} aria-hidden />
-                    <img
-                        className={cn("cover__portrait")}
-                        src="/img/book/portrait.webp"
-                        alt={t("name", language)}
-                    />
+                    <div className={cn("cover__portrait")}>
+                        <ObjImg name="portrait" alt={t("name", language)} first />
+                        {/* 특별한 날의 차림은 달라지는 부분만 초상 위에 얹는다 — 얼굴은 늘 같은 그림이다 */}
+                        {season?.wear && <ObjImg name={season.wear} first />}
+                    </div>
                     <h1 className={cn("cover__name")}>{t("name", language)}</h1>
                     <div className={cn("cover__sub")}>{t("nameSub", language)}</div>
                     <div className={cn("cover__orn")} aria-hidden />
