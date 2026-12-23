@@ -37,6 +37,7 @@
                     "url": "https://github.com/baeseonghyeon/likelion_syu_website"
                 }
             ],
+            "thumbUrl": "/img/works/early-likelion.webp",
             "image": null,
             "video": [
                 {
@@ -91,7 +92,7 @@
                 "jp": "図書館の来館イベントサイトを開発し、1か月で200名が参加しました。\nユーザー参加システム、リアルタイム照会、管理者ダッシュボードを実装しました。"
             },
             "link": null,
-            "thumbUrl": "https://imgur.com/Za8c1HJ",
+            "thumbUrl": "/img/works/early-library-event.webp",
             "image": [
                 {
                     "url": "https://imgur.com/DJ3skmm",
@@ -171,7 +172,7 @@
                     "url": "https://www.joongang.co.kr/article/23625842"
                 }
             ],
-            "thumbUrl": null,
+            "thumbUrl": "/img/works/early-smart-port.webp",
             "video": [
                 {
                     "url": "https://www.youtube.com/embed/56Nr-upcPYU",
@@ -230,7 +231,7 @@
                     "url": "https://github.com/likelion-syu/syufesta"
                 }
             ],
-            "thumbUrl": null,
+            "thumbUrl": "/img/works/early-syufesta-tall.webp",
             "image": [
                 {
                     "url": "https://imgur.com/7RcFGNU",
@@ -317,7 +318,7 @@
                     "url": "https://github.com/junho85/garden4"
                 }
             ],
-            "thumbUrl": null,
+            "thumbUrl": "/img/works/early-jandi-tall.webp",
             "image": null,
             "video": [
                 {

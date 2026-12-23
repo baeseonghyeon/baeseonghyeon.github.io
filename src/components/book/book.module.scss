@@ -322,7 +322,7 @@ $lamp-hatch: false;
         opacity: 0.85;
         white-space: nowrap;
     }
-    // 다크 모드 토글·언어 — 같은 높이 상자에 세로 가운데로 맞추고, 아이콘 선 굵기와 글자 굵기를 이름(15px 보통 굵기)에 맞춘다
+    // 언어·다크 모드 토글 — 같은 높이 상자에 세로 가운데로 맞추고, 아이콘 선 굵기와 글자 굵기를 이름(15px 보통 굵기)에 맞춘다
     [class*="toggle__container"] {
         top: 0;
         gap: 8px;
@@ -336,16 +336,9 @@ $lamp-hatch: false;
         // 해·달 아이콘 그림은 빛살 끝까지 상자를 채워 글자보다 1px 남짓 높아 보인다 — 잉크 중심을 글자(안내·EN)에 맞춤
         top: 1px;
         svg {
-            width: 17px;
-            stroke-width: 1.6;
+            width: 24px;
+            stroke-width: 1.25;
         }
-    }
-    [class*="toggle__language"] {
-        padding: 0 !important;
-        font-size: 15px !important;
-        font-weight: 400 !important;
-        line-height: 1;
-        letter-spacing: 0.02em;
     }
     @include book-mobile {
         left: 16px;
@@ -380,10 +373,10 @@ $lamp-hatch: false;
         pointer-events: auto;
         font-size: 15px;
         padding: 6px 10px;
-        &:hover:not(:disabled) {
+        &:hover:not([aria-disabled="true"]) {
             color: $blue;
         }
-        &:disabled {
+        &[aria-disabled="true"] {
             opacity: 0.3;
             cursor: default;
         }
@@ -733,6 +726,18 @@ $lamp-hatch: false;
             flex: none;
         }
     }
+}
+
+// 연락처를 다 적지 못하는 작은 쪽지(모바일·낮은 창): 글자 대신 편지봉투만 그려 둔다 — 누르면 카드로 연락처가 뜬다
+.obj__mail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 25%;
+    display: flex;
+    justify-content: center;
+    transform: rotate(-4deg); // 쪽지가 붙은 기울기
+    pointer-events: none;
 }
 
 /* ---------- 책 ---------- */
@@ -1251,16 +1256,26 @@ $lamp-hatch: false;
 /* ---------- 쪽 안 ---------- */
 // 끝 페이지 — 잉크병 삽화·맺음 문구
 .back__art {
-    width: 260px;
-    max-width: 52%;
-    height: auto;
+    width: 220px;
+    max-width: 82%;
+    .plate__frame {
+        height: auto;
+    }
+    .plate__frame img {
+        width: 100%;
+        border: 0; // 화면 캡처가 아니라 그림이라 종이에 바로 놓인 것처럼
+    }
+    .pg--backArt & {
+        width: 360px;
+    }
     @include book-mobile {
         width: calc(var(--m-h) * 0.36);
     }
 }
 .back__line {
-    margin: 26px 0 0;
-    font-size: 21px;
+    margin: 0;
+    font-size: 26px;
+    font-weight: 400;
     color: #333;
     @include book-mobile {
         margin-top: 18px;
@@ -1317,9 +1332,6 @@ $lamp-hatch: false;
         text-align: center;
         font-family: $serif;
         color: $gray;
-    }
-    &--contact {
-        justify-content: flex-start;
     }
     @include book-mobile {
         padding: 24px 22px 40px;
@@ -1547,30 +1559,39 @@ $lamp-hatch: false;
 .early {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 14px;
 }
 .early__item {
     break-inside: avoid;
     display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    gap: 14px;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 18px;
     align-items: start;
     .row {
         padding: 0;
     }
 }
-// 작은 대표 사진: 정사각 칸에 꽉 채우고, 가는 테두리만
-.early__thumb {
-    width: 64px;
-    height: 64px;
-    margin-top: 2px;
-    overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    img {
+// 대표 사진: 다른 도판과 같은 꺾쇠 액자. 가로 화면은 3:2, 세로 화면은 2:3 그대로
+.early__plate {
+    --w: 148px;
+    padding: 6px;
+    justify-self: center;
+    &--tall {
+        --w: 100px;
+    }
+    .plate__frame {
+        width: var(--w);
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+    &--tall .plate__frame {
+        aspect-ratio: 2 / 3;
+    }
+    .plate__frame img {
         width: 100%;
         height: 100%;
+        max-height: none;
         object-fit: cover;
-        display: block;
     }
 }
 .early__desc {
@@ -1866,11 +1887,32 @@ $lamp-hatch: false;
 }
 
 /* 연락 */
+// 연락처 — 가운데 놓되 아이콘은 한 줄로 맞춘다
 .contact {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-top: 22px;
     font-size: 15px;
+    line-height: 1.4;
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+    svg {
+        flex: none;
+    }
+    @include book-mobile {
+        grid-template-columns: auto auto;
+        gap: 8px 16px;
+        margin-top: 8px;
+        font-size: 13.5px;
+        white-space: nowrap;
+        a {
+            gap: 7px;
+        }
+    }
 }
 // 끝 페이지 맨 아래 — 만든 도구와 만든 이(흐름 안에 두어 짧은 화면에서도 위 글과 겹치지 않게)
 .colophon {
@@ -2248,18 +2290,26 @@ $lamp-hatch: false;
             display: block;
             position: relative;
             break-inside: auto;
-            padding-left: 78px;
+            padding-left: 128px;
             + .early__item {
-                margin-top: 10px;
+                margin-top: 16px;
             }
             .row {
                 break-after: avoid;
             }
         }
-        .early__thumb {
+        .early__plate {
+            --w: 104px;
             position: absolute;
             left: 0;
-            top: 0;
+            top: 2px;
+            &--tall {
+                --w: 72px;
+                left: 16px; // 가로 사진(104px)의 가운데에 맞춘다
+            }
+        }
+        .early__item:has(.early__plate--tall) {
+            min-height: 122px;
         }
         .early__desc,
         .early__stack {
@@ -2579,7 +2629,16 @@ $lamp-hatch: false;
 // 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
 @include book-mobile {
     .back__art {
-        width: calc(var(--m-h) * 0.22);
+        width: calc(var(--m-h) * 0.24);
+        // 설명이 그림보다 길다 — 줄바꿈 없이 가운데로
+        .plate__caption {
+            align-self: center;
+            margin-top: 16px;
+            white-space: nowrap;
+        }
+        &::after {
+            bottom: 34px; // 꺾쇠가 설명에 닿지 않게
+        }
     }
     .pg--back {
         gap: 10px;
@@ -2594,10 +2653,19 @@ $lamp-hatch: false;
         margin-top: 16px;
     }
 }
-// 아주 작은 폰(높이 700 미만): 맺음 쪽 삽화를 더 작게
+// 아주 작은 폰(높이 700 미만): 연락처까지 한 쪽에 담기게 삽화를 빼고 간격을 좁힌다
 @media screen and (max-width: 767px) and (max-height: 700px) {
     .back__art {
-        width: calc(var(--m-h) * 0.15);
+        display: none;
+    }
+    .pg--back {
+        gap: 6px;
+    }
+    .back__line {
+        margin-top: 0;
+    }
+    .back__end {
+        margin-top: 8px;
     }
 }
 

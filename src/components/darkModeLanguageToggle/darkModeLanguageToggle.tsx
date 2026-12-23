@@ -2,6 +2,8 @@ import cb from "classnames/bind";
 import { useRecoilState } from "recoil";
 import { darkModeState, languageState } from "recoil/ui";
 import styles from "./darkModeLanguageToggle.module.scss";
+import Globe, { GlobeHandle } from "./globe";
+import LanguageStamps from "./languageStamps";
 import LampCord, { LampCordHandle } from "./lampCord";
 import { Language } from "interface/enums";
 import {
@@ -11,7 +13,7 @@ import {
     setCookie,
 } from "libs/cookies";
 import { langOfPath } from "libs/langRoute";
-import { useEffect, useCallback, useMemo, useRef, useState } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
 
 const cn = cb.bind(styles);
 
@@ -20,26 +22,101 @@ let hasInitialized = false;
 
 // 화면 읽기용 단추 이름
 const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
-const NEXT_LABEL = { ko: "EN — Switch to English", en: "JP — 日本語に切り替える", jp: "KO — 한국어로 바꾸기" };
+const LANG_LABEL = { ko: "언어 선택", en: "Choose language", jp: "言語を選ぶ" };
 
 // 다크 모드 = 독서등을 켠 방: 켜지면 전구에 빛살이 돋고, 라이트 모드에선 빈 전구
 const Bulb = ({ on }: { on: boolean }) => (
     <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M9.2 18.5h5.6M10.3 21.3h3.4" />
         <path
             className={cn("bulb", on && "bulb--on")}
-            d="M9 15.8C7.2 14.7 6 12.8 6 10.5a6 6 0 0 1 12 0c0 2.3-1.2 4.2-3 5.3v.2H9z"
+            d="M9.3 16.6c0-1.9-3.2-3.3-3.2-7.4a5.9 5.9 0 0 1 11.8 0c0 4.1-3.2 5.5-3.2 7.4z"
         />
-        {on && <path d="M12 1v1.2M4 3.8l.9.9M20 3.8l-.9.9M1.5 10.5h1.2M21.3 10.5h1.2" />}
+        {/* 오른쪽 그늘 빗금과 왼쪽 반사, 먹으로 채운 꼭지 — 당김줄과 같은 동판화 결 */}
+        <path className={cn("shade")} d="M14.4 4.6l2.4 2.8M14.2 7l3 3.5M13.7 9.2l2.9 3.4M13 11.4l2.4 2.8" />
+        <path className={cn("shade")} d="M8 8.6c.2-1.3.9-2.2 2-2.8" />
+        <path className={cn("solid")} d="M9.6 18.2h4.8v1.9l-1.3 1.6h-2.2l-1.3-1.6z" />
+        {on && <path d="M12 .4v1M4.7 2.2l.8.8M19.3 2.2l-.8.8M2.2 9.2h1.2M20.6 9.2h1.2" />}
     </svg>
 );
+
+// 지구본을 누르면 나라별 우표가 줄을 타고 나와 걸린다. 고르거나 바깥을 누르거나 Esc 면 닫힌다
+// lit: 다크 모드 — 전구가 켜진 방이라 공에도 전구처럼 옅은 빛이 찬다
+const LanguageMenu = ({ language, onPick, lit }: { language: Language; onPick: (l: Language) => void; lit: boolean }) => {
+    const [open, setOpen] = useState(false);
+    const [shown, setShown] = useState(false); // 닫을 때는 다 들어간 뒤에 없앤다
+    const boxRef = useRef<HTMLSpanElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const globeRef = useRef<GlobeHandle>(null);
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: PointerEvent) => {
+            if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+        };
+        // 책의 Esc(크게 보기 끄기 등)보다 먼저 받아 우표만 닫는다
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            setOpen(false);
+            buttonRef.current?.focus();
+        };
+        document.addEventListener("pointerdown", onDown, true);
+        window.addEventListener("keydown", onKey, true);
+        return () => {
+            document.removeEventListener("pointerdown", onDown, true);
+            window.removeEventListener("keydown", onKey, true);
+        };
+    }, [open]);
+    return (
+        <span
+            ref={boxRef}
+            className={cn("toggle__lang")}
+            onBlur={(e) => {
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+            }}
+        >
+            <button
+                ref={buttonRef}
+                type="button"
+                className={cn("toggle__wrapper")}
+                onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse" && !open) globeRef.current?.spin(0.125, 700);
+                }}
+                onClick={() => {
+                    if (!open) globeRef.current?.spin(0.25, 700);
+                    if (!open) setShown(true);
+                    setOpen(!open);
+                }}
+                aria-label={LANG_LABEL[language]}
+                aria-expanded={open}
+            >
+                <span className={cn("toggle__darkmode", "toggle__globe")}>
+                    <Globe ref={globeRef} ballClass={cn("bulb", lit && "bulb--on")} shadeClass={cn("shade")} solidClass={cn("solid")} />
+                </span>
+            </button>
+            {shown && (
+                <LanguageStamps
+                    language={language}
+                    open={open}
+                    label={LANG_LABEL[language]}
+                    onClosed={() => setShown(false)}
+                    onPick={(l) => {
+                        // 다른 언어를 고르면 지구본이 돌아 그 나라로 간다
+                        if (l !== language) globeRef.current?.spin(0.5, 900);
+                        onPick(l);
+                        setOpen(false);
+                        buttonRef.current?.focus({ preventScroll: true });
+                    }}
+                />
+            )}
+        </span>
+    );
+};
 
 // cord: 전구에 당김줄을 매단다(책 화면) — "tucked" 면 걷어 올려 두고 전구를 누를 때만 내려온다
 const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" }) => {
     const [darkMode, setDarkMode] = useRecoilState(darkModeState);
     const [language, setLanguage] = useRecoilState(languageState);
     const cordRef = useRef<LampCordHandle>(null);
-    const [isLanguageAnimating, setIsLanguageAnimating] = useState(false);
     const [isInitialized, setIsInitialized] = useState(hasInitialized);
 
     // darkModeCookieHandler를 useCallback으로 메모이제이션
@@ -60,50 +137,10 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
         [setLanguage],
     );
 
-    const getNextLanguage = (currentLang: Language): Language => {
-        switch (currentLang) {
-            case Language.ko:
-                return Language.en;
-            case Language.en:
-                return Language.jp;
-            case Language.jp:
-                return Language.ko;
-            default:
-                return Language.ko;
-        }
-    };
-
-    const getLanguageLabel = (currentLang: Language): string => {
-        switch (currentLang) {
-            case Language.ko:
-                return "EN";
-            case Language.en:
-                return "JP";
-            case Language.jp:
-                return "KO";
-            default:
-                return "EN";
-        }
-    };
-
     // toggleDarkMode를 useCallback으로 메모이제이션
     const toggleDarkMode = useCallback(() => {
         darkModeCookieHandler(!darkMode);
     }, [darkMode, darkModeCookieHandler]);
-
-    // toggleLanguage를 useCallback으로 메모이제이션
-    const toggleLanguage = useCallback(() => {
-        setIsLanguageAnimating(true);
-        languageCookieHandler(getNextLanguage(language));
-
-        // 애니메이션 완료 후 상태 리셋
-        setTimeout(() => {
-            setIsLanguageAnimating(false);
-        }, 300);
-    }, [language, languageCookieHandler]);
-
-    // languageLabel을 useMemo로 메모이제이션
-    const languageLabel = useMemo(() => getLanguageLabel(language), [language]);
 
     // 클라이언트에서만 쿠키 읽어서 초기화 (Hydration 에러 방지)
     // 전역 플래그로 최초 1회만 실행 (페이지 이동 시에도 다시 실행 안 함)
@@ -141,6 +178,7 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
     return (
         <div className={cn("container", !isInitialized && "hidden")}>
             <span className={cn("toggle__container")}>
+                <LanguageMenu lit={!!darkMode} language={language} onPick={languageCookieHandler} />
                 <span className={cn("toggle__lamp")}>
                     <button
                         type="button"
@@ -158,22 +196,6 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
                     </button>
                     {cord && <LampCord ref={cordRef} onPull={toggleDarkMode} tucked={cord === "tucked"} />}
                 </span>
-                <button
-                    type="button"
-                    className={cn("toggle__wrapper")}
-                    onClick={toggleLanguage}
-                    aria-label={NEXT_LABEL[language]}
-                >
-                    <span
-                        className={cn(
-                            "toggle__language",
-                            isLanguageAnimating && "animating",
-                        )}
-                        key={language} // key 변경으로 리마운트
-                    >
-                        {languageLabel}
-                    </span>
-                </button>
             </span>
         </div>
     );
