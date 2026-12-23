@@ -2750,3 +2750,132 @@ $lamp-hatch: false;
         transition-delay: 0s !important;
     }
 }
+
+/* ---------- 옆으로 눕힌 휴대폰(.desk--low, book.tsx 의 LOW_MAX) ----------
+   납작한 화면에서 물건이 책·갈피·쪽 넘김 줄을 덮지 않게, 저마다 빈 자리 안에만 놓는다 */
+.desk--low {
+    .head {
+        top: 10px;
+    }
+    .nav {
+        bottom: 2px;
+    }
+    // 폭이 넓은 폰: 펼침면 양옆 여백(--G)에 맞춰 줄인다. 쪽지는 작아 글을 못 읽으니 누르면 카드로 연락처를 보여 준다
+    .objs:not(.objs--mobile) {
+        --G: calc(var(--L) - 18px);
+        .obj--glasses {
+            left: 8px;
+            width: min(var(--G), 440 * var(--u));
+        }
+        .obj--pen {
+            --rot: 8deg;
+            left: 8px;
+            top: calc(var(--T) + var(--bh) * 0.62);
+            width: min(var(--G), 340 * var(--u));
+        }
+        .obj--note {
+            scale: none;
+            left: 14px;
+            top: auto;
+            bottom: 8px;
+            width: min(var(--G) * 0.76, 270 * var(--u));
+            transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+        }
+        .obj--mug {
+            left: calc(var(--R) + 8px);
+            top: auto;
+            bottom: 24px;
+            width: min(var(--G), 390 * var(--u));
+        }
+        // 카드는 물건 옆, 책 위에 뜬다
+        .chat {
+            width: 280px;
+            padding: 14px 20px;
+        }
+        .chat--coffee {
+            right: calc(100% - var(--R) + 6px);
+            bottom: 24px;
+            &::after {
+                right: -8px;
+                bottom: 40px;
+                border-bottom: 0;
+                border-top: 1px solid $ink;
+            }
+        }
+        .chat--glasses,
+        .chat--pen,
+        .chat--note {
+            right: auto;
+            left: calc(var(--L) + 4px);
+        }
+        .chat--glasses {
+            top: 48px;
+        }
+        .chat--pen {
+            top: calc(var(--T) + var(--bh) * 0.62 - 20px);
+        }
+        .chat--note {
+            top: auto;
+            bottom: 12px;
+            transform-origin: 0 80%;
+            &::after {
+                right: auto;
+                left: -8px;
+                bottom: 44px;
+                border-right: 0;
+                border-left: 1px solid $ink;
+            }
+        }
+    }
+    // 폭이 좁은 폰: 갈피 아래 줄(LOW_ROW)에서 윗부분만 보이고, 누르면 다 올라온다
+    .objs--mobile {
+        height: 44px;
+        .obj {
+            top: 10px;
+            bottom: auto;
+            translate: none;
+            &.is-open {
+                translate: 0 calc(-100% + 30px);
+            }
+        }
+        .obj--note {
+            left: 5%;
+            width: 96px;
+        }
+        .obj--pen {
+            left: 27%;
+            width: 130px;
+        }
+        .obj--glasses {
+            left: 53%;
+            width: 120px;
+        }
+        .obj--mug {
+            left: auto;
+            right: 4%;
+            width: 120px;
+        }
+    }
+}
+
+/* 모바일 차례: 줄이 촘촘해 옆 줄이 눌렸다 — 쪽에 남는 높이만큼 줄 자리를 넓힌다(글씨 크기는 그대로) */
+@include book-mobile {
+    .stage--mobile .flow .toc__row {
+        padding-bottom: clamp(2px, (var(--m-h) - 220px) / 12 - 18px, 12px) !important; // 줄 아래에 두어 연도가 제 묶음에 붙게
+    }
+}
+
+/* 모바일 다크 모드: 쪽 머리는 등불 그늘에 들어 회색 작은 글씨가 묻혔다 — 그늘 속 작은 글씨는 먹색으로,
+   가장 어두운 바깥 그늘은 쪽 머리에 닿지 않게 조금 물린다(70% → 80%) */
+@include book-mobile {
+    .lamp i:nth-child(1) {
+        background: radial-gradient($lamp-shape, rgba(255, 226, 170, 0.06) 0 52%, rgba(0, 0, 0, 0.28) 52% 80%, rgba(0, 0, 0, 0.52) 80%);
+    }
+    :global(.dark-theme) .stage--mobile {
+        .work__kicker,
+        .toc__year,
+        .pg__hint {
+            color: $ink;
+        }
+    }
+}
