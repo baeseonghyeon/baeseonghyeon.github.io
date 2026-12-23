@@ -7,6 +7,7 @@ import { isMobileView } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
 import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
+import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
@@ -513,42 +514,38 @@ const BookPageContent = (props: Props) => {
             );
         }
 
-        case "contact": {
-            const list = profileList("contact");
-            return (
-                <div className={cn("pg", "pg--contact")}>
-                    <h2 className={cn("pg__title")}>{t("contact", language)}</h2>
-                    <div className={cn("contact")}>
-                        {list?.listData.map((item, i) => (
-                            <a
-                                key={i}
-                                href={safeUrl(item.url)}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                {L(item.title)} →
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            );
-        }
-
-        // 끝 페이지 = 맺음 문구 + 커피챗 권유 + 만든 이(콜로폰)를 한 흐름으로
+        // 마지막 장: 맺음말 + 커피챗 권유 + 연락처 + 만든 이(콜로폰)를 한 흐름으로.
+        // PC 는 왼쪽 쪽(contact)에 잉크병 그림, 오른쪽 쪽(back)에 글. 모바일은 back 이 없어 contact 한 쪽에 모두
+        case "contact":
         case "back": {
-            const mail = profileList("contact")?.listData.find((x) => x.url?.startsWith("mailto:"))?.url;
+            // 아직 쓸 잉크가 남은 잉크병
+            const art = isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />;
+            const split = pages.some((p) => p.kind === "back");
+            if (split && page.kind === "contact") return <div className={cn("pg", "pg--back", "pg--backArt")}>{art}</div>;
+            const contacts = profileList("contact")?.listData ?? [];
+            const mail = contacts.find((x) => x.url?.startsWith("mailto:"))?.url;
             const colophon = profileText("description");
             return (
                 <div className={cn("pg", "pg--back")}>
-                    {/* 끝 페이지 삽화 — 아직 쓸 잉크가 남은 잉크병 */}
-                    {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />}
-                    <p className={cn("back__line")}>{t("nextChapter", language)}</p>
+                    {!split && art}
+                    <h2 className={cn("back__line")}>{t("nextChapter", language)}</h2>
                     <p className={cn("back__body")}>{t("coffeeBody", language)}</p>
                     {mail && (
                         <a className={cn("back__cta")} href={`${mail}?subject=${encodeURIComponent(t("coffeeSubject", language))}`}>
                             {t("coffeeCta", language)}
                         </a>
                     )}
+                    <div className={cn("contact")}>
+                        {contacts.map((item, i) => {
+                            const kind = iconKindOf(L(item.title), item.url ?? "");
+                            return (
+                                <a key={i} href={safeUrl(item.url)} target="_blank" rel="noreferrer">
+                                    {kind && <EngravedIcon kind={kind} size={20} />}
+                                    <span>{L(item.title)}</span>
+                                </a>
+                            );
+                        })}
+                    </div>
                     <span className={cn("back__end")}>{t("end", language)}</span>
                     {colophon && <p className={cn("colophon")}>{L(colophon)}</p>}
                 </div>

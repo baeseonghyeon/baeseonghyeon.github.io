@@ -11,7 +11,7 @@ import {
     setCookie,
 } from "libs/cookies";
 import { langOfPath } from "libs/langRoute";
-import { useEffect, useCallback, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useCallback, useRef, useState } from "react";
 
 const cn = cb.bind(styles);
 
@@ -20,7 +20,11 @@ let hasInitialized = false;
 
 // 화면 읽기용 단추 이름
 const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
-const NEXT_LABEL = { ko: "EN — Switch to English", en: "JP — 日本語に切り替える", jp: "KO — 한국어로 바꾸기" };
+const LANGS = [
+    { value: Language.ko, short: "KO", name: "한국어", lang: "ko" },
+    { value: Language.en, short: "EN", name: "English", lang: "en" },
+    { value: Language.jp, short: "JP", name: "日本語", lang: "ja" },
+];
 
 // 다크 모드 = 독서등을 켠 방: 켜지면 전구에 빛살이 돋고, 라이트 모드에선 빈 전구
 const Bulb = ({ on }: { on: boolean }) => (
@@ -39,7 +43,6 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
     const [darkMode, setDarkMode] = useRecoilState(darkModeState);
     const [language, setLanguage] = useRecoilState(languageState);
     const cordRef = useRef<LampCordHandle>(null);
-    const [isLanguageAnimating, setIsLanguageAnimating] = useState(false);
     const [isInitialized, setIsInitialized] = useState(hasInitialized);
 
     // darkModeCookieHandler를 useCallback으로 메모이제이션
@@ -60,50 +63,10 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
         [setLanguage],
     );
 
-    const getNextLanguage = (currentLang: Language): Language => {
-        switch (currentLang) {
-            case Language.ko:
-                return Language.en;
-            case Language.en:
-                return Language.jp;
-            case Language.jp:
-                return Language.ko;
-            default:
-                return Language.ko;
-        }
-    };
-
-    const getLanguageLabel = (currentLang: Language): string => {
-        switch (currentLang) {
-            case Language.ko:
-                return "EN";
-            case Language.en:
-                return "JP";
-            case Language.jp:
-                return "KO";
-            default:
-                return "EN";
-        }
-    };
-
     // toggleDarkMode를 useCallback으로 메모이제이션
     const toggleDarkMode = useCallback(() => {
         darkModeCookieHandler(!darkMode);
     }, [darkMode, darkModeCookieHandler]);
-
-    // toggleLanguage를 useCallback으로 메모이제이션
-    const toggleLanguage = useCallback(() => {
-        setIsLanguageAnimating(true);
-        languageCookieHandler(getNextLanguage(language));
-
-        // 애니메이션 완료 후 상태 리셋
-        setTimeout(() => {
-            setIsLanguageAnimating(false);
-        }, 300);
-    }, [language, languageCookieHandler]);
-
-    // languageLabel을 useMemo로 메모이제이션
-    const languageLabel = useMemo(() => getLanguageLabel(language), [language]);
 
     // 클라이언트에서만 쿠키 읽어서 초기화 (Hydration 에러 방지)
     // 전역 플래그로 최초 1회만 실행 (페이지 이동 시에도 다시 실행 안 함)
@@ -141,6 +104,27 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
     return (
         <div className={cn("container", !isInitialized && "hidden")}>
             <span className={cn("toggle__container")}>
+                <span className={cn("toggle__langs")} role="group" aria-label="Language">
+                    {LANGS.map((l, i) => (
+                        <Fragment key={l.short}>
+                            {i > 0 && (
+                                <span className={cn("toggle__dot")} aria-hidden>
+                                    ·
+                                </span>
+                            )}
+                            <button
+                                type="button"
+                                className={cn("toggle__language", language === l.value && "toggle__language--on")}
+                                onClick={() => languageCookieHandler(l.value)}
+                                aria-pressed={language === l.value}
+                                aria-label={l.name}
+                                lang={l.lang}
+                            >
+                                {l.short}
+                            </button>
+                        </Fragment>
+                    ))}
+                </span>
                 <span className={cn("toggle__lamp")}>
                     <button
                         type="button"
@@ -158,22 +142,6 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
                     </button>
                     {cord && <LampCord ref={cordRef} onPull={toggleDarkMode} tucked={cord === "tucked"} />}
                 </span>
-                <button
-                    type="button"
-                    className={cn("toggle__wrapper")}
-                    onClick={toggleLanguage}
-                    aria-label={NEXT_LABEL[language]}
-                >
-                    <span
-                        className={cn(
-                            "toggle__language",
-                            isLanguageAnimating && "animating",
-                        )}
-                        key={language} // key 변경으로 리마운트
-                    >
-                        {languageLabel}
-                    </span>
-                </button>
             </span>
         </div>
     );

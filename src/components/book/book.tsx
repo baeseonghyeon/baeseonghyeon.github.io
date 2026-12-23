@@ -844,7 +844,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         onZoom={zoomByClick}
                     />
                 </div>
-                {pageIndex > 0 && page.kind !== "back" && (
+                {pageIndex > 0 && page.kind !== "back" && page.kind !== "contact" && (
                     <div className={cn("folio", no % 2 ? "folio--l" : "folio--r")}>
                         {no}
                     </div>
