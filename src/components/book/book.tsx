@@ -1426,7 +1426,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         leaf={cur}
                         show={ringHere && !drag}
                         up={(mpages[cur]?.part ?? 0) > 0}
-                        delay={dur * 0.7}
+                        soon={isMobile && boot === "done" && cur > 0}
+                        dur={dur}
                         label={t("keyring", language)}
                         open={card === "keyring"}
                         onToggle={() => setCard(card === "keyring" ? null : "keyring")}
