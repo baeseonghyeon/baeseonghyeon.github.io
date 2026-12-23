@@ -9,6 +9,8 @@ const SRC = "/img/book/keyring.webp?v=2";
 const FULL = 168; // 자리가 넉넉할 때 그림 폭(px, 쪽 폭 PAGE 기준 — 쪽이 넓으면 그만큼 키운다)
 const PAGE = 358;
 const SMALL = 84; // 이보다 작아져야 하면 놓지 않는다
+const DROP = 0.46; // 떨어지는 시간(초) — scss .tucked--drop 과 같은 값
+const SETTLE = 0.3; // 내려앉은 뒤 누를 수 있게 되기까지(초) — 앞 쪽으로 잇달아 넘기는 손가락이 막 내려앉은 열쇠고리를 누르지 않게
 // 기울기별 실제로 차지하는 높이·왼쪽/아래로 비어져 나오는 만큼(그림 폭에 대한 비율, 그림에서 잰 값). 자리가 낮을수록 눕힌다
 const LAY = [
     { deg: -20, tall: 1.08, left: -0.115, below: -0.046 },
@@ -82,12 +84,22 @@ const TuckedKeyring = ({ stageRef, leaf, show, up, soon, dur, label, open, onTog
     else if (show) last.current.shown = true;
     else if (last.current.shown) last.current.drop = false;
     const on = show && !!put;
+    // 왼쪽 끝을 눌러 앞 쪽으로 넘기면 손가락 자리에 열쇠고리가 나타나, 이어서 누르면 넘어가는 대신 카드가 열렸다 —
+    // 내려앉기 전에는 누름을 밑의 쪽으로 흘려보낸다
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+        if (!on) return setReady(false);
+        if (!last.current.drop) return setReady(true);
+        const id = window.setTimeout(() => setReady(true), (dur * 0.3 + DROP + SETTLE) * 1000);
+        return () => window.clearTimeout(id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [on, leaf]);
     return (
         <button
             ref={ref}
             type="button"
             className={cn("tucked", on && "tucked--on", on && last.current.drop && "tucked--drop")}
-            style={{ top: put?.top, width: put ? put.w * 1.1 : 0, height: put?.h, animationDelay: `${dur * 0.3}s` }}
+            style={{ top: put?.top, width: put ? put.w * 1.1 : 0, height: put?.h, animationDelay: `${dur * 0.3}s`, pointerEvents: ready ? undefined : "none" }}
             aria-label={label}
             aria-expanded={open}
             aria-controls="desk-card"
