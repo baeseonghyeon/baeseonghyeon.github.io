@@ -1,0 +1,23 @@
+// 책 화면 글꼴 — 사이트 글에 쓰는 글자만 담은 파일(scripts/subset-fonts.mjs 가 만든다).
+// 구글 글꼴은 첫 화면에서만 50여 조각(1.2MB)을 받아 모바일이 느렸다. 없는 글자는 구글 글꼴 조각이 대신한다(book.tsx)
+// 화면을 그리는 코드보다 먼저 받도록 <head> 에 직접 적는다(seoHead.tsx)
+
+// 파일은 1년 저장되므로 내용이 바뀌면 주소도 바뀌어야 한다 — subset-fonts.mjs 가 고쳐 쓴다
+const VERSION = "3f774d31";
+
+const url = (name: string) => `/fonts/${name}.woff2?v=${VERSION}`;
+const face = (family: string, weight: number, name: string) =>
+    `@font-face{font-family:"${family}";font-weight:${weight};font-style:normal;font-display:swap;src:url("${url(name)}") format("woff2")}`;
+
+export const BOOK_SANS = "Book Sans";
+export const BOOK_SERIF = "Book Serif";
+
+export const BOOK_FONT_CSS = [
+    face(BOOK_SANS, 400, "sans-400"),
+    face(BOOK_SERIF, 300, "serif-300"),
+    face(BOOK_SERIF, 400, "serif-400"),
+    face("Book Pen", 400, "pen"), // 손글씨 — 카드 제목에만
+].join("");
+
+// 첫 화면에 바로 쓰는 것만 미리 받는다. 일본어 화면은 기기 글꼴을 써서 받지 않는다
+export const BOOK_FONT_PRELOADS = ["sans-400", "serif-300", "serif-400"].map(url);

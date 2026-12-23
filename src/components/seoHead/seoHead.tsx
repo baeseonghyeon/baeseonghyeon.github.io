@@ -4,9 +4,11 @@ import { convertImgurUrlToDirectLink } from "libs/textParser";
 import Head from "next/head";
 import Script from "next/script";
 import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 import { useRecoilValue } from "recoil";
 import { languageState } from "recoil/ui";
 import { t } from "components/book/bookText";
+import { BOOK_FONT_CSS, BOOK_FONT_PRELOADS } from "libs/bookFonts";
 import { HREFLANG, LANGS, OG_LOCALE, stripLang, withLang } from "libs/langRoute";
 
 // 사이트 주소(운영 Firebase Hosting). 검색엔진·공유 미리보기에 쓰는 주소는 모두 이 주소 기준의 절대 주소로 적는다
@@ -52,6 +54,24 @@ const SeoHead = (props: SeoHeadProps) => {
     const router = useRouter();
     const isDarkMode = useDarkMode();
     const language = useRecoilValue(languageState);
+
+    // 통계는 화면을 다 받은 뒤 2초, 또는 처음 누를 때(먼저 오는 쪽) 불러온다
+    const [stats, setStats] = useState(false);
+    useEffect(() => {
+        let timer = 0;
+        const start = () => setStats(true);
+        const wait = () => (timer = window.setTimeout(start, 2000));
+        if (document.readyState === "complete") wait();
+        else window.addEventListener("load", wait, { once: true });
+        window.addEventListener("pointerdown", start, { once: true });
+        window.addEventListener("keydown", start, { once: true });
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener("load", wait);
+            window.removeEventListener("pointerdown", start);
+            window.removeEventListener("keydown", start);
+        };
+    }, []);
 
     const lang = language ?? Language.ko;
     const title = pick(props.title, lang);
@@ -113,6 +133,11 @@ const SeoHead = (props: SeoHeadProps) => {
                     sizes="16x16"
                     href="/favicon/favicon-16x16.png"
                 />
+                {lang !== Language.jp &&
+                    BOOK_FONT_PRELOADS.map((href) => (
+                        <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
+                    ))}
+                <style key="book-fonts" dangerouslySetInnerHTML={{ __html: BOOK_FONT_CSS }} />
                 <link rel="manifest" href="/favicon/site.webmanifest" />
                 <meta name="msapplication-TileColor" content="#fdfcf9" />
                 {jsonLd && (
@@ -123,12 +148,14 @@ const SeoHead = (props: SeoHeadProps) => {
                     />
                 )}
             </Head>
-            {/* 방문 통계(GA4) — 화면이 뜬 뒤에 불러와 첫 표시를 막지 않는다 */}
-            <Script
-                id="ga4-src"
-                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-                strategy="afterInteractive"
-            />
+            {/* 방문 통계(GA4) — 170KB 라 화면이 다 뜬 뒤에 불러온다 */}
+            {stats && (
+                <Script
+                    id="ga4-src"
+                    src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+                    strategy="afterInteractive"
+                />
+            )}
             <Script id="ga4-init" strategy="afterInteractive">
                 {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}

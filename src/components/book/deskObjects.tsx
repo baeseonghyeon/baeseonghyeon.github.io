@@ -32,11 +32,13 @@ interface DeskObjectsProps {
     contacts: Contact[];
 }
 
+// 글꼴·초상화를 먼저 받게 책상 물건은 뒤로 미룬다(이 React 판의 타입에는 없는 속성이라 펼쳐 넣는다)
+const LATER = { fetchpriority: "low" };
 // 모바일은 물건을 작게 놓으니 작은 그림을 받는다(PC 는 원래 크기)
 const ObjImg = ({ name }: { name: string }) => (
     <picture>
         <source media={MOBILE_QUERY} srcSet={`/img/book/${name}-m.webp`} />
-        <img src={`/img/book/${name}.webp`} alt="" />
+        <img src={`/img/book/${name}.webp`} alt="" {...LATER} />
     </picture>
 );
 
@@ -256,7 +258,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("pen")}
                 >
-                    <img src="/img/book/pen.webp" alt="" />
+                    <img src="/img/book/pen.webp" alt="" {...LATER} />
                 </a>
             )}
 
@@ -273,7 +275,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     onToggleReading();
                 }}
             >
-                <img src="/img/book/glasses.webp" alt="" />
+                <img src="/img/book/glasses.webp" alt="" {...LATER} />
             </button>
 
             {/* 지게차 열쇠고리 = 호주 이야기 — PC 에만 놓는다(모바일은 그림도 받지 않는다) */}
@@ -286,7 +288,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("keyring")}
                 >
-                    <img src="/img/book/keyring.webp" alt="" loading="lazy" />
+                    <img src="/img/book/keyring.webp?v=2" alt="" loading="lazy" />
                 </button>
             )}
 
