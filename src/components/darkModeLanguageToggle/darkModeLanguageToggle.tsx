@@ -34,8 +34,8 @@ const Bulb = ({ on }: { on: boolean }) => (
     </svg>
 );
 
-// cord: 전구에 당김줄을 매단다(책 화면)
-const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean }) => {
+// cord: 전구에 당김줄을 매단다(책 화면) — "tucked" 면 걷어 올려 두고 전구를 누를 때만 내려온다
+const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" }) => {
     const [darkMode, setDarkMode] = useRecoilState(darkModeState);
     const [language, setLanguage] = useRecoilState(languageState);
     const cordRef = useRef<LampCordHandle>(null);
@@ -156,7 +156,7 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean }) => {
                             <Bulb on={!!darkMode} />
                         </span>
                     </button>
-                    {cord && <LampCord ref={cordRef} onPull={toggleDarkMode} />}
+                    {cord && <LampCord ref={cordRef} onPull={toggleDarkMode} tucked={cord === "tucked"} />}
                 </span>
                 <button
                     type="button"

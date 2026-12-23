@@ -7,7 +7,9 @@ const cn = cb.bind(styles);
 const CLICK = 34; // 이만큼(px) 끌면 「딸깍」
 const REARM = 12; // 다시 이만큼 안으로 올리면 한 번 더 당길 수 있다
 const LEN = 130; // 매단 곳에서 손잡이까지 — 옆으로 끈 거리를 기운 각도로 바꿀 때 쓴다
+const WIDTH = 160; // .cord 의 폭(scss)
 const STEP = 1 / 240;
+const TUCK = -120; // 걷어 올린 자리 — 손잡이까지 가림막 위로 숨는다
 
 export interface LampCordHandle {
     kick: () => void; // 전구 단추를 눌렀을 때 줄도 함께 튕긴다
@@ -24,13 +26,14 @@ const travel = (d: number) => {
  * 위아래는 용수철, 좌우는 추로 계산해 놓는 순간의 속도가 그대로 이어진다(멈추면 계산도 멈춘다).
  * 같은 일을 하는 전구 단추가 바로 위에 있어 화면 읽기·키보드에는 드러내지 않는다.
  */
-const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull }, ref) => {
+const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolean }>(({ onPull, tucked }, ref) => {
+    const cordRef = useRef<HTMLDivElement>(null);
     const swingRef = useRef<HTMLDivElement>(null);
     const lineRef = useRef<HTMLDivElement>(null);
     const pull = useRef(onPull);
     pull.current = onPull;
-    const m = useRef({ y: 0, vy: 0, a: 0, va: 0, ty: 0, ta: 0, held: false, raf: 0, last: 0, side: 1 }).current;
-    const drag = useRef<{ x: number; y: number; far: number; armed: boolean } | null>(null);
+    const m = useRef({ y: 0, vy: 0, a: 0, va: 0, ty: 0, ta: 0, rest: 0, held: false, raf: 0, last: 0, side: 1 }).current;
+    const drag = useRef<{ x: number; y: number; far: number; armed: boolean; k: number } | null>(null);
     const tug = useRef<number>();
 
     const run = () => {
@@ -42,13 +45,16 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
             for (; t > 0; t -= STEP) {
                 const dt = Math.min(t, STEP);
                 // 잡고 있으면 손을 바짝 따라오고, 놓으면 몇 번 튕기며 제자리로
-                m.vy += (m.held ? 1500 * (m.ty - m.y) - 52 * m.vy : -300 * m.y - 11 * m.vy) * dt;
+                m.vy += (m.held ? 1500 * (m.ty - m.y) - 52 * m.vy : -300 * (m.y - m.rest) - 11 * m.vy) * dt;
                 m.va += (m.held ? 320 * (m.ta - m.a) - 24 * m.va : -40 * m.a - 2.3 * m.va) * dt;
                 m.y += m.vy * dt;
                 m.a += m.va * dt;
             }
-            const rest = !m.held && Math.abs(m.y) + Math.abs(m.vy) / 20 < 0.1 && Math.abs(m.a) + Math.abs(m.va) / 6 < 0.002;
-            if (rest) m.y = m.vy = m.a = m.va = 0;
+            const rest = !m.held && Math.abs(m.y - m.rest) + Math.abs(m.vy) / 20 < 0.1 && Math.abs(m.a) + Math.abs(m.va) / 6 < 0.002;
+            if (rest) {
+                m.y = m.rest;
+                m.vy = m.a = m.va = 0;
+            }
             if (lineRef.current) lineRef.current.style.transform = `translateY(${m.y.toFixed(2)}px)`;
             if (swingRef.current) swingRef.current.style.transform = `rotate(${m.a.toFixed(4)}rad)`;
             m.raf = rest ? 0 : requestAnimationFrame(frame);
@@ -65,6 +71,15 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
     );
 
     const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 쪽 글을 가리는 자리에서는 줄을 걷어 올린다(표지로 돌아오면 다시 내려온다)
+    useEffect(() => {
+        const to = tucked ? TUCK : 0;
+        if (m.rest === to) return;
+        m.rest = to;
+        if (still()) m.y = to;
+        run();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [tucked]);
     // 똑바로 당겨도 손을 떠나면 조금은 흔들린다 — 번갈아 좌우로
     const sway = (v: number) => {
         m.side = -m.side;
@@ -79,6 +94,19 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
     useImperativeHandle(ref, () => ({
         kick: () => {
             if (still()) return;
+            if (tucked) {
+                // 걷어 둔 줄이 잠깐 내려왔다 올라간다
+                window.clearTimeout(tug.current);
+                m.held = true;
+                m.ty = 6;
+                m.ta = 0;
+                run();
+                tug.current = window.setTimeout(() => {
+                    sway(0.5);
+                    letGo();
+                }, 320);
+                return;
+            }
             m.vy += 260;
             sway(0.5);
             run();
@@ -90,7 +118,9 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
         window.clearTimeout(tug.current);
-        drag.current = { x: e.clientX, y: e.clientY, far: 0, armed: true };
+        // k: 화면에 그려진 배율(큰 화면은 크게, 모바일은 작게) — 손가락이 간 만큼 그대로 따라오게
+        const k = (cordRef.current?.getBoundingClientRect().width ?? WIDTH) / WIDTH || 1;
+        drag.current = { x: e.clientX, y: e.clientY, far: 0, armed: true, k };
         if (still()) return;
         m.held = true;
         m.ty = 3; // 잡는 순간 살짝 눌린다
@@ -103,8 +133,8 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
         d.far = Math.max(d.far, Math.hypot(dx, dy));
-        m.ty = travel(dy);
-        m.ta = Math.max(-0.35, Math.min(0.35, Math.atan2(-dx, LEN + Math.max(0, dy))));
+        m.ty = travel(dy) / d.k;
+        m.ta = Math.max(-0.35, Math.min(0.35, Math.atan2(-dx, LEN * d.k + Math.max(0, dy))));
         if (d.armed && dy >= CLICK) {
             d.armed = false;
             pull.current();
@@ -136,7 +166,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void }>(({ onPull },
     };
 
     return (
-        <div className={cn("cord")} aria-hidden>
+        <div ref={cordRef} className={cn("cord", tucked && "cord--tucked")} aria-hidden>
             <div ref={swingRef} className={cn("swing")}>
                 <div ref={lineRef} className={cn("line")}>
                     <div className={cn("beads")} />

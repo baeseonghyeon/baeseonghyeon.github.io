@@ -47,6 +47,7 @@ const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
+const CORD_TOP = 64; // 모바일 쪽이 이보다 위에서 시작하면 당김줄 손잡이가 글에 닿는다(px)
 const CLOSED_IN = 4; // 덮인 책에서 밑판지를 왼쪽 끝보다 안에서 시작하는 폭(px) — 끝선은 .frame--closed 띠만 그린다
 const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
@@ -668,6 +669,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             transformOrigin: `50% ${Math.round(mobileRow.top)}px`,
         };
     })();
+    // 책이 머리말에 붙는 폰에서는 당김줄이 쪽 첫 줄을 가린다 — 표지에만 걸어 두고 펼치면 걷어 올린다
+    const cordTucked = isMobile && !scrolls && cur > 0 && mobileRow.top < CORD_TOP;
     // 옆으로 눕힌 폰: 책상 전체 높이 = 머리글 + 책 + 갈피 + 물건 줄(크게 보기는 끄기 단추 자리 64)
     const deskH = Math.round(mobileRow.top + (mobileSize.h + M_TABS) * (mZoom?.z ?? 1) + (reading ? 64 : M_OBJ + 8));
     const leftSide = {
@@ -1199,7 +1202,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         : null}
                 </span>
                 <span className={cn("head__hint")}>{t("hint", language)}</span>
-                <DarkModeLanguageToggle cord={!isMobile && !reading} />
+                <DarkModeLanguageToggle cord={!reading && (cordTucked ? "tucked" : true)} />
             </header>
 
             {/* 카메라: 책상 위 모든 것(책·물건)을 한 층으로 묶어 도판 가까이 보기 때 함께 다가간다 */}

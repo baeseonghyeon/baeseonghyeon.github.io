@@ -1,5 +1,6 @@
 // 독서등 당김줄(lampCord.tsx) — 전구 단추 아래에 매달린다.
-// 책갈피와 겹치지 않는 넓은 화면에서만 보인다(좁은 화면·모바일은 전구 단추만)
+// 책갈피와 겹치지 않는 넓은 화면과 모바일에서 보인다(그 사이 폭은 전구 단추만).
+// 모바일은 책이 머리말 바로 밑까지 차므로 작고 짧게 — 쪽 글을 가리지 않게
 
 // 줄 위쪽은 매단 곳 없이 어둠으로 사라진다. 흐리게 번지는 대신 판화처럼 빗금으로 끊긴다(아래로 갈수록 굵어지는 사선, 높이 36px)
 $fade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='36' viewBox='0 0 6 36'%3E%3Cpath d='M0 0L-36 36H-30zM6 0L-30 36H-24zM12 0L-24 36H-18zM18 0L-18 36H-12zM24 0L-12 36H-6zM30 0L-6 36H0zM36 0L0 36H6zM42 0L6 36H12zM48 0L12 36H18z'/%3E%3C/svg%3E");
@@ -9,6 +10,14 @@ $fade-h: 36px;
     display: none;
     @media screen and (min-width: 1340px) and (min-height: 560px) {
         display: block;
+    }
+    // 모바일 조건은 book.module.scss 의 book-mobile 과 같다
+    @media screen and (max-width: 767px), screen and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+        display: block;
+        --drop: 26px;
+        top: calc(100% - 1px);
+        transform: scale(0.52);
+        transform-origin: 50% 0;
     }
     position: absolute;
     top: calc(100% + 3px);
@@ -26,6 +35,14 @@ $fade-h: 36px;
     mask-size: auto $fade-h, 100% 100%;
     mask-repeat: repeat-x, no-repeat;
 }
+@media screen and (max-width: 767px), screen and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    .cord {
+        -webkit-mask-position: 50% 0, 0 18px;
+        -webkit-mask-size: auto 18px, 100% 100%;
+        mask-position: 50% 0, 0 18px;
+        mask-size: auto 18px, 100% 100%;
+    }
+}
 .swing {
     position: absolute;
     inset: 0;
@@ -39,14 +56,14 @@ $fade-h: 36px;
 .beads {
     position: absolute;
     left: -4.67px;
-    bottom: -60px;
+    bottom: calc(-1 * var(--drop, 60px));
     width: 9.33px;
     height: 120px; // 위로 60px 은 당겼을 때 내려올 몫
     background: url("/img/book/pull-bead.webp") center bottom / 9.33px 10px repeat-y;
 }
 .grip {
     position: absolute;
-    top: 60px;
+    top: var(--drop, 60px); // 매단 줄 길이
     left: -17.5px;
     width: 35px;
     height: 76.67px;
@@ -56,6 +73,9 @@ $fade-h: 36px;
     cursor: grab;
     &:active {
         cursor: grabbing;
+    }
+    .cord--tucked & {
+        pointer-events: none;
     }
     // 잡기 쉽게 둘레를 조금 더
     &::after {
