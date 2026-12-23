@@ -6,7 +6,8 @@ const cn = cb.bind(styles);
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const SRC = "/img/book/keyring.webp?v=2";
-const FULL = 168; // 자리가 넉넉할 때 그림 폭(px)
+const FULL = 168; // 자리가 넉넉할 때 그림 폭(px, 쪽 폭 PAGE 기준 — 쪽이 넓으면 그만큼 키운다)
+const PAGE = 358;
 const SMALL = 84; // 이보다 작아져야 하면 놓지 않는다
 // 기울기별 실제로 차지하는 높이·왼쪽/아래로 비어져 나오는 만큼(그림 폭에 대한 비율, 그림에서 잰 값). 자리가 낮을수록 눕힌다
 const LAY = [
@@ -54,8 +55,9 @@ const TuckedKeyring = ({ stageRef, leaf, show, up, soon, dur, label, open, onTog
             for (let n: HTMLElement | null = lastRow; n && n !== pg; n = n.offsetParent as HTMLElement | null) bottom += n.offsetTop;
             const foot = up ? 46 : 14;
             const room = pg.clientHeight - bottom - foot - 8;
-            const lay = LAY.find((l) => room >= FULL * l.tall) ?? LAY[LAY.length - 1];
-            const w = Math.min(FULL, Math.floor(room / lay.tall));
+            const full = Math.round(FULL * Math.max(1, pg.clientWidth / PAGE));
+            const lay = LAY.find((l) => room >= full * l.tall) ?? LAY[LAY.length - 1];
+            const w = Math.min(full, Math.floor(room / lay.tall));
             if (w < SMALL) return setPut(null);
             const h = Math.round(w * lay.tall);
             const top = stage.offsetTop + pg.clientHeight - foot - h;

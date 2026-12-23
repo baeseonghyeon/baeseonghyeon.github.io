@@ -3058,15 +3058,35 @@ $lamp-hatch: false;
     }
 }
 
-// 특별한 날의 물건도 열쇠고리와 같은 화면에서만 — 좁으면 쪽지와 겹친다
+// 책상에 놓는 열쇠고리·특별한 날의 물건 — 처음 그릴 때(폭을 재기 전)의 모바일에서는 감추고, 감춘 동안은 그림도 받지 않는다(lazy)
 .obj--season,
-// 열쇠고리는 PC 책상에만 — 처음 그릴 때(폭을 재기 전)의 모바일과 옆자리가 좁은 화면에서는 감추고, 감춘 동안은 그림도 받지 않는다(lazy)
 .obj--keyring {
     @include book-mobile {
         display: none;
     }
-    @media (max-width: 1365px), (max-aspect-ratio: 3/2) {
-        display: none; // 책 오른쪽에 놓을 자리가 없다
+}
+// 옆자리가 좁은 화면(아이패드 가로 등): 펼친 책 옆에는 자리가 없으니 열쇠고리도 덮인 책 옆 빈자리에 두고, 펼치면 치운다
+@media screen and (min-width: 768px) and (max-width: 1365px), screen and (min-width: 768px) and (max-aspect-ratio: 3/2) {
+    .objs:not(.objs--mobile) {
+        .obj--keyring {
+            width: calc(190 * var(--u));
+            left: calc(var(--R) - 215 * var(--u));
+            transition: opacity 0.6s 0.5s;
+        }
+        .obj--ringAway {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.15s, visibility 0s 0.15s;
+        }
+        .chat--keyring {
+            right: calc(100% - var(--R) + 215 * var(--u) + 14px);
+        }
+        // 왼쪽 아래 쪽지와 겹치지 않게 조금 작게, 조금 위로
+        .obj--season {
+            width: calc(var(--w) * 0.9 * var(--u));
+            left: calc(var(--L) + (315 - var(--w) * 0.9) * var(--u));
+            top: calc(var(--B) - (150 + var(--w) * 0.6) * var(--u));
+        }
     }
 }
 
@@ -3087,6 +3107,24 @@ $lamp-hatch: false;
         .obj--mug {
             left: calc(var(--R) - 420 * var(--u));
             top: calc(var(--B) + 50 * var(--u));
+        }
+        // 열쇠고리는 책 위 안경과 만년필 사이(펼쳐도 그대로), 특별한 날의 물건은 책 아래 왼쪽
+        .obj--keyring {
+            left: calc(var(--L) + 575 * var(--u));
+            top: calc(var(--T) - 262 * var(--u));
+        }
+        .obj--ringAway {
+            opacity: 1;
+            visibility: visible;
+        }
+        .chat--keyring {
+            right: max(16px, calc(100% - var(--L) - 561 * var(--u)));
+            top: calc(var(--T) - 262 * var(--u));
+        }
+        .obj--season {
+            width: calc(var(--w) * var(--u));
+            left: calc(var(--L) + 90 * var(--u));
+            top: calc(var(--B) + 40 * var(--u));
         }
         .chat--coffee {
             right: max(16px, calc(100% - var(--R) + 40 * var(--u)));
