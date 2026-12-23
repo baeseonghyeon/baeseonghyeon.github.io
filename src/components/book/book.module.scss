@@ -142,12 +142,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 // 다크 모드 독서등 빛 — 두 가지를 남겨 둔다(아래 .lamp 첫 칸에서 하나를 고른다)
 // 또렷한 경계(지금 쓰는 것): 책 위에만 빛, 경계에서 회색 두 단계로 딱 끊긴다
 // --lamp-k: 크게 보기(안경)로 책이 커진 배율 — 빛도 같은 만큼 커진다
+$lamp-tint: rgba(255, 200, 120, 0.09); // 빛 색 — 전구색을 아주 살짝(더 진하면 종이가 누렇게 보인다)
 $lamp-shape: ellipse calc(58vmax * var(--lamp-k, 1)) calc(48vmax * var(--lamp-k, 1)) at var(--lamp-x, 50%) 50%; // 책 한가운데로(40% 면 빛이 책 위로 떠 책 아래가 잘렸다)
-$lamp-sharp: radial-gradient($lamp-shape, rgba(255, 226, 170, 0.06) 0 52%, rgba(0, 0, 0, 0.28) 52% 70%, rgba(0, 0, 0, 0.52) 70%);
+$lamp-sharp: radial-gradient($lamp-shape, $lamp-tint 0 52%, rgba(0, 0, 0, 0.28) 52% 70%, rgba(0, 0, 0, 0.52) 70%);
 // 흐린 경계(2026-12-22 앞 버전): 경계를 3% 풀어 번지게
 $lamp-soft: radial-gradient(
     ellipse 60vmax max(48vmax, 90vh) at var(--lamp-x, 50%) 46%,
-    rgba(255, 226, 170, 0.06) 0 54%,
+    $lamp-tint 0 54%,
     rgba(0, 0, 0, 0.28) 57% 72%,
     rgba(0, 0, 0, 0.52) 75%
 );
@@ -2870,7 +2871,7 @@ $lamp-hatch: false;
    가장 어두운 바깥 그늘은 쪽 머리에 닿지 않게 조금 물린다(70% → 80%) */
 @include book-mobile {
     .lamp i:nth-child(1) {
-        background: radial-gradient($lamp-shape, rgba(255, 226, 170, 0.06) 0 52%, rgba(0, 0, 0, 0.28) 52% 80%, rgba(0, 0, 0, 0.52) 80%);
+        background: radial-gradient($lamp-shape, $lamp-tint 0 52%, rgba(0, 0, 0, 0.28) 52% 80%, rgba(0, 0, 0, 0.52) 80%);
     }
     :global(.dark-theme) .stage--mobile {
         .work__kicker,
