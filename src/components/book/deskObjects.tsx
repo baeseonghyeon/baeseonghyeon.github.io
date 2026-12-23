@@ -234,9 +234,11 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     <ObjImg name="note" />
                 </button>
             ) : (
-                <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>
-                    <ObjImg name="note" />
-                    {contactList}
+                <div className={cn("noteSlot")}>
+                    <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>
+                        <ObjImg name="note" />
+                        {contactList}
+                    </div>
                 </div>
             )}
 
