@@ -340,10 +340,6 @@ $lamp-hatch: false;
             stroke-width: 1.6;
         }
     }
-    [class*="toggle__language"] {
-        font-size: 14px;
-        letter-spacing: 0.02em;
-    }
     @include book-mobile {
         left: 16px;
         right: 16px;
@@ -1248,12 +1244,17 @@ $lamp-hatch: false;
 /* ---------- 쪽 안 ---------- */
 // 끝 페이지 — 잉크병 삽화·맺음 문구
 .back__art {
-    width: 260px;
-    max-width: 52%;
-    height: auto;
+    width: 220px;
+    max-width: 82%;
+    .plate__frame {
+        height: auto;
+    }
+    .plate__frame img {
+        width: 100%;
+        border: 0; // 화면 캡처가 아니라 그림이라 종이에 바로 놓인 것처럼
+    }
     .pg--backArt & {
-        width: 380px;
-        max-width: 82%;
+        width: 360px;
     }
     @include book-mobile {
         width: calc(var(--m-h) * 0.36);
@@ -1546,30 +1547,39 @@ $lamp-hatch: false;
 .early {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 14px;
 }
 .early__item {
     break-inside: avoid;
     display: grid;
-    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-columns: 160px minmax(0, 1fr);
     gap: 18px;
     align-items: start;
     .row {
         padding: 0;
     }
 }
-// 대표 사진: 무슨 화면인지 알아보게 가로 3:2 로, 가는 테두리만
-.early__thumb {
-    width: 148px;
-    aspect-ratio: 3 / 2;
-    margin-top: 4px;
-    overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    img {
+// 대표 사진: 다른 도판과 같은 꺾쇠 액자. 가로 화면은 3:2, 세로 화면은 2:3 그대로
+.early__plate {
+    --w: 148px;
+    padding: 6px;
+    justify-self: center;
+    &--tall {
+        --w: 100px;
+    }
+    .plate__frame {
+        width: var(--w);
+        height: auto;
+        aspect-ratio: 3 / 2;
+    }
+    &--tall .plate__frame {
+        aspect-ratio: 2 / 3;
+    }
+    .plate__frame img {
         width: 100%;
         height: 100%;
+        max-height: none;
         object-fit: cover;
-        display: block;
     }
 }
 .early__desc {
@@ -2268,8 +2278,7 @@ $lamp-hatch: false;
             display: block;
             position: relative;
             break-inside: auto;
-            padding-left: 122px;
-            min-height: 76px;
+            padding-left: 128px;
             + .early__item {
                 margin-top: 16px;
             }
@@ -2277,11 +2286,18 @@ $lamp-hatch: false;
                 break-after: avoid;
             }
         }
-        .early__thumb {
+        .early__plate {
+            --w: 104px;
             position: absolute;
             left: 0;
-            top: 0;
-            width: 108px;
+            top: 2px;
+            &--tall {
+                --w: 72px;
+                left: 16px; // 가로 사진(104px)의 가운데에 맞춘다
+            }
+        }
+        .early__item:has(.early__plate--tall) {
+            min-height: 122px;
         }
         .early__desc,
         .early__stack {
@@ -2601,7 +2617,16 @@ $lamp-hatch: false;
 // 모바일 맺음 쪽: 작은 폰에서 끝 줄(만든 도구·이름)이 쪽 아래로 넘쳤다 — 삽화·간격을 쪽 높이에 맞춰 줄인다
 @include book-mobile {
     .back__art {
-        width: calc(var(--m-h) * 0.22);
+        width: calc(var(--m-h) * 0.24);
+        // 설명이 그림보다 길다 — 줄바꿈 없이 가운데로
+        .plate__caption {
+            align-self: center;
+            margin-top: 16px;
+            white-space: nowrap;
+        }
+        &::after {
+            bottom: 34px; // 꺾쇠가 설명에 닿지 않게
+        }
     }
     .pg--back {
         gap: 10px;

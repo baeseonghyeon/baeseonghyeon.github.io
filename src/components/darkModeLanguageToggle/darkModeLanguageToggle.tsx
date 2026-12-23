@@ -11,7 +11,7 @@ import {
     setCookie,
 } from "libs/cookies";
 import { langOfPath } from "libs/langRoute";
-import { Fragment, useEffect, useCallback, useRef, useState } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
 
 const cn = cb.bind(styles);
 
@@ -21,10 +21,11 @@ let hasInitialized = false;
 // 화면 읽기용 단추 이름
 const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
 const LANGS = [
-    { value: Language.ko, short: "KO", name: "한국어", lang: "ko" },
-    { value: Language.en, short: "EN", name: "English", lang: "en" },
-    { value: Language.jp, short: "JP", name: "日本語", lang: "ja" },
+    { value: Language.ko, name: "한국어", lang: "ko" },
+    { value: Language.en, name: "English", lang: "en" },
+    { value: Language.jp, name: "日本語", lang: "ja" },
 ];
+const LANG_LABEL = { ko: "언어 선택", en: "Choose language", jp: "言語を選ぶ" };
 
 // 다크 모드 = 독서등을 켠 방: 켜지면 전구에 빛살이 돋고, 라이트 모드에선 빈 전구
 const Bulb = ({ on }: { on: boolean }) => (
@@ -37,6 +38,77 @@ const Bulb = ({ on }: { on: boolean }) => (
         {on && <path d="M12 1v1.2M4 3.8l.9.9M20 3.8l-.9.9M1.5 10.5h1.2M21.3 10.5h1.2" />}
     </svg>
 );
+
+// 지구본을 누르면 언어 목록이 펼쳐진다. 고르거나 바깥을 누르거나 Esc 면 닫힌다
+const LanguageMenu = ({ language, onPick }: { language: Language; onPick: (l: Language) => void }) => {
+    const [open, setOpen] = useState(false);
+    const boxRef = useRef<HTMLSpanElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const onDown = (e: PointerEvent) => {
+            if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+        };
+        // 책의 Esc(크게 보기 끄기 등)보다 먼저 받아 목록만 닫는다
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            e.stopPropagation();
+            setOpen(false);
+            buttonRef.current?.focus();
+        };
+        document.addEventListener("pointerdown", onDown, true);
+        window.addEventListener("keydown", onKey, true);
+        return () => {
+            document.removeEventListener("pointerdown", onDown, true);
+            window.removeEventListener("keydown", onKey, true);
+        };
+    }, [open]);
+    return (
+        <span
+            ref={boxRef}
+            className={cn("toggle__lang")}
+            onBlur={(e) => {
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+            }}
+        >
+            <button
+                ref={buttonRef}
+                type="button"
+                className={cn("toggle__wrapper")}
+                onClick={() => setOpen((v) => !v)}
+                aria-label={LANG_LABEL[language]}
+                aria-expanded={open}
+            >
+                <span className={cn("toggle__darkmode")}>
+                    <svg viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.500-4 9c-2.600-2.500-4-5.600-4-9s1.400-6.500 4-9z" />
+                    </svg>
+                </span>
+            </button>
+            {open && (
+                <span className={cn("menu")}>
+                    {LANGS.map((l) => (
+                        <button
+                            key={l.lang}
+                            type="button"
+                            lang={l.lang}
+                            className={cn("menu__item", language === l.value && "menu__item--on")}
+                            aria-pressed={language === l.value}
+                            onClick={() => {
+                                onPick(l.value);
+                                setOpen(false);
+                                buttonRef.current?.focus({ preventScroll: true });
+                            }}
+                        >
+                            {l.name}
+                        </button>
+                    ))}
+                </span>
+            )}
+        </span>
+    );
+};
 
 // cord: 전구에 당김줄을 매단다(책 화면) — "tucked" 면 걷어 올려 두고 전구를 누를 때만 내려온다
 const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" }) => {
@@ -104,27 +176,7 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
     return (
         <div className={cn("container", !isInitialized && "hidden")}>
             <span className={cn("toggle__container")}>
-                <span className={cn("toggle__langs")} role="group" aria-label="Language">
-                    {LANGS.map((l, i) => (
-                        <Fragment key={l.short}>
-                            {i > 0 && (
-                                <span className={cn("toggle__dot")} aria-hidden>
-                                    ·
-                                </span>
-                            )}
-                            <button
-                                type="button"
-                                className={cn("toggle__language", language === l.value && "toggle__language--on")}
-                                onClick={() => languageCookieHandler(l.value)}
-                                aria-pressed={language === l.value}
-                                aria-label={l.name}
-                                lang={l.lang}
-                            >
-                                {l.short}
-                            </button>
-                        </Fragment>
-                    ))}
-                </span>
+                <LanguageMenu language={language} onPick={languageCookieHandler} />
                 <span className={cn("toggle__lamp")}>
                     <button
                         type="button"

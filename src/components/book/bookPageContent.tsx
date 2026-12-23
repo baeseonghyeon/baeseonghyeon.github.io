@@ -142,6 +142,22 @@ const BookPageContent = (props: Props) => {
     const profileList = (key: string) =>
         profile?.list.find((x) => x.title.toLowerCase() === key.toLowerCase());
 
+    // 누르거나 Enter·Space 면 그 자리로 다가가 보는 그림 액자
+    const zoomable = (name: string) => ({
+        "data-zoom": true,
+        ...(onZoom && {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `${t("zoomIn", language)} — ${name}`,
+            onClick: (e: React.MouseEvent<HTMLElement>) => onZoom(e.currentTarget),
+            onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                onZoom(e.currentTarget);
+            },
+        }),
+    });
+
     // 쪽마다 길이가 바뀌는 글 상자 (작업 설명·표지 소개)
     const fitRef = useFitText(
         page.kind === "cover" ? 14 : 15,
@@ -271,12 +287,15 @@ const BookPageContent = (props: Props) => {
                         <div className={cn("early")}>
                             {page.early!.map((w) => (
                                 <div className={cn("early__item")} key={w.title.en}>
-                                    {/* 작은 대표 사진(썸네일 → 첫 그림 → 영상 표지) */}
-                                    <div className={cn("early__thumb")}>
-                                        {isNear && workCover(w) && (
-                                            <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
-                                        )}
-                                    </div>
+                                    {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 본다 */}
+                                    {/* 세로 화면은 세로 비율 그대로 — 파일 이름 끝의 -tall 로 가린다(그림을 받기 전에도 자리를 잡아 두려고) */}
+                                    <figure className={cn("plate", "early__plate", /-tall\./.test(workCover(w)?.src ?? "") && "early__plate--tall")}>
+                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} {...zoomable(L(w.title))}>
+                                            {isNear && workCover(w) && (
+                                                <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
+                                            )}
+                                        </div>
+                                    </figure>
                                     <div className={cn("early__body")}>
                                     <div className={cn("row")}>
                                         <span>{L(w.title)}</span>
@@ -484,21 +503,7 @@ const BookPageContent = (props: Props) => {
                                 ) : (
                                     <div
                                         className={cn("plate__frame", onZoom && "plate__frame--zoom")}
-                                        data-zoom
-                                        role={onZoom ? "button" : undefined}
-                                        tabIndex={onZoom ? 0 : undefined}
-                                        aria-label={onZoom ? `${t("zoomIn", language)} — ${label(p)}` : undefined}
-                                        onClick={onZoom ? (e) => onZoom(e.currentTarget) : undefined}
-                                        onKeyDown={
-                                            onZoom
-                                                ? (e) => {
-                                                      if (e.key === "Enter" || e.key === " ") {
-                                                          e.preventDefault();
-                                                          onZoom(e.currentTarget);
-                                                      }
-                                                  }
-                                                : undefined
-                                        }
+                                        {...zoomable(label(p))}
                                     >
                                         {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} decoding="async" />}
                                     </div>
@@ -519,7 +524,14 @@ const BookPageContent = (props: Props) => {
         case "contact":
         case "back": {
             // 아직 쓸 잉크가 남은 잉크병
-            const art = isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />;
+            const art = (
+                <figure className={cn("plate", "plate--item", "back__art")}>
+                    <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} {...zoomable(t("inkCaption", language))}>
+                        {isNear && <img src="/img/book/ink.webp" alt="" decoding="async" />}
+                    </div>
+                    <figcaption className={cn("plate__caption")}>{t("inkCaption", language)}</figcaption>
+                </figure>
+            );
             const split = pages.some((p) => p.kind === "back");
             if (split && page.kind === "contact") return <div className={cn("pg", "pg--back", "pg--backArt")}>{art}</div>;
             const contacts = profileList("contact")?.listData ?? [];
