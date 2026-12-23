@@ -51,6 +51,8 @@ const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
 const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
 const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
+const LOW_MAX = 500; // 이 높이 이하로 납작한 가로 화면 = 옆으로 눕힌 휴대폰
+const LOW_ROW = 44; // 눕힌 휴대폰(모바일 배치): 책 아래 물건 줄 높이(px)
 const M_TABS = 30; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
@@ -136,6 +138,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [pos, setPos] = useState({ cur: 0, from: 0 });
     const [card, setCard] = useState<DeskCard | null>(null); // 책상 물건 카드
     const [reading, setReading] = useState(false); // 안경 → 크게 보기
+    const [low, setLow] = useState(false); // 옆으로 눕힌 휴대폰처럼 납작한 화면
     const [view, setView] = useState({ w: 1440, h: 900 }); // 데스크톱 책 위치 계산용 화면 크기
     const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
     const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
@@ -190,6 +193,17 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             setView({ w: vw, h: vh });
             const mobile = vw <= MOBILE_MAX;
             setIsMobile(mobile);
+            const flat = vw > vh && vh <= LOW_MAX;
+            setLow(flat);
+            if (mobile && flat) {
+                // 눕힌 폰: 머리글 아래부터 갈피·물건 줄 위까지를 모두 쪽으로 쓴다
+                const w = Math.min(vw - 32, 460);
+                const h = vh - 52 - M_TABS - LOW_ROW;
+                setMobileSize((p) => (p.w === w && p.h === h ? p : { w, h }));
+                setMobileRow({ top: 52, row: LOW_ROW, tabs: true, short: true });
+                setLampK(1);
+                return;
+            }
             if (mobile) {
                 // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
                 // 자리가 모자라면 쪽을 화면 높이만큼 키운다.
@@ -225,7 +239,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 책만 1.15배에서 멈추면 큰 화면에선 물건이 책에서 멀고 작아 보였다(2026-12-22)
             // 세로로 긴 태블릿(아이패드 세로 등)은 물건을 책 위아래에 두므로 양옆 여백 없이 폭을 거의 다 쓴다
             const tall = vw / vh <= 0.8;
-            const next = Math.min(
+            // 눕힌 폰은 위아래 줄을 좁혀 책을 키우고, 물건은 양옆 여백(84px 이상) 안에만 놓는다(scss .desk--low)
+            const next = flat ? Math.min((vh - 84) / PH, (vw - 168) / span) : Math.min(
                 (vh - 150) / PH,
                 tall ? (vw - 24) / span : Math.max(0.85, Math.min((vw - 300) / span, vw / (span + DESK_SIDE * 2))),
                 tall ? (vw - 24) / span : (vw - 64) / (span + 40),
@@ -1098,7 +1113,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", sans.className, serif.variable, pen.variable, zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
@@ -1181,6 +1196,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             <DeskObjects
                 language={language}
                 isMobile={isMobile}
+                low={low}
                 tight={!roomy}
                 hidden={reading || (isMobile && !mobileRow.row)}
                 reading={reading}
