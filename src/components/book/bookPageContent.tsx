@@ -3,6 +3,7 @@ import { memo, Fragment, useEffect, useLayoutEffect, useRef, useState } from "re
 import { ProfileDTO } from "interface/dto/profile";
 import { Language } from "interface/enums";
 import { getLocalizedText } from "libs/languageHelper";
+import { isMobileView } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
 import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
@@ -48,7 +49,7 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
         const el = ref.current;
         if (!el || !active) return; // 화면 근처 쪽만 맞춘다
         const fit = () => {
-            if (skipMobile && window.matchMedia("(max-width: 767px)").matches) {
+            if (skipMobile && isMobileView()) {
                 el.style.fontSize = "";
                 el.removeAttribute("data-more");
                 return;

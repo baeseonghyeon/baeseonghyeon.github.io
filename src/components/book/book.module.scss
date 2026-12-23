@@ -1,9 +1,9 @@
 @import "styles/base/variables";
 @import "styles/base/mixins";
 
-// 책 화면은 767px 이하에서 한 쪽씩 보여 준다 (book.tsx 의 MOBILE_MAX 와 같은 값)
+// 책 화면은 767px 이하와 옆으로 눕힌 휴대폰에서 한 쪽씩 보여 준다 (libs/mobileView.ts 의 MOBILE_QUERY 와 같은 조건)
 @mixin book-mobile {
-    @media screen and (max-width: 767px) {
+    @media screen and (max-width: 767px), screen and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
         @content;
     }
 }
@@ -2751,8 +2751,8 @@ $lamp-hatch: false;
     }
 }
 
-/* ---------- 옆으로 눕힌 휴대폰(.desk--low, book.tsx 의 LOW_MAX) ----------
-   납작한 화면에서 물건이 책·갈피·쪽 넘김 줄을 덮지 않게, 저마다 빈 자리 안에만 놓는다 */
+/* ---------- 납작한 PC 창(.desk--low, book.tsx 의 LOW_MAX) ----------
+   물건이 책·갈피·쪽 넘김 줄을 덮지 않게, 저마다 빈 자리 안에만 놓는다(눕힌 휴대폰은 아래 .desk--scroll) */
 .desk--low {
     .head {
         top: 10px;
@@ -2760,7 +2760,7 @@ $lamp-hatch: false;
     .nav {
         bottom: 2px;
     }
-    // 폭이 넓은 폰: 펼침면 양옆 여백(--G)에 맞춰 줄인다. 쪽지는 작아 글을 못 읽으니 누르면 카드로 연락처를 보여 준다
+    // 펼침면 양옆 여백(--G)에 맞춰 줄인다. 쪽지는 작아 글을 못 읽으니 누르면 카드로 연락처를 보여 준다
     .objs:not(.objs--mobile) {
         --G: calc(var(--L) - 18px);
         .obj--glasses {
@@ -2827,34 +2827,25 @@ $lamp-hatch: false;
             }
         }
     }
-    // 폭이 좁은 폰: 갈피 아래 줄(LOW_ROW)에서 윗부분만 보이고, 누르면 다 올라온다
+}
+
+/* 옆으로 눕힌 폰: 한 쪽씩, 책은 원래 비율 그대로 두고 책상을 위아래로 스크롤해 읽는다(높이 --desk-h 는 book.tsx) */
+.desk--scroll {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--desk-h);
+    min-height: 100%;
+    // 쪽 안에 스크롤할 것이 없을 때 책상 스크롤로 이어지게
+    .stage--mobile .pg {
+        overscroll-behavior: auto;
+    }
+    // 물건은 세로 화면과 같은 모양으로 책 폭 안에
     .objs--mobile {
-        height: 44px;
-        .obj {
-            top: 10px;
-            bottom: auto;
-            translate: none;
-            &.is-open {
-                translate: 0 calc(-100% + 30px);
-            }
-        }
-        .obj--note {
-            left: 5%;
-            width: 96px;
-        }
-        .obj--pen {
-            left: 27%;
-            width: 130px;
-        }
-        .obj--glasses {
-            left: 53%;
-            width: 120px;
-        }
-        .obj--mug {
-            left: auto;
-            right: 4%;
-            width: 120px;
-        }
+        left: 50%;
+        right: auto;
+        width: 460px;
+        max-width: 100%;
+        transform: translateX(-50%);
     }
 }
 
