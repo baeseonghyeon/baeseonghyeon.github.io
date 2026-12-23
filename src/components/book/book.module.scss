@@ -429,7 +429,7 @@ $lamp-hatch: false;
     }
     // 모든 물건이 같은 몸짓: 올리면 통통 튀듯 살짝 들리며 바로 선다(--rot = 놓인 기울기)
     transform: rotate(var(--rot, 0deg));
-    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), bottom 0.35s $ease;
+    transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1), bottom 0.45s $ease;
     &:hover,
     &:focus-visible {
         transform: rotate(calc(var(--rot, 0deg) * 0.4)) translateY(-5px);
@@ -2669,6 +2669,14 @@ $lamp-hatch: false;
         width: calc(340 * var(--u));
         left: max(calc(-220 * var(--u)), calc(var(--L) - 360 * var(--u))); // 가로 태블릿에서 화면 밖으로 다 나가지 않게
         top: calc(var(--T) + 250 * var(--u));
+        // 많이 기울어 놓여 있어 다른 물건처럼 세우면 끝이 120px 넘게 휘둘렸다 — 제자리 가운데를 축으로 조금만 돈다
+        // (놓인 자리는 왼쪽 위 모서리 기준이라 축은 바꾸지 않고, 가운데로 옮겨 돌린 뒤 되돌린다)
+        @media (hover: hover) {
+            &:hover,
+            &:focus-visible {
+                transform: rotate(var(--rot)) translate(50%, 50%) rotate(-4deg) translate(-50%, -50%) translateY(-5px);
+            }
+        }
     }
     // 쪽지는 연락처 글씨까지 함께 커지게 통째로 키운다(왼쪽 아래 모서리 기준)
     .obj--note {
@@ -2681,7 +2689,7 @@ $lamp-hatch: false;
         left: max(8px, calc(var(--L) - 320 * var(--u)));
         // 화면 아래에 놓고 아랫부분은 감춰 윗줄만 보이게 — 올리면(또는 안의 링크에 초점이 가면) 올라온다
         bottom: -110px;
-        transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), bottom 0.35s $ease;
+        transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1), bottom 0.45s $ease;
         &:hover,
         &:focus-within {
             z-index: 20;
@@ -2821,7 +2829,7 @@ $lamp-hatch: false;
             top: auto;
             bottom: 8px;
             width: min(var(--G) * 0.76, 270 * var(--u));
-            transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+            transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         }
         .obj--mug {
             left: calc(var(--R) + 8px);
