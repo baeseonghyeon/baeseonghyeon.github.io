@@ -2004,6 +2004,13 @@ $lamp-hatch: false;
     pointer-events: auto;
 }
 
+// 일본어 글은 기기에 있는 글꼴로 — 웹 글꼴(Noto Serif KR)은 한자 조각을 수십 개 받아 무겁고 한국식 자형이 섞인다.
+// 안드로이드는 마지막 serif 가 기기의 일본어 명조(없으면 고딕)로 이어진다
+.desk:lang(ja) {
+    --font-serif: "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", "Noto Serif JP";
+    font-family: "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", YuGothic, "Noto Sans CJK JP", "Noto Sans JP", sans-serif;
+}
+
 /* 일본어: 띄어쓰기가 없어 keep-all 이면 문장 전체가 한 낱말이 되어 아무 데서나 끊긴다(「考え/、」).
    구 단위 줄바꿈(auto-phrase, 미지원 브라우저는 보통 줄바꿈)에 문장부호 금칙을 엄격히 */
 .desk:lang(ja) {
