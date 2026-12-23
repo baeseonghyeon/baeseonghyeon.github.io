@@ -228,7 +228,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     <img src="/img/book/note.webp" alt="" />
                 </button>
             ) : (
-                <div className={cn("obj", "obj--note")} aria-label={L("noteLabel")}>
+                <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>
                     <img src="/img/book/note.webp" alt="" />
                     {contactList}
                 </div>

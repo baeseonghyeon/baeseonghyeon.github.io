@@ -232,7 +232,7 @@ $lamp-hatch: false;
         filter: brightness(0.82);
         transition: filter 0.3s;
     }
-    // 올리거나 연 물건은 쪽지처럼 등불 그늘(z 5) 위로 올라와 밝게 보인다
+    // 올리거나 연 물건은 등불 그늘(z 5) 위로 올라와 밝게 보인다
     .obj:hover,
     .obj:focus-visible,
     .obj.is-open {
@@ -241,9 +241,27 @@ $lamp-hatch: false;
             filter: none;
         }
     }
-    // 연락처 쪽지는 읽혀야 하니 그림자 위로
-    .obj--note {
-        z-index: 6; // 등불 그늘(.lamp, 5)보다 위
+    // 연락처가 적힌 쪽지(PC): 등불 그늘(.lamp, 5) 위에 두고 종이만 스스로 어둡게 — 다른 물건과 어울리되 글은 읽힌다.
+    // 어두운 종이에서 파란 글씨는 묻히니 평소엔 먹색, 올리거나 링크를 고르면 밝은 종이에 파란 글씨
+    .obj--written {
+        z-index: 6;
+        img {
+            filter: brightness(0.62);
+        }
+        .note a {
+            color: $ink;
+            transition: color 0.3s;
+        }
+        &:hover,
+        &:focus-within {
+            z-index: 20;
+            img {
+                filter: none;
+            }
+            .note a {
+                color: $blue;
+            }
+        }
     }
     .readingOff {
         color: #ddd !important;
