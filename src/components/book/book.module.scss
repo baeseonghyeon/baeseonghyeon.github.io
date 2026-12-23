@@ -30,6 +30,9 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 
 /* ---------- 책상 ---------- */
 .desk {
+    // 사이트 글자만 담은 글꼴 → 없는 글자만 구글 조각(book.tsx)
+    --font-serif: var(--font-serif-book), var(--font-serif-more, serif);
+    font-family: var(--font-sans-book), var(--font-sans-more, sans-serif), sans-serif;
     // 양장본 천: 색 없는 흰 천 — 날실·씨실 결만 옅게
     --cloth: #fbfbfa;
     --weave-hi: rgba(0, 0, 0, 0.022);
@@ -62,6 +65,10 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         position: absolute;
         inset: 0;
         background: url("/img/book/wood.webp") center / 2300px auto; // 거울 배치 2×2 타일을 원래 크기로 — 선이 책·물건의 가는 선과 맞고 이음매가 없다
+        // 모바일은 가운데만 보이니 가운데 1000px 만 잘라 둔 그림을 받는다
+        @include book-mobile {
+            background: url("/img/book/wood-m.webp") center / 1000px auto;
+        }
         opacity: 0.18;
         pointer-events: none;
     }
@@ -125,10 +132,13 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     .obj--mug {
         animation-delay: 0.75s;
     }
+    .obj--keyring {
+        animation-delay: 0.9s;
+    }
 }
 @keyframes desk-in {
     from {
-        opacity: 0;
+        opacity: 0.01; // 0 이면 브라우저가 연출이 끝난 뒤(1.4초 늦게)에야 화면이 그려진 것으로 센다
     }
 }
 @keyframes obj-in {
@@ -726,18 +736,6 @@ $lamp-hatch: false;
             flex: none;
         }
     }
-}
-
-// 연락처를 다 적지 못하는 작은 쪽지(모바일·낮은 창): 글자 대신 편지봉투만 그려 둔다 — 누르면 카드로 연락처가 뜬다
-.obj__mail {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 25%;
-    display: flex;
-    justify-content: center;
-    transform: rotate(-4deg); // 쪽지가 붙은 기울기
-    pointer-events: none;
 }
 
 /* ---------- 책 ---------- */
@@ -2769,10 +2767,31 @@ $lamp-hatch: false;
         left: calc(var(--R) + 10 * var(--u));
         top: calc(var(--B) - 330 * var(--u));
     }
+    // 지게차 열쇠고리: 당김줄과 머그 사이
+    .obj--keyring {
+        --rot: 8deg;
+        width: min(calc(190 * var(--u)), calc(100% - var(--R) - 92 * var(--u))); // 자리가 좁으면 남는 폭만큼 작게 — 갈피 탭을 덮거나 화면 밖으로 잘리지 않게
+        left: calc(var(--R) + 82 * var(--u));
+        top: calc(var(--T) + 130 * var(--u));
+    }
     // 카드도 물건 자리를 따라간다: 커피는 머그 위(꼬리가 머그로), 안경·만년필은 물건 오른쪽 끝(꼬리가 물건 한가운데로)
     .chat--coffee {
         right: max(16px, calc(100% - var(--R) - 330 * var(--u)));
         bottom: calc(100% - var(--B) + 330 * var(--u) + 14px);
+    }
+    // 열쇠고리 카드는 물건 왼쪽(책 위)에 뜨고 꼬리가 오른쪽을 가리킨다
+    .chat--keyring {
+        right: calc(100% - var(--R) - 82 * var(--u) + 14px);
+        bottom: auto;
+        top: calc(var(--T) + 130 * var(--u));
+        transform-origin: 100% 40%;
+        &::after {
+            right: -8px;
+            bottom: auto;
+            top: 60px;
+            border-bottom: 0;
+            border-top: 1px solid $ink;
+        }
     }
     .chat--glasses {
         left: calc(var(--L) - 40 * var(--u) + 14px);
@@ -2781,6 +2800,16 @@ $lamp-hatch: false;
     .chat--pen {
         left: calc(var(--L) - 30 * var(--u) + 14px);
         top: calc(var(--T) + 376 * var(--u) - 36px);
+    }
+}
+
+// 열쇠고리는 PC 책상에만 — 처음 그릴 때(폭을 재기 전)의 모바일과 옆자리가 좁은 화면에서는 감추고, 감춘 동안은 그림도 받지 않는다(lazy)
+.obj--keyring {
+    @include book-mobile {
+        display: none;
+    }
+    @media (max-width: 1365px), (max-aspect-ratio: 3/2) {
+        display: none; // 책 오른쪽에 놓을 자리가 없다
     }
 }
 
