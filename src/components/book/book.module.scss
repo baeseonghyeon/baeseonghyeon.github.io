@@ -825,21 +825,25 @@ $lamp-hatch: false;
     transition: left 0.6s $ease, width 0.6s $ease, border-color 0.3s;
     // 덮인 책: 천 판지 위라 겉테두리가 필요 없다
     &--closed {
-        border-color: transparent;
+        border-width: 0; // 투명 테두리로 두면 화면 배율에서 1px 이 따로 반올림돼 아래 띠가 판지와 어긋난다
         // 표지 장은 책등 홈(12px) 왼쪽이 잘려 있어, 그 자리로 밑의 흰 쪽이 비쳐 판지 왼쪽 테두리가 끊겨 보였다.
-        // 덮인 책에선 그 띠를 판지 천·책등 그늘·테두리로 덮는다(위아래 판지 모서리와 이어지게)
+        // 덮인 책에선 그 띠를 판지 천·책등 그늘·테두리로 덮는다. 책 왼쪽 끝은 판지 높이 전체를 이 띠 한 겹만 그린다 —
+        // 밝은 판지·쪽이 같은 자리에 겹치면 끝이 픽셀 중간에 걸릴 때 번짐이 쌓여 테두리 밖에 흰 줄이 생긴다
+        // (판지는 book.tsx 의 CLOSED_IN, 밑 쪽은 .base--closed 로 안쪽에서 시작한다)
         &::before {
             content: "";
             position: absolute;
-            top: -1px;
-            bottom: -1px;
-            left: -1px;
-            width: 13px;
+            top: -9px;
+            bottom: -9px;
+            left: 0;
+            width: 12px;
+            border-radius: 3px 0 0 3px;
             background-color: var(--cloth);
             background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.025) 45%, rgba(0, 0, 0, 0) 100%),
                 repeating-linear-gradient(0deg, var(--weave-hi) 0 1px, transparent 1px 3px),
                 repeating-linear-gradient(90deg, var(--weave-lo) 0 1px, transparent 1px 3px);
-            box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3);
+            // 왼쪽·위·아래만 — 오른쪽은 표지로 이어진다
+            box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(0, 0, 0, 0.3), inset 0 -1px 0 rgba(0, 0, 0, 0.3);
         }
     }
 }
@@ -944,6 +948,10 @@ $lamp-hatch: false;
     &--r {
         left: $pw;
         box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    }
+    // 덮인 책: 왼쪽 끝은 .frame--closed 띠만 그린다(흰 쪽이 테두리 밖으로 번지지 않게)
+    &--closed {
+        clip-path: inset(-40px -40px -40px 4px);
     }
 }
 
