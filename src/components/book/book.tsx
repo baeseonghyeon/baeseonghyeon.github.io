@@ -964,11 +964,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 parts[i] = n;
                 if (n === 2 && !tight[i]) {
                     const box = f.getBoundingClientRect();
+                    // 넘긴 장은 뒤집혀 있어 화면 좌표의 좌우가 반대다 — 그대로 재면 넘친 줄을 못 찾아,
+                    // 어느 쪽으로 들어왔는지에 따라 쪽 수가 달라졌다(60쪽·63쪽)
+                    const leaf = f.closest(`.${cn("leaf")}`);
+                    const flipped = !!leaf && new DOMMatrix(getComputedStyle(leaf).transform).m11 < 0;
                     const k = box.width / w || 1; // 크게 보기로 확대한 배율 — 화면 좌표를 쪽 크기로 되돌려 잰다
                     let fill = 0;
                     f.querySelectorAll("*").forEach((el) => {
                         Array.from(el.getClientRects()).forEach((r) => {
-                            if ((r.left - box.left) / k >= w + gap / 2 && r.height > 0) fill = Math.max(fill, (r.bottom - box.top) / k);
+                            const x = flipped ? box.right - r.right : r.left - box.left;
+                            if (x / k >= w + gap / 2 && r.height > 0) fill = Math.max(fill, (r.bottom - box.top) / k);
                         });
                     });
                     if (fill > 0 && fill <= 64) nextTight[i] = true;
