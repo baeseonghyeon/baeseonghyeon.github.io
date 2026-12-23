@@ -113,6 +113,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
         <div className={cn("note")}>
             {contacts.map((c) => {
                 const kind = iconKindOf(c.label, c.url);
+                if (kind === "velog") return null; // 블로그는 만년필이 맡는다(마지막 연락 쪽에는 있다)
                 return (
                     <a key={c.url} href={safeUrl(c.url)} target="_blank" rel="noreferrer">
                         {kind && <EngravedIcon kind={kind} size={20} />}
@@ -226,6 +227,9 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     {...trigger("note")}
                 >
                     <img src="/img/book/note.webp" alt="" />
+                    <span className={cn("obj__mail")}>
+                        <EngravedIcon kind="mail" size={38} />
+                    </span>
                 </button>
             ) : (
                 <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>

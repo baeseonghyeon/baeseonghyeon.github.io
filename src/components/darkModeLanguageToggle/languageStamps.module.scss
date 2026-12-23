@@ -1,0 +1,137 @@
+// 지구본에 매달린 우표 — 다크 모드에서도 종이라 먹색 그대로
+.stamps {
+    --paper: #fdfcf9;
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 100%;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    text-shadow: none;
+    :global(.dark-theme) & {
+        --paper: #f1efea;
+    }
+    svg {
+        display: block;
+        overflow: visible;
+        fill: none;
+        stroke-linejoin: round;
+    }
+    &__string {
+        position: absolute;
+        pointer-events: none;
+        stroke: #222;
+        stroke-width: 2;
+        :global(.dark-theme) & {
+            stroke: #6d6b67;
+        }
+    }
+    &__core {
+        stroke: var(--paper);
+        stroke-width: 0.9;
+    }
+    &__twist {
+        stroke-width: 1.4;
+        stroke-dasharray: 0.9 2.1;
+    }
+}
+.hatch {
+    stroke: rgba(34, 34, 34, 0.62);
+    stroke-width: 0.5;
+    &--deep {
+        stroke: #222;
+        stroke-width: 0.7;
+    }
+}
+.stamp {
+    --ink: #222;
+    position: absolute;
+    left: -40px;
+    top: -50px;
+    width: 80px;
+    height: 100px;
+    // 책상(.desk)의 단추 기본값(여백 없음·글자색 물려받기)보다 앞서야 한다
+    padding: 0 !important;
+    border: 0;
+    background: none;
+    opacity: 0; // 나오는 자리·투명도는 languageStamps.tsx 가 넣는다
+    color: var(--ink) !important;
+    font: inherit;
+    cursor: pointer;
+    // 고른(가리킨) 우표는 파란 잉크로 찍힌다
+    &--on {
+        --ink: #323efd;
+    }
+    &__paper {
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1); // 책상 물건과 같은 빠르기
+    }
+    &:focus-visible {
+        outline: 2px solid #323efd;
+        outline-offset: 3px;
+        :global(.dark-theme) & {
+            outline-color: #ddd;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &__paper {
+            transition: none;
+        }
+        &:hover &__paper {
+            transform: none !important;
+        }
+    }
+    @media (hover: hover) {
+        &:hover {
+            --ink: #323efd;
+        }
+        &:hover &__paper {
+            transform: translateY(-3px) rotate(3deg);
+        }
+    }
+    &__shadow {
+        fill: rgba(0, 0, 0, 0.16);
+    }
+    &__edge {
+        fill: var(--paper);
+        stroke: #222;
+        stroke-width: 0.8;
+    }
+    &__frame,
+    &__sea {
+        stroke: var(--ink);
+        stroke-width: 0.9;
+    }
+    &__sea {
+        stroke-width: 0.6;
+    }
+    &__gap {
+        fill: var(--paper);
+        stroke: var(--paper);
+        stroke-width: 3;
+    }
+    &__coast {
+        stroke: var(--ink);
+        stroke-width: 0.8;
+    }
+    &__name {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 63px;
+        // 글자 크기·줄 높이도 책상 단추 기본값에 앞서야 한다
+        font-size: 14px !important;
+        line-height: 15px !important;
+        text-align: center;
+        white-space: nowrap;
+        small {
+            display: block;
+            margin-top: 2px;
+            font-size: 7.5px !important;
+            line-height: 9px !important;
+            letter-spacing: 0.17em;
+            text-indent: 0.17em;
+        }
+    }
+}

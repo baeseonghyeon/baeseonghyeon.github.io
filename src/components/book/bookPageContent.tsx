@@ -7,6 +7,7 @@ import { isMobileView } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
 import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
+import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
@@ -141,6 +142,22 @@ const BookPageContent = (props: Props) => {
     const profileList = (key: string) =>
         profile?.list.find((x) => x.title.toLowerCase() === key.toLowerCase());
 
+    // 누르거나 Enter·Space 면 그 자리로 다가가 보는 그림 액자
+    const zoomable = (name: string) => ({
+        "data-zoom": true,
+        ...(onZoom && {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": `${t("zoomIn", language)} — ${name}`,
+            onClick: (e: React.MouseEvent<HTMLElement>) => onZoom(e.currentTarget),
+            onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                onZoom(e.currentTarget);
+            },
+        }),
+    });
+
     // 쪽마다 길이가 바뀌는 글 상자 (작업 설명·표지 소개)
     const fitRef = useFitText(
         page.kind === "cover" ? 14 : 15,
@@ -270,12 +287,15 @@ const BookPageContent = (props: Props) => {
                         <div className={cn("early")}>
                             {page.early!.map((w) => (
                                 <div className={cn("early__item")} key={w.title.en}>
-                                    {/* 작은 대표 사진(썸네일 → 첫 그림 → 영상 표지) */}
-                                    <div className={cn("early__thumb")}>
-                                        {isNear && workCover(w) && (
-                                            <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
-                                        )}
-                                    </div>
+                                    {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 본다 */}
+                                    {/* 세로 화면은 세로 비율 그대로 — 파일 이름 끝의 -tall 로 가린다(그림을 받기 전에도 자리를 잡아 두려고) */}
+                                    <figure className={cn("plate", "early__plate", /-tall\./.test(workCover(w)?.src ?? "") && "early__plate--tall")}>
+                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} {...zoomable(L(w.title))}>
+                                            {isNear && workCover(w) && (
+                                                <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
+                                            )}
+                                        </div>
+                                    </figure>
                                     <div className={cn("early__body")}>
                                     <div className={cn("row")}>
                                         <span>{L(w.title)}</span>
@@ -483,21 +503,7 @@ const BookPageContent = (props: Props) => {
                                 ) : (
                                     <div
                                         className={cn("plate__frame", onZoom && "plate__frame--zoom")}
-                                        data-zoom
-                                        role={onZoom ? "button" : undefined}
-                                        tabIndex={onZoom ? 0 : undefined}
-                                        aria-label={onZoom ? `${t("zoomIn", language)} — ${label(p)}` : undefined}
-                                        onClick={onZoom ? (e) => onZoom(e.currentTarget) : undefined}
-                                        onKeyDown={
-                                            onZoom
-                                                ? (e) => {
-                                                      if (e.key === "Enter" || e.key === " ") {
-                                                          e.preventDefault();
-                                                          onZoom(e.currentTarget);
-                                                      }
-                                                  }
-                                                : undefined
-                                        }
+                                        {...zoomable(label(p))}
                                     >
                                         {isNear && <img src={imageSrc(p.media.url)} alt={`${label(p)}. ${title}`} decoding="async" />}
                                     </div>
@@ -513,42 +519,45 @@ const BookPageContent = (props: Props) => {
             );
         }
 
-        case "contact": {
-            const list = profileList("contact");
-            return (
-                <div className={cn("pg", "pg--contact")}>
-                    <h2 className={cn("pg__title")}>{t("contact", language)}</h2>
-                    <div className={cn("contact")}>
-                        {list?.listData.map((item, i) => (
-                            <a
-                                key={i}
-                                href={safeUrl(item.url)}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                {L(item.title)} →
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            );
-        }
-
-        // 끝 페이지 = 맺음 문구 + 커피챗 권유 + 만든 이(콜로폰)를 한 흐름으로
+        // 마지막 장: 맺음말 + 커피챗 권유 + 연락처 + 만든 이(콜로폰)를 한 흐름으로.
+        // PC 는 왼쪽 쪽(contact)에 잉크병 그림, 오른쪽 쪽(back)에 글. 모바일은 back 이 없어 contact 한 쪽에 모두
+        case "contact":
         case "back": {
-            const mail = profileList("contact")?.listData.find((x) => x.url?.startsWith("mailto:"))?.url;
+            // 아직 쓸 잉크가 남은 잉크병
+            const art = (
+                <figure className={cn("plate", "plate--item", "back__art")}>
+                    <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} {...zoomable(t("inkCaption", language))}>
+                        {isNear && <img src="/img/book/ink.webp" alt="" decoding="async" />}
+                    </div>
+                    <figcaption className={cn("plate__caption")}>{t("inkCaption", language)}</figcaption>
+                </figure>
+            );
+            const split = pages.some((p) => p.kind === "back");
+            if (split && page.kind === "contact") return <div className={cn("pg", "pg--back", "pg--backArt")}>{art}</div>;
+            const contacts = profileList("contact")?.listData ?? [];
+            const mail = contacts.find((x) => x.url?.startsWith("mailto:"))?.url;
             const colophon = profileText("description");
             return (
                 <div className={cn("pg", "pg--back")}>
-                    {/* 끝 페이지 삽화 — 아직 쓸 잉크가 남은 잉크병 */}
-                    {isNear && <img className={cn("back__art")} src="/img/book/ink.webp" alt="" decoding="async" />}
-                    <p className={cn("back__line")}>{t("nextChapter", language)}</p>
+                    {!split && art}
+                    <h2 className={cn("back__line")}>{t("nextChapter", language)}</h2>
                     <p className={cn("back__body")}>{t("coffeeBody", language)}</p>
                     {mail && (
                         <a className={cn("back__cta")} href={`${mail}?subject=${encodeURIComponent(t("coffeeSubject", language))}`}>
                             {t("coffeeCta", language)}
                         </a>
                     )}
+                    <div className={cn("contact")}>
+                        {contacts.map((item, i) => {
+                            const kind = iconKindOf(L(item.title), item.url ?? "");
+                            return (
+                                <a key={i} href={safeUrl(item.url)} target="_blank" rel="noreferrer">
+                                    {kind && <EngravedIcon kind={kind} size={20} />}
+                                    <span>{L(item.title)}</span>
+                                </a>
+                            );
+                        })}
+                    </div>
                     <span className={cn("back__end")}>{t("end", language)}</span>
                     {colophon && <p className={cn("colophon")}>{L(colophon)}</p>}
                 </div>

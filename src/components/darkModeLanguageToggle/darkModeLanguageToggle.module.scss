@@ -25,9 +25,16 @@
             gap: 5px;
         }
         &__wrapper {
+            position: relative;
             display: flex;
             justify-content: center;
             align-items: center;
+            // 손가락으로 누르기 쉽게 보이는 그림보다 넓게 받는다(아래는 당김줄 자리라 조금만)
+            &::after {
+                content: "";
+                position: absolute;
+                inset: -10px -4px -2px;
+            }
             width: 25px;
             height: 25px;
             padding: 0;
@@ -60,6 +67,12 @@
                     width: $fs-m-mobile;
                 }
             }
+            .shade {
+                stroke-width: 0.7;
+            }
+            .solid {
+                fill: var(--on-background-color);
+            }
             .bulb {
                 fill: var(--on-background-color);
                 fill-opacity: 0;
@@ -69,38 +82,9 @@
                 }
             }
         }
-        &__language {
-            font-size: $fs-s !important;
-            @include media-not-mobile {
-                font-weight: lighter;
-            }
-            @include media-mobile {
-                font-size: $fs-s-mobile !important;
-            }
-            padding-bottom: 1px;
-            padding-left: 1px;
-            display: inline-block;
-            white-space: nowrap; // 글꼴 폭이 달라도 「KO」가 두 줄로 꺾이지 않게
-
-            // 텍스트 전환 애니메이션
-            &.animating {
-                animation: textTransition 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)
-                    forwards;
-            }
-
-            @keyframes textTransition {
-                0% {
-                    opacity: 0.5;
-                    transform: rotate(-90deg) scale(0.7);
-                }
-                60% {
-                    transform: rotate(5deg) scale(1.05);
-                }
-                100% {
-                    opacity: 1;
-                    transform: rotate(0deg) scale(1);
-                }
-            }
+        &__lang {
+            position: relative;
+            display: flex;
         }
     }
 }

@@ -199,12 +199,12 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
         }
     }
 
-    // 연락 = 왼쪽 쪽, 뒤표지 = 마지막 오른쪽 쪽
+    // 마지막 펼침면: 왼쪽은 잉크병 그림(contact), 오른쪽은 맺음말·연락처(back). 모바일은 contact 한 쪽에 모두 담는다
     if (!single && pages.length % 2 === 0) {
         pages.push({ key: "pad-contact", kind: "blank", route: "/profile" });
     }
     pages.push({ key: "contact", kind: "contact", route: "/profile#contact" });
-    pages.push({ key: "back", kind: "back", route: "/" });
+    if (!single) pages.push({ key: "back", kind: "back", route: "/" });
     return pages;
 };
 
