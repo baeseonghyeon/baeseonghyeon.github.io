@@ -566,6 +566,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     const deskDown = useRef(false);
     const deskOverlay = useRef(false);
+    const cardTap = useRef(false); // 카드가 열린 채 카드·물건 밖을 손가락으로 눌렀는지 — 그 누름은 카드만 닫는다
     // 빈 책상: 책상·카메라 층 자체, 또는 모바일 물건 줄의 물건 사이 빈 곳(물건 줄 상자 자체가 눌린 경우)
     const isDeskTarget = (target: EventTarget, desk: EventTarget) =>
         target === desk || target === camRef.current || (target as Element).classList?.contains(cn("objs--mobile"));
@@ -1170,6 +1171,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         grab.current = null;
         if (!g) return;
         if (!g.moved) {
+            if (cardTap.current) return; // 카드만 닫는다
             // 도판을 누른 건 확대(액자 클릭)가 맡는다 — 가장자리 넘김 구역이어도 넘기지 않는다
             if (cancel || onPlate(e.target) || interactive(e.target)) return;
             // 책 밖 띠: 왼쪽에 엿보이는 앞 쪽(mPeek)은 스스로 넘긴다. 오른쪽 쪽 두께는 다음 쪽으로
@@ -1213,6 +1215,13 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 e.stopPropagation();
                 e.preventDefault();
                 setZoom(null);
+            }}
+            // 카드가 열려 있을 때 책을 누르면 카드만 닫는다 — 닫히면서 쪽까지 넘어가거나 링크·도판이 열리지 않게(밀기는 그대로 넘긴다)
+            onPointerDownCapture={(e) => {
+                cardTap.current =
+                    !!card &&
+                    (isMobile || e.pointerType !== "mouse") &&
+                    !(e.target as Element).closest(`[data-card], .${cn("obj")}, .${cn("chat")}`);
             }}
             // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
             // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
@@ -1295,7 +1304,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 {...(isMobile ? handDrag : {})}
                 // 밀어서 넘긴 뒤 따라오는 클릭으로 링크가 열리거나 책이 덮이지 않게
                 onClickCapture={(e) => {
-                    if (!isMobile || !dragged.current) return;
+                    if (!cardTap.current && (!isMobile || !dragged.current)) return;
+                    cardTap.current = false;
                     dragged.current = false;
                     e.preventDefault();
                     e.stopPropagation();
@@ -1432,7 +1442,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         dur={dur}
                         label={t("keyring", language)}
                         open={card === "keyring"}
-                        onToggle={() => setCard(card === "keyring" ? null : "keyring")}
+                        onToggle={() => !reading && setCard(card === "keyring" ? null : "keyring")} // 크게 보기에서는 카드 자리가 없다
                         deps={[language, mobileSize, mpages, profile]}
                     />
                 </div>
