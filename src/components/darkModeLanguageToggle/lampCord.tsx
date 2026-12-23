@@ -36,6 +36,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     const m = useRef({ y: y0, vy: 0, a: 0, va: 0, ty: 0, ta: 0, rest: y0, held: false, raf: 0, last: 0, side: 1 }).current;
     const drag = useRef<{ x: number; y: number; far: number; armed: boolean; k: number; id: number } | null>(null);
     const tug = useRef<number>();
+    const brushed = useRef(""); // 마지막으로 스친 자리
     const owed = useRef(false); // 눌러서 당기는 중 — 딸깍이 아직 남았다
 
     const run = () => {
@@ -114,6 +115,18 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
         },
     }));
 
+    // 마우스가 스치면 들어온 쪽 반대로 살짝 밀려 흔들린다(당길 수 있다는 귀띔)
+    const onEnter = (e: PointerEvent<HTMLDivElement>) => {
+        if (e.pointerType !== "mouse" || e.buttons || m.raf || still()) return;
+        // 가만히 둔 마우스 밑으로 줄이 되돌아온 것은 스친 게 아니다 — 끝없이 흔들리지 않게
+        const at = `${e.clientX},${e.clientY}`;
+        if (brushed.current === at) return;
+        brushed.current = at;
+        const box = e.currentTarget.getBoundingClientRect();
+        m.va += e.clientX < box.left + box.width / 2 ? -0.35 : 0.35;
+        m.vy += 50;
+        run();
+    };
     const onDown = (e: PointerEvent<HTMLDivElement>) => {
         if (e.button || drag.current) return; // 두 번째 손가락은 무시
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -182,6 +195,7 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
                     <div className={cn("beads")} />
                     <div
                         className={cn("grip")}
+                        onPointerEnter={onEnter}
                         onPointerDown={onDown}
                         onPointerMove={onMove}
                         onPointerUp={onUp}
