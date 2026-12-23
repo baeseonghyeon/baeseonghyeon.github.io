@@ -1,6 +1,6 @@
 import cb from "classnames/bind";
 import { Nanum_Pen_Script, Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRecoilValue } from "recoil";
 import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLanguageToggle";
 import useDarkMode from "hooks/useDarkMode";
@@ -17,6 +17,9 @@ import { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
 import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
 import styles from "./book.module.scss";
+
+// 화면에 그리기 전에 실행(빌드할 때 서버에서는 그릴 화면이 없어 useEffect 로 — React 경고 방지)
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const cn = cb.bind(styles);
 
@@ -143,7 +146,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [view, setView] = useState({ w: 1440, h: 900 }); // 데스크톱 책 위치 계산용 화면 크기
     const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
     const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
-    const uiScale = useRef(1); // 머리글·넘김 줄 배율(크게 보기 전 값을 유지)
+    const uiScale = useRef(1); // 머리글·넘김 줄 배율(크게 보기와 상관없이 늘 평소 책 배율)
     const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
     const [lampK, setLampK] = useState(1); // 다크 모드 빛 타원 배율 — 크게 보기로 책이 커진 만큼 빛도 키운다
     const [mobileRow, setMobileRow] = useState({ top: 52, row: 0, tabs: true, short: false }); // 모바일: 쪽 위치·아래 물건 줄 높이·갈피 탭 자리·키 작은 폰
@@ -187,7 +190,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     }, []);
 
     // 화면 크기 → 데스크톱 배율 / 모바일 쪽 크기
-    useEffect(() => {
+    // 그리기 전에 맞춘다 — 그린 뒤에 맞추면 크게 보기를 끌 때 큰 배율로 한 번 그려졌다 줄어 화면이 반짝였다
+    useBeforePaint(() => {
         const onResize = () => {
             const vw = window.innerWidth;
             const vh = window.innerHeight;
@@ -247,6 +251,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 tall ? (vw - 24) / span : Math.max(0.85, Math.min((vw - 300) / span, vw / (span + DESK_SIDE * 2))),
                 tall ? (vw - 24) / span : (vw - 64) / (span + 40),
             );
+            uiScale.current = Math.max(1, next);
             if (reading) {
                 // 크게 보기: 물건 자리 없이 화면에 꽉 차게. 빛 타원도 책이 커진 만큼 키운다
                 // 세로 태블릿은 이미 폭을 다 쓰고 있어, 여백 차이로 오히려 작아지지 않게 한다
@@ -1179,7 +1184,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     // PC 물건은 책 기준으로 놓고 책과 같은 비율로 키운다(scss .objs:not(.objs--mobile))
                     "--bs": scale,
                     // 머리글·아래 넘김 줄 배율: 큰 화면에서 책이 커진 만큼(크게 보기 배율은 따르지 않는다). 모바일·작은 화면은 1
-                    "--ui": isMobile || reading ? uiScale.current : (uiScale.current = Math.max(1, scale)),
+                    "--ui": uiScale.current,
                     "--bw": `${((PW * 2 + TAB_W * 2) * scale) / 2}px`,
                     "--bh": `${(PH * scale) / 2}px`,
                     "--cx": `${shiftX}px`,
