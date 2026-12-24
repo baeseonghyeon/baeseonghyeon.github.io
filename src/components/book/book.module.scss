@@ -604,6 +604,7 @@ $lamp-hatch: false;
 .noteSlot {
     display: contents;
 }
+$lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
 .obj {
     position: absolute;
     z-index: 1;
@@ -619,7 +620,7 @@ $lamp-hatch: false;
     }
     // 모든 물건이 같은 몸짓: 올리면 통통 튀듯 살짝 들리며 바로 선다(--rot = 놓인 기울기)
     transform: rotate(var(--rot, 0deg));
-    transition: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1), bottom 0.45s $ease;
+    transition: $lift, bottom 0.45s $ease;
     &:hover,
     &:focus-visible {
         transform: rotate(calc(var(--rot, 0deg) * 0.4)) translateY(-5px);
@@ -3039,11 +3040,12 @@ $lamp-hatch: false;
         width: calc(var(--w) * var(--u));
         left: calc(var(--L) + (315 - var(--w)) * var(--u));
         top: calc(var(--B) - (90 + var(--w) * 0.66) * var(--u));
-        pointer-events: none;
-        transition: opacity 0.6s 0.5s;
+        // 누르는 물건은 아니지만 올리면 다른 물건과 같은 몸짓을 한다
+        transition: opacity 0.6s 0.5s, $lift;
     }
     .obj--away {
         opacity: 0;
+        pointer-events: none;
         transition: opacity 0.15s;
     }
     // 지게차 열쇠고리: 당김줄과 머그 사이
@@ -3097,7 +3099,7 @@ $lamp-hatch: false;
             width: calc(275 * var(--u)); // 안경(440)·만년필(340)과 어울리는 크기
             left: calc(var(--R) - 222 * var(--u));
             top: calc(var(--T) + 45 * var(--u));
-            transition: opacity 0.6s 0.5s;
+            transition: opacity 0.6s 0.5s, $lift;
         }
         .obj--ringAway {
             opacity: 0;
