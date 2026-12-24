@@ -1,6 +1,6 @@
 /*
  * 책 화면 글꼴 만들기 — 사이트 글에 실제로 쓰는 글자만 담은 작은 woff2 를 public/fonts 에 쓴다.
- * 글(src/data·화면 문구)에 새 글자가 많이 늘었을 때만 다시 돌리면 된다. 빠진 글자는 구글 글꼴 조각으로 넘어가 깨지지 않는다.
+ * 글(src/data·화면 문구)에 새 글자가 많이 늘었을 때만 다시 돌리면 된다. 빠진 글자는 예비 글꼴 조각(public/fonts/more)으로 넘어가 깨지지 않는다.
  *
  * 준비: 아무 폴더에서 `npm i subset-font`, 원본은 google/fonts 의 ofl/notosanskr·ofl/notoserifkr·ofl/nanumpenscript (SIL OFL 1.1)
  *   NotoSansKR.ttf · NotoSerifKR.ttf · NanumPen.ttf 로 저장

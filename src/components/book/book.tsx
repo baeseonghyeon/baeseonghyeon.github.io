@@ -1,5 +1,4 @@
 import cb from "classnames/bind";
-import { Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRecoilValue } from "recoil";
 import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLanguageToggle";
@@ -15,7 +14,7 @@ import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
 import DeskObjects, { DeskCard } from "./deskObjects";
 import { iconKindOf } from "./engravedIcon";
-import { BOOK_SANS, BOOK_SERIF } from "libs/bookFonts";
+import { BOOK_SANS, BOOK_SERIF, loadMoreFonts } from "libs/bookFonts";
 import { t } from "./bookText";
 import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
 import TuckedKeyring from "./tuckedKeyring";
@@ -28,11 +27,6 @@ import styles from "./book.module.scss";
 const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const cn = cb.bind(styles);
-
-
-// 책 글꼴 파일(libs/bookFonts)에 없는 글자(글을 고쳐 새로 생긴 글자)가 있을 때만 그 조각을 받는다
-const sansMore = Noto_Sans_KR({ weight: ["400"], display: "swap", preload: false, variable: "--font-sans-more" });
-const serifMore = Noto_Serif_KR({ weight: ["300", "400"], display: "swap", preload: false, variable: "--font-serif-more" });
 
 // 책 크기(디자인 기준값). 화면에 맞춰 통째로 줄인다.
 const PW = 540;
@@ -311,7 +305,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
-    // 예비 글꼴(구글 조각)은 책 글꼴이 다 온 뒤에 잇는다 — 먼저 이어 두면 받는 동안 브라우저가 조각까지 함께 받는다
+    // 예비 글꼴(책 글꼴에 없는 글자만, libs/bookFonts)은 책 글꼴이 다 온 뒤에 잇는다 — 먼저 이어 두면 받는 동안 브라우저가 조각까지 함께 받는다
     const [moreFonts, setMoreFonts] = useState(false);
     useEffect(() => {
         if (language === Language.jp || !document.fonts?.load) return; // 일본어는 기기 글꼴
@@ -322,7 +316,9 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             document.fonts.load(`400 16px "${BOOK_SERIF}"`),
         ])
             .catch(() => undefined) // 못 받았으면 예비 글꼴이 대신한다
-            .then(() => alive && setMoreFonts(true));
+            .then(loadMoreFonts)
+            .then(() => alive && setMoreFonts(true))
+            .catch(() => undefined); // 예비 글꼴도 없으면 기기 글꼴로 보인다
         return () => {
             alive = false;
         };
@@ -1208,7 +1204,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", moreFonts && [sansMore.variable, serifMore.variable], zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", moreFonts && "desk--more", zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;

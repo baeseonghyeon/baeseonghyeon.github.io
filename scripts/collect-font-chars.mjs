@@ -1,6 +1,6 @@
 /*
  * 명조(제목·쪽 머리)에 실제로 쓰는 글자 모으기 — 빌드한 사이트를 열어 굵기별로 세어 scripts/font-chars.json 에 쓴다.
- * 본문 글자까지 모두 담으면 명조 두 굵기만 260KB 라 첫 화면이 늦었다. 여기 없는 글자는 구글 글꼴 조각이 대신한다.
+ * 본문 글자까지 모두 담으면 명조 두 굵기만 260KB 라 첫 화면이 늦었다. 여기 없는 글자는 예비 글꼴 조각(public/fonts/more)이 대신한다.
  *
  * 실행: 빌드 결과를 띄운 뒤 node scripts/collect-font-chars.mjs <playwright 가 설치된 폴더> <주소> → 이어서 subset-fonts.mjs
  */
