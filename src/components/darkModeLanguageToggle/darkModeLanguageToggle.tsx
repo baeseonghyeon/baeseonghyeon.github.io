@@ -201,8 +201,7 @@ const DarkModeLanguageToggle = ({ cord = false }: { cord?: boolean | "tucked" })
                         type="button"
                         className={cn("toggle__wrapper")}
                         onClick={() => {
-                            toggleDarkMode();
-                            cordRef.current?.kick();
+                            if (!cordRef.current?.tug()) toggleDarkMode();
                         }}
                         aria-label={DARK_LABEL[language]}
                         aria-pressed={!!darkMode}
