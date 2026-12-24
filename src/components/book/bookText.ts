@@ -108,6 +108,7 @@ const TEXT = {
         jp: "← → ほかの図版 · Esc・押すと元に戻る",
     },
     zoomHintMobile: { ko: "누르면 원래대로", en: "Tap to step back", jp: "押すと元に戻る" },
+    zoomHintFilm: { ko: "영상 바깥을 누르면 원래대로", en: "Click outside the video to step back", jp: "動画の外側を押すと元に戻る" },
     zoomIn: { ko: "가까이 보기", en: "Look closer", jp: "近くで見る" },
     role_Development: { ko: "개발", en: "Development", jp: "開発" },
     role_Planning: { ko: "기획", en: "Planning", jp: "企画" },
