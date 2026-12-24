@@ -2811,10 +2811,7 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     left: 48px;
     font-size: 13px;
     line-height: 1.6;
-    color: $blue !important;
-    &:hover {
-        text-decoration: underline;
-    }
+    color: $gray;
     @include book-mobile {
         left: 22px;
     }

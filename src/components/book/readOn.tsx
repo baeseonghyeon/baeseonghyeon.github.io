@@ -8,8 +8,8 @@ const cn = cb.bind(styles);
  * 「(뒷장에 계속…)」 — 작업 설명이 다른 쪽으로 이어질 때 본문 바로 아래에 놓는다.
  * 글이 끊기는 줄은 화면 크기·언어마다 달라, 첫 단(이 쪽)에 보이는 마지막 줄의 아래를 재서 자리를 잡는다.
  */
-const ReadOn = ({ label, shown, onClick, deps }: { label: string; shown: boolean; onClick: () => void; deps: unknown[] }) => {
-    const ref = useRef<HTMLButtonElement>(null);
+const ReadOn = ({ label, deps }: { label: string; deps: unknown[] }) => {
+    const ref = useRef<HTMLParagraphElement>(null);
     const [top, setTop] = useState<number>();
     useEffect(() => {
         const place = () => {
@@ -41,16 +41,9 @@ const ReadOn = ({ label, shown, onClick, deps }: { label: string; shown: boolean
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps);
     return (
-        <button
-            ref={ref}
-            type="button"
-            className={cn("readOn")}
-            style={top === undefined ? { visibility: "hidden" } : { top }}
-            onClick={onClick}
-            {...(shown ? {} : { tabIndex: -1, "aria-hidden": true })}
-        >
+        <p ref={ref} className={cn("readOn")} style={top === undefined ? { visibility: "hidden" } : { top }}>
             {label}
-        </button>
+        </p>
     );
 };
 

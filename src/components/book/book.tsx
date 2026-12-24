@@ -927,7 +927,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const shown = isMobile ? mNo === pos.cur : visiblePages.includes(pageIndex);
         // 데스크톱의 이어지는 글 쪽은 쪽 자체에 조각 번호가 있다
         if (!isMobile) part = page.part ?? 0;
-        // 작업 설명 첫 쪽: 나머지 글이 대표 그림 쪽 뒤에 있다 — 글이 더 있다고 알리고 그리로 보낸다
+        // 작업 설명 첫 쪽: 나머지 글이 대표 그림 쪽 뒤에 있다 — 뒤에 글이 더 있다고 알린다
         const rest = page.kind !== "workLeft" || part ? -1
             : isMobile ? mpages.findIndex((m) => m.i === pageIndex && m.part === 1)
             : pages.findIndex((p) => p.workId === page.workId && p.kind === "workLeft" && p.part === 1);
@@ -957,8 +957,6 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 {rest > 0 && (
                     <ReadOn
                         label={t("readOn", language)}
-                        shown={shown}
-                        onClick={() => goTo(isMobile ? rest : spreadOfPage(rest))}
                         deps={[shown, pos.cur === pos.from, language, mobileSize, scale, pages, mpages, profile]}
                     />
                 )}
