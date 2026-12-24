@@ -30,7 +30,11 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
 
 /* ---------- 책상 ---------- */
 .desk {
-    // 사이트 글자만 담은 글꼴 → 없는 글자만 구글 조각(book.tsx)
+    // 사이트 글자만 담은 글꼴 → 없는 글자만 예비 글꼴 조각(libs/bookFonts)
+    &--more {
+        --font-sans-more: "More Sans", "More Sans Fallback";
+        --font-serif-more: "More Serif", "More Serif Fallback";
+    }
     --font-serif: "Book Serif", var(--font-serif-more, serif);
     font-family: "Book Sans", var(--font-sans-more, sans-serif), sans-serif;
     // 양장본 천: 색 없는 흰 천 — 날실·씨실 결만 옅게
