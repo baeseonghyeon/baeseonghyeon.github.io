@@ -3049,7 +3049,7 @@ $lamp-hatch: false;
     // 지게차 열쇠고리: 당김줄과 머그 사이
     .obj--keyring {
         --rot: 8deg;
-        width: min(calc(190 * var(--u)), calc(100% - var(--R) - 92 * var(--u))); // 자리가 좁으면 남는 폭만큼 작게 — 갈피 탭을 덮거나 화면 밖으로 잘리지 않게
+        width: calc(190 * var(--u)); // 다른 물건처럼 책 배율만 따른다. 자리가 모자라면 줄이지 않고 덮인 책 옆으로 옮긴다(아래 .desk--ringNear)
         left: calc(var(--R) + 82 * var(--u));
         top: calc(var(--T) + 130 * var(--u));
     }
@@ -3089,9 +3089,9 @@ $lamp-hatch: false;
         display: none;
     }
 }
-// 옆자리가 좁은 화면(아이패드 가로 등): 펼친 책 옆에는 자리가 없으니 열쇠고리도 덮인 책 옆 빈자리에 두고, 펼치면 치운다
-// (폭 1400 까지: 13인치 아이패드 사파리는 1366×900 안팎이라 비율만으로는 걸리지 않아 열쇠고리가 87px 로 줄었다)
-@media screen and (min-width: 768px) and (max-width: 1400px), screen and (min-width: 768px) and (max-aspect-ratio: 3/2) {
+// 옆자리가 좁은 화면(아이패드 가로·1440 노트북 등): 펼친 책 옆에는 자리가 없으니 열쇠고리도 덮인 책 옆 빈자리에 두고, 펼치면 치운다
+// 화면 폭으로 나누면 경계 바로 밖에서 다시 작아져서(1440 에서 112px), 남은 자리를 재서 정한다(book.tsx ringNear)
+.desk--ringNear {
     .objs:not(.objs--mobile) {
         .obj--keyring {
             width: calc(275 * var(--u)); // 안경(440)·만년필(340)과 어울리는 크기
