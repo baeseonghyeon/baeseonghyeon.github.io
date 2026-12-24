@@ -5,7 +5,7 @@ import { Language } from "interface/enums";
 import { getLocalizedText } from "libs/languageHelper";
 import { isMobileView } from "libs/mobileView";
 import { safeUrl } from "libs/safeUrl";
-import { BookPage, PlateItem, followInBook, hrefOfRoute, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
+import { BookPage, PlateItem, chapterStarts, followInBook, hrefOfRoute, subLine, textLines, workCover, workMainVideo, youtubeId, youtubePoster } from "./buildPages";
 import { roleText, t } from "./bookText";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import { useSeason } from "libs/season";
@@ -143,7 +143,22 @@ const Film = ({ url, title }: { url: string; title: string }) => {
     );
 };
 
-const subLine = /^(.{1,40}?) — (.+)$/; // 작업 설명의 「소제목 — 내용」 줄
+// 작업 설명의 줄들 — 「소제목 — 내용」 줄은 소제목을 한 줄로 떼어 훑어보기 쉽게 한다
+const Lines = ({ lines, detail = -1 }: { lines: string[]; detail?: number }) => (
+    <>
+        {lines.map((line, i) => {
+            const [, sub, body] = line.match(subLine) ?? [];
+            return sub ? (
+                <Fragment key={i}>
+                    <h3 className={cn("work__sub", { "work__sub--detail": i === detail })}>{sub}</h3>
+                    <p>{body}</p>
+                </Fragment>
+            ) : (
+                <p key={i}>{line}</p>
+            );
+        })}
+    </>
+);
 
 // 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
 // 작업 설명(workId)은 데스크톱에서도 단으로 흘려 이어지는 쪽 수를 잰다(data-work-flow)
@@ -428,10 +443,9 @@ const BookPageContent = (props: Props) => {
         // 작업물 왼쪽 = 번호·제목·설명(글)
         case "workLeft": {
             const work = page.work!;
-            const [lead, ...rest] = L(work.description)
-                .split("\n")
-                .map((x) => x.trim())
-                .filter(Boolean);
+            // 그림이 딸린 소제목부터는 뒤의 장(도판 쪽)에 글과 그림을 함께 싣는다
+            const until = Math.min(...Array.from(chapterStarts(work).values()), Infinity);
+            const [lead, ...rest] = textLines(L(work.description)).slice(0, until);
             // 소제목이 많은 긴 글은 셋째 소제목부터 상세 설명으로 다음 쪽에 잇는다(데스크톱)
             const subs = rest.flatMap((line, i) => (subLine.test(line) ? [i] : []));
             const detail = subs.length > 3 ? subs[2] : -1;
@@ -448,18 +462,7 @@ const BookPageContent = (props: Props) => {
                     </div>
                     <div className={cn("work__body")} ref={fitRef}>
                         {lead && <p className={cn("work__lead")}>{lead}</p>}
-                        {rest.map((line, i) => {
-                            // 「소제목 — 내용」 줄은 소제목을 한 줄로 떼어 훑어보기 쉽게 한다
-                            const [, sub, body] = line.match(subLine) ?? [];
-                            return sub ? (
-                                <Fragment key={i}>
-                                    <h3 className={cn("work__sub", { "work__sub--detail": i === detail })}>{sub}</h3>
-                                    <p>{body}</p>
-                                </Fragment>
-                            ) : (
-                                <p key={i}>{line}</p>
-                            );
-                        })}
+                        <Lines lines={rest} detail={detail} />
                     </div>
                     </Flow>
                 </div>
@@ -540,8 +543,7 @@ const BookPageContent = (props: Props) => {
                 p.media.caption
                     ? L(p.media.caption)
                     : `${t(p.type === "video" ? "video" : "figure", language)} ${p.figNo}`;
-            return (
-                <div className={cn("pg", "pg--plates")}>
+            const plates = (
                     <div className={cn("plates", `plates--${page.layout}`)}>
                         {page.plates!.map((p) => (
                             <figure key={p.figNo} className={cn("plate", "plate--item")}>
@@ -559,9 +561,29 @@ const BookPageContent = (props: Props) => {
                             </figure>
                         ))}
                     </div>
-                    <div className={cn("plates__running")}>
-                        {title} · {page.work!.info.date}
+            );
+            const running = (
+                <div className={cn("plates__running")}>
+                    {title} · {page.work!.info.date}
+                </div>
+            );
+            // 장의 첫 쪽: 소제목과 글, 그 아래 첫 그림. 작은 폰에서 넘치면 그림이 다음 쪽으로 이어진다
+            if (page.intro)
+                return (
+                    <div className={cn("pg", "pg--plates", "pg--chapter", "pg--flow")}>
+                        <Flow part={part} pageIndex={self}>
+                            <div className={cn("work__body")}>
+                                <Lines lines={textLines(L(page.work!.description)).slice(...page.intro)} />
+                            </div>
+                            {plates}
+                        </Flow>
+                        {running}
                     </div>
+                );
+            return (
+                <div className={cn("pg", "pg--plates")}>
+                    {plates}
+                    {running}
                 </div>
             );
         }

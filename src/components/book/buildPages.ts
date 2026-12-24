@@ -36,6 +36,8 @@ export interface BookPage {
     workId?: string;
     plates?: PlateItem[];
     layout?: PlateLayout;
+    // 장의 첫 쪽: 그림 위에 싣는 설명 줄(처음, 끝 다음)
+    intro?: [number, number];
     // 이어지는 글 쪽: 같은 글의 몇 번째 조각인지(0 = 첫 쪽)
     part?: number;
     // 초기 작업 쪽: 한 쪽에 묶은 작업물들(최신순)과, 그 작업물들의 옛 주소(들어오면 이 쪽을 펼친다)
@@ -88,22 +90,43 @@ export const getWorkId = (work: WorkData) =>
         work.info.category[0],
     )}`;
 
-type PlateGroup = { layout: PlateLayout; plates: PlateItem[] };
+type PlateGroup = { layout: PlateLayout; plates: PlateItem[]; intro?: [number, number] };
+
+export const subLine = /^(.{1,40}?) — (.+)$/; // 작업 설명의 「소제목 — 내용」 줄
+export const textLines = (text = "") =>
+    text
+        .split("\n")
+        .map((x) => x.trim())
+        .filter(Boolean);
+
+// 그림이 딸린 소제목(image.section)이 시작하는 설명 줄 번호들. 줄 번호는 언어가 달라도 같다
+export const chapterStarts = (work: WorkData) => {
+    const names = new Set((work.image ?? []).flatMap((m) => (m.section ? [m.section] : [])));
+    const starts = new Map<string, number>();
+    if (names.size)
+        textLines(work.description.ko).forEach((line, i) => {
+            const sub = line.match(subLine)?.[1];
+            if (sub && names.has(sub)) starts.set(sub, i);
+        });
+    return starts;
+};
 
 // 도판 쪽 수를 짝수로(이어지는 글 쪽이 홀수 장 끼면 홀수로) 맞춰 다음 작업물 앞에 빈 쪽이 생기지 않게 한다.
 // 두 장짜리 쪽 하나를 한 장씩 둘로 나누고(넓은 그림 → 영상 → 좁은 그림 순), 없으면 같은 종류 한 장짜리 둘을 합친다
 const evenGroups = (groups: PlateGroup[], odd = false) => {
     if (groups.length % 2 === (odd ? 1 : 0)) return;
+    const chaptered = groups.some((g) => g.intro);
     for (const layout of ["stack", "videos", "pair"] as PlateLayout[]) {
-        const j = groups.findIndex((g) => g.layout === layout && g.plates.length === 2);
-        if (j < 0) continue;
+        const fits = groups.flatMap((g, i) => (g.layout === layout && g.plates.length === 2 ? [i] : []));
+        if (!fits.length) continue;
+        const j = chaptered ? fits[fits.length - 1] : fits[0]; // 장으로 나눈 작업은 마지막 장에서 맞춘다
         const one: PlateLayout = layout === "stack" ? "wide" : layout;
         groups.splice(j, 1, ...groups[j].plates.map((p) => ({ layout: one, plates: [p] })));
         return;
     }
     for (let j = 0; j + 1 < groups.length; j++) {
         const [a, b] = [groups[j], groups[j + 1]];
-        if (a.layout !== b.layout) continue;
+        if (a.layout !== b.layout || a.intro || b.intro) continue;
         const two: PlateLayout = a.layout === "wide" ? "stack" : a.layout;
         groups.splice(j, 2, { layout: two, plates: [...a.plates, ...b.plates] });
         return;
@@ -141,7 +164,7 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
         }
         // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
         let fig = 0;
-        const groups: { layout: PlateLayout; plates: PlateItem[] }[] = [];
+        const groups: PlateGroup[] = [];
         // 대표 자리에 놓인 첫 영상·대표 그림은 도판 쪽에 다시 싣지 않는다
         // (대표 그림이 따로 없으면 첫 그림이 대표가 된다 — 그 그림도 뺀다)
         const coverSrc = workCover(work)?.src;
@@ -160,10 +183,22 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
             narrow = [];
             wide = [];
         };
+        const starts = chapterStarts(work);
+        const lineCount = textLines(work.description.ko).length;
+        const opened = new Set<string>();
         (work.image ?? [])
             .filter((m) => isImageUrl(m.url) && m.url !== coverSrc)
             .forEach((media) => {
                 const item = { type: "image" as const, media, figNo: ++fig };
+                const from = media.section === undefined ? undefined : starts.get(media.section);
+                if (media.section !== undefined && from !== undefined && !opened.has(media.section)) {
+                    // 새 장: 소제목과 글, 그 아래 첫 그림(넓은 것만)
+                    opened.add(media.section);
+                    flush();
+                    const to = Math.min(lineCount, ...Array.from(starts.values()).filter((n) => n > from));
+                    groups.push({ layout: "wide", plates: media.fullSize ? [item] : [], intro: [from, to] });
+                    if (media.fullSize) return;
+                }
                 if (media.fullSize) {
                     if (narrow.length) flush();
                     wide.push(item);

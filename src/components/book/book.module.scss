@@ -2124,6 +2124,37 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         gap: 30px;
     }
 }
+// 장의 첫 쪽 — 글은 위, 그림은 그 바로 아래
+.pg--chapter {
+    .work__body {
+        font-size: 13.5px; // 마주 보는 이어지는 글 쪽과 같은 크기(useFitText 가 줄이는 끝값)
+        @include book-mobile {
+            font-size: inherit;
+        }
+        flex: none;
+        display: block;
+        overflow: visible;
+        p + .work__sub {
+            margin-top: 1.1em;
+        }
+        > .work__sub:first-child {
+            margin-top: 0;
+        }
+    }
+    .plates {
+        align-content: start;
+        break-inside: avoid;
+    }
+    // 그림을 받기 전에도 자리를 잡아 둔다(쪽 나누기를 잴 때 높이가 바뀌지 않게)
+    .plate__frame {
+        height: auto;
+        aspect-ratio: 16 / 10;
+    }
+    .plate--item {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
 .plates__running {
     font-family: $serif;
     font-size: 12px;
@@ -2936,6 +2967,10 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
 // 모바일: 키 큰 도판(폰 화면 캡처)이 쪽보다 길면 설명·쪽 번호를 덮었다(작은 폰) — 쪽 높이 안에 담는다
 .stage--mobile .plate__frame:not(.plate__frame--main) img {
     max-height: min(var(--plate-max, 520px), calc(var(--m-h) - 170px));
+}
+// 위아래 두 장은 설명 두 개까지 한 쪽에 담기게 나눠 갖는다
+.stage--mobile .plates--stack .plate__frame:not(.plate__frame--main) img {
+    max-height: min(245px, calc((var(--m-h) - 225px) / 2));
 }
 // 키 작은 모바일: 앞 쪽·다음 쪽 글자를 빼고 쪽 번호만 맨 아래 작게 — 그 위 줄(SHORT_ROW, book.tsx)에 물건을 작게
 .desk--short {
