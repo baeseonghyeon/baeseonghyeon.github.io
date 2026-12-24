@@ -58,7 +58,10 @@
     opacity: 0; // 나오는 자리·투명도는 languageStamps.tsx 가 넣는다
     color: var(--ink) !important;
     font: inherit;
+    text-align: center;
+    text-decoration: none;
     cursor: pointer;
+    -webkit-touch-callout: none;
     // 고른(가리킨) 우표는 파란 잉크로 찍힌다
     &--on {
         --ink: #323efd;
