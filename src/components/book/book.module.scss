@@ -3111,9 +3111,11 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
 // 화면 폭으로 나누면 경계 바로 밖에서 다시 작아져서(1440 에서 112px), 남은 자리를 재서 정한다(book.tsx ringNear)
 .desk--ringNear {
     .objs:not(.objs--mobile) {
+        // 갈피에서 떨어뜨려 화면 가장자리 쪽으로 — 남는 폭만큼만 옮기고, 폭이 빠듯하면 갈피 바로 옆 자리(-222)를 지킨다
+        --ringX: max(var(--R) - 222 * var(--u), min(var(--R) - 150 * var(--u), 100% - 275 * var(--u) - 20px));
         .obj--keyring {
             width: calc(275 * var(--u)); // 안경(440)·만년필(340)과 어울리는 크기
-            left: calc(var(--R) - 222 * var(--u));
+            left: var(--ringX);
             top: calc(var(--T) + 45 * var(--u));
             transition: opacity 0.6s 0.5s, $lift;
         }
@@ -3123,7 +3125,7 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
             transition: opacity 0.15s, visibility 0s 0.15s;
         }
         .chat--keyring {
-            right: calc(100% - var(--R) + 222 * var(--u) + 14px);
+            right: calc(100% - var(--ringX) + 14px);
             top: calc(var(--T) + 80 * var(--u));
         }
         // 왼쪽 아래 쪽지와 겹치지 않게 조금 작게, 조금 위로
