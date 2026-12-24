@@ -129,12 +129,12 @@ const VideoPlate = ({ url, title, isNear, isShown, language, poster: cover, main
 };
 
 // 작은 사진(대학 시절 작업)의 영상: 다가가 보는 동안만 사진 위에서 재생한다. 받는 동안은 사진이 그대로 보인다
-const Film = ({ url, title, tall }: { url: string; title: string; tall: boolean }) => {
+const Film = ({ url, title }: { url: string; title: string }) => {
     const [loaded, setLoaded] = useState(false);
     return (
         <iframe
             className={cn("early__film", loaded && "early__film--on")}
-            src={`https://www.youtube.com/embed/${youtubeId(url)}?autoplay=1&rel=0&playsinline=1${tall ? "&controls=0" : ""}`}
+            src={`https://www.youtube.com/embed/${youtubeId(url)}?autoplay=1&rel=0&playsinline=1`}
             title={title}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
@@ -313,17 +313,18 @@ const BookPageContent = (props: Props) => {
                             {page.early!.map((w) => {
                                 const video = workMainVideo(w)?.url;
                                 const playing = !!video && film === video;
+                                const tall = /-tall\./.test(workCover(w)?.src ?? "");
                                 return (
                                 <div className={cn("early__item")} key={w.title.en}>
                                     {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 보고, 영상이 있으면 그 자리에서 재생한다 */}
                                     {/* 세로 화면은 세로 비율 그대로 — 파일 이름 끝의 -tall 로 가린다(그림을 받기 전에도 자리를 잡아 두려고) */}
-                                    <figure className={cn("plate", "early__plate", /-tall\./.test(workCover(w)?.src ?? "") && "early__plate--tall")}>
-                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} data-film={video} {...zoomable(L(w.title), !!video)}>
+                                    <figure className={cn("plate", "early__plate", tall && "early__plate--tall", tall && playing && "early__plate--film")}>
+                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} data-film={video} data-widen={(tall && !!video) || undefined} {...zoomable(L(w.title), !!video)}>
                                             {isNear && workCover(w) && (
                                                 <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
                                             )}
                                             {video && !playing && <span className={cn("plate__playIcon")} />}
-                                            {playing && <Film url={video} title={L(w.title)} tall={/-tall\./.test(workCover(w)?.src ?? "")} />}
+                                            {playing && <Film url={video} title={L(w.title)} />}
                                         </div>
                                     </figure>
                                     <div className={cn("early__body")}>
