@@ -2805,6 +2805,18 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     }
 }
 
+// 작업 설명 첫 쪽의 「(뒷장에 계속…)」 — 본문 마지막 줄 바로 아래(높이는 readOn.tsx 가 잰다)
+.readOn {
+    position: absolute;
+    left: 48px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $gray;
+    @include book-mobile {
+        left: 22px;
+    }
+}
+
 // 이어지는 쪽의 난외 표제 — 왼쪽 아래, 쪽 번호와 같은 줄에 작게
 .runFoot {
     position: absolute;
