@@ -924,6 +924,14 @@
                     }
                 },
                 {
+                    "url": "/img/works/haru-kokuban-reader-mail-1224.webp",
+                    "caption": {
+                        "ko": "구독자 — 평일 아침에 받는 메일",
+                        "en": "Reader — the weekday morning email",
+                        "jp": "読者 — 平日の朝に届くメール"
+                    }
+                },
+                {
                     "url": "/img/works/haru-kokuban-reader-today-1224.webp",
                     "caption": {
                         "ko": "구독자 — 오늘의 칠판",
@@ -937,14 +945,6 @@
                         "ko": "구독자 — 응원하고 원고지에 감상 쓰기",
                         "en": "Reader — cheering and writing a note on manuscript paper",
                         "jp": "読者 — 応援して原稿用紙に感想を書く"
-                    }
-                },
-                {
-                    "url": "/img/works/haru-kokuban-teacher-archive-1224.webp",
-                    "caption": {
-                        "ko": "선생님 — 지난 칠판 모아 보기",
-                        "en": "Teacher — past boards",
-                        "jp": "先生 — これまでの黒板"
                     }
                 },
                 {
