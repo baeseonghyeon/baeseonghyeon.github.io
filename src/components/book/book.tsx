@@ -499,6 +499,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 누르거나 Esc 면 원래대로, ← → 는 지금 펼친 면의 다른 도판으로 옮겨 간다
     const camRef = useRef<HTMLDivElement>(null);
     const [zoom, setZoom] = useState<{ n: number; items: { el: HTMLElement; r: DOMRect }[]; tf: string } | null>(null);
+    const film = zoom?.items[zoom.n]?.el.dataset.film; // 다가간 도판에 영상이 있으면 그 자리에서 재생
     const camTransform = useCallback(
         (r: DOMRect) => {
             const vw = window.innerWidth;
@@ -925,6 +926,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                         part={part}
                         num={numOf}
                         onZoom={zoomByClick}
+                        film={shown ? film : undefined} // 모바일은 같은 쪽을 조각마다 그리니 보이는 조각에서만 — 소리가 겹치지 않게
                     />
                 </div>
                 {pageIndex > 0 && page.kind !== "back" && page.kind !== "contact" && (
@@ -1606,7 +1608,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
             {zoom && (
                 <div className={cn("zoomHint")} aria-live="polite">
-                    {t(isMobile ? "zoomHintMobile" : "zoomHint", language)}
+                    {t(film ? "zoomHintFilm" : isMobile ? "zoomHintMobile" : "zoomHint", language)}
                 </div>
             )}
 

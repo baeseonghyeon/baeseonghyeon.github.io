@@ -41,19 +41,19 @@
             "image": null,
             "video": [
                 {
-                    "url": "https://www.youtube.com/embed/9405iJIMVEo",
-                    "caption": {
-                        "ko": "모바일 모집 페이지",
-                        "en": "Recruitment page on mobile",
-                        "jp": "モバイルの募集ページ"
-                    }
-                },
-                {
                     "url": "https://www.youtube.com/embed/QQvG98s9LVI",
                     "caption": {
                         "ko": "데스크톱 모집 페이지",
                         "en": "Recruitment page on desktop",
                         "jp": "デスクトップの募集ページ"
+                    }
+                },
+                {
+                    "url": "https://www.youtube.com/embed/9405iJIMVEo",
+                    "caption": {
+                        "ko": "모바일 모집 페이지",
+                        "en": "Recruitment page on mobile",
+                        "jp": "モバイルの募集ページ"
                     }
                 }
             ]

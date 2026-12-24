@@ -30,6 +30,8 @@ interface Props {
     num?: (pageIndex: number) => number;
     // 도판을 누르면 그 자리로 다가가 본다
     onZoom?: (el: HTMLElement) => void;
+    // 다가가 보는 중인 도판의 영상 주소 — 그 도판 자리에서 재생한다(대학 시절 작업)
+    film?: string;
 }
 
 
@@ -126,6 +128,21 @@ const VideoPlate = ({ url, title, isNear, isShown, language, poster: cover, main
     );
 };
 
+// 작은 사진(대학 시절 작업)의 영상: 다가가 보는 동안만 사진 위에서 재생한다. 받는 동안은 사진이 그대로 보인다
+const Film = ({ url, title, tall }: { url: string; title: string; tall: boolean }) => {
+    const [loaded, setLoaded] = useState(false);
+    return (
+        <iframe
+            className={cn("early__film", loaded && "early__film--on")}
+            src={`https://www.youtube.com/embed/${youtubeId(url)}?autoplay=1&rel=0&playsinline=1${tall ? "&controls=0" : ""}`}
+            title={title}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            onLoad={() => setLoaded(true)}
+        />
+    );
+};
+
 // 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
 // 작업 설명(workId)은 데스크톱에서도 단으로 흘려 이어지는 쪽 수를 잰다(data-work-flow)
 const Flow = ({ part, pageIndex, workId, children }: { part: number; pageIndex: number; workId?: string; children: React.ReactNode }) => (
@@ -135,7 +152,7 @@ const Flow = ({ part, pageIndex, workId, children }: { part: number; pageIndex: 
 );
 
 const BookPageContent = (props: Props) => {
-    const { page, pages, profile, language, isNear, isShown = true, onGo, part = 0, onZoom } = props;
+    const { page, pages, profile, language, isNear, isShown = true, onGo, part = 0, onZoom, film } = props;
     const num = props.num ?? ((i: number) => i);
     const self = pages.indexOf(page);
     const L = (c: Parameters<typeof getLocalizedText>[0]) =>
@@ -147,12 +164,12 @@ const BookPageContent = (props: Props) => {
         profile?.list.find((x) => x.title.toLowerCase() === key.toLowerCase());
 
     // 누르거나 Enter·Space 면 그 자리로 다가가 보는 그림 액자
-    const zoomable = (name: string) => ({
+    const zoomable = (name: string, video = false) => ({
         "data-zoom": true,
         ...(onZoom && {
             role: "button",
             tabIndex: 0,
-            "aria-label": `${t("zoomIn", language)} — ${name}`,
+            "aria-label": `${t(video ? "play" : "zoomIn", language)} — ${name}`,
             onClick: (e: React.MouseEvent<HTMLElement>) => onZoom(e.currentTarget),
             onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
                 if (e.key !== "Enter" && e.key !== " ") return;
@@ -293,15 +310,20 @@ const BookPageContent = (props: Props) => {
                         {page.key === "early" && <h2 className={cn("pg__title")}>{t("early", language)}</h2>}
                         {page.key === "early" && <div className={cn("pg__hint")}>{earlyYears}</div>}
                         <div className={cn("early")}>
-                            {page.early!.map((w) => (
+                            {page.early!.map((w) => {
+                                const video = workMainVideo(w)?.url;
+                                const playing = !!video && film === video;
+                                return (
                                 <div className={cn("early__item")} key={w.title.en}>
-                                    {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 본다 */}
+                                    {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 보고, 영상이 있으면 그 자리에서 재생한다 */}
                                     {/* 세로 화면은 세로 비율 그대로 — 파일 이름 끝의 -tall 로 가린다(그림을 받기 전에도 자리를 잡아 두려고) */}
                                     <figure className={cn("plate", "early__plate", /-tall\./.test(workCover(w)?.src ?? "") && "early__plate--tall")}>
-                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} {...zoomable(L(w.title))}>
+                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} data-film={video} {...zoomable(L(w.title), !!video)}>
                                             {isNear && workCover(w) && (
                                                 <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
                                             )}
+                                            {video && !playing && <span className={cn("plate__playIcon")} />}
+                                            {playing && <Film url={video} title={L(w.title)} tall={/-tall\./.test(workCover(w)?.src ?? "")} />}
                                         </div>
                                     </figure>
                                     <div className={cn("early__body")}>
@@ -314,7 +336,8 @@ const BookPageContent = (props: Props) => {
                                     <div className={cn("early__stack")}>{w.info.stack.join(" · ")}</div>
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         </div>
                     </Flow>
                 </div>

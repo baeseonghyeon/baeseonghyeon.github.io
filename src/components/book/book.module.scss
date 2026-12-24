@@ -1803,6 +1803,31 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         max-height: none;
         object-fit: cover;
     }
+    // 영상이 있다는 표시 — 작은 사진이라 다른 도판(58px)의 절반 크기
+    .plate__playIcon {
+        scale: 0.5;
+    }
+}
+// 다가가면 최대 4배로 커진다 — 영상 창은 4배 크기로 그려 1/4 로 줄여 둔다(작게 그리면 재생기가 아주 작은 창으로 알고 화질·단추를 줄인다)
+.early__film {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 400%;
+    height: 400%;
+    border: 0;
+    transform: scale(0.25);
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: opacity 0.4s $ease;
+    &--on {
+        opacity: 1;
+    }
+    // 세로 액자: 영상은 4:3 검은 바탕 한가운데에 폰이 서 있다 — 높이를 맞추고 양옆 검은 자리는 액자 밖으로
+    .early__plate--tall & {
+        left: -50%;
+        width: 800%;
+    }
 }
 .early__desc {
     margin: 4px 0 2px;
