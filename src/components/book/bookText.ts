@@ -40,7 +40,7 @@ const TEXT = {
     role: { ko: "역할", en: "Role", jp: "役割" },
     team: { ko: "팀", en: "Team", jp: "チーム" },
     stack: { ko: "기술", en: "Stack", jp: "技術" },
-    readOn: { ko: "이어서 읽기 →", en: "Read on →", jp: "続きを読む →" },
+    readOn: { ko: "(뒷장에 계속…)", en: "(continued overleaf…)", jp: "（後ろへつづく…）" },
     more: { ko: "도판 더 보기 →", en: "See the plates →", jp: "図版をもっと見る →" },
     figure: { ko: "그림", en: "Fig.", jp: "図" },
     video: { ko: "영상", en: "Video", jp: "動画" },

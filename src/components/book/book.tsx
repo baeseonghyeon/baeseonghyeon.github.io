@@ -13,6 +13,7 @@ import { screenRect } from "libs/screenRect";
 import { stripLang, withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
+import ReadOn from "./readOn";
 import DeskObjects, { DeskCard } from "./deskObjects";
 import { iconKindOf } from "./engravedIcon";
 import { BOOK_SANS, BOOK_SERIF, loadMoreFonts } from "libs/bookFonts";
@@ -954,9 +955,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     </div>
                 )}
                 {rest > 0 && (
-                    <button type="button" className={cn("readOn")} onClick={() => goTo(isMobile ? rest : spreadOfPage(rest))} {...(shown ? {} : { tabIndex: -1, "aria-hidden": true })}>
-                        {t("readOn", language)}
-                    </button>
+                    <ReadOn
+                        label={t("readOn", language)}
+                        shown={shown}
+                        onClick={() => goTo(isMobile ? rest : spreadOfPage(rest))}
+                        deps={[shown, pos.cur === pos.from, language, mobileSize, scale, pages, mpages, profile]}
+                    />
                 )}
                 {/* 이어지는 쪽: 제목이 없으니 왼쪽 아래에 어느 장인지 작게(책의 난외 표제처럼) */}
                 {part > 0 && (

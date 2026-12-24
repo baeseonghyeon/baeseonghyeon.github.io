@@ -2805,11 +2805,10 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     }
 }
 
-// 작업 설명 첫 쪽의 「이어서 읽기」 — 쪽 번호와 같은 줄 오른쪽 끝(글과 겹치지 않는 자리)
+// 작업 설명 첫 쪽의 「(뒷장에 계속…)」 — 본문 마지막 줄 바로 아래(높이는 readOn.tsx 가 잰다)
 .readOn {
     position: absolute;
-    right: 48px;
-    bottom: 16px;
+    left: 48px;
     font-size: 13px;
     line-height: 1.6;
     color: $blue !important;
@@ -2817,7 +2816,7 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         text-decoration: underline;
     }
     @include book-mobile {
-        right: 22px;
+        left: 22px;
     }
 }
 
