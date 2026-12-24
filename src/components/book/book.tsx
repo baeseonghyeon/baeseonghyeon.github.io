@@ -34,6 +34,7 @@ const PH = 700;
 const TAB_W = 83; // 탭 폭(판지에 가려지는 9px 포함) — scss $tab-w 와 같게
 // PC 책 양옆 물건 자리(책 배율 1 기준 px) — 장면 폭 = 책+탭 + 양옆 이 폭
 const DESK_SIDE = 300;
+const RING_ROOM = 278; // 열쇠고리(폭 190)를 펼친 책 옆에 줄이지 않고 놓는 데 드는 자리(책 배율 1 기준 px)
 const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자리
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
@@ -133,6 +134,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [low, setLow] = useState(false); // 옆으로 눕힌 휴대폰처럼 납작한 화면
     const [view, setView] = useState({ w: 1440, h: 900 }); // 데스크톱 책 위치 계산용 화면 크기
     const [shiftX, setShiftX] = useState(0); // 왼쪽 물건 자리만큼 책을 오른쪽으로
+    const [ringNear, setRingNear] = useState(false); // 펼친 책 옆에 열쇠고리 자리가 없어 덮인 책 옆에 두는지
     const [roomy, setRoomy] = useState(true); // 책상에 물건을 다 펼칠 자리가 있는지
     const uiScale = useRef(1); // 머리글·넘김 줄 배율(크게 보기와 상관없이 늘 평소 책 배율)
     const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
@@ -258,6 +260,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             setShiftX(0);
             const gutter = (vw - span * next) / 2;
             setRoomy(gutter >= DESK_GUTTER);
+            setRingNear(!tall && gutter < RING_ROOM * next); // 세로 태블릿은 책 위에 따로 놓는다
             // 안경·만년필은 치우지 않고 여백에 맞춰 작게 놓는다
             setObjScale(Math.max(0.85, Math.min(1, (gutter - 16) / 200)));
         };
@@ -1204,7 +1207,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", moreFonts && "desk--more", zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", moreFonts && "desk--more", ringNear && "desk--ringNear", zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
