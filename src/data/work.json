@@ -867,7 +867,7 @@
                     "TypeScript",
                     "Drizzle ORM",
                     "PostgreSQL (Supabase)",
-                    "Claude API",
+                    "Gemini API",
                     "Gmail API",
                     "Vercel",
                     "GitHub Actions",
@@ -876,14 +876,22 @@
                 "team": null
             },
             "description": {
-                "ko": "일본 학교 선생님이 아침 칠판에 아이들에게 남기는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 어른 독자에게 메일로 전하는 웹 서비스입니다.\n수업이 시작되면 지워지는 글을 남기되, 선생님의 수고는 사진 한 장으로 줄이고 아이와 학교는 드러나지 않게 하는 것을 설계의 기준으로 삼았습니다.\n선생님이 사진을 올리면 AI가 글자를 읽고 반·학교·이름처럼 사람을 특정할 수 있는 말을 미리 가려 둡니다. 공개되는 것은 원본 사진이 아니라 글자만으로 다시 그린 칠판 이미지이고, 한국어 번역을 곁들입니다.\n독자는 계정 없이 이메일만으로 구독하고, 타임라인·좋아요·랭킹 없이 하루 한 장을 읽습니다. 원고지에 남긴 감상은 전하기로 고르면 다음 날 아침 선생님께 전해지고, 선생님이 찍어 준 花丸(참 잘했어요 표시)가 독자에게 돌아갑니다.\n느린 처리는 백그라운드로 돌려 선생님이 기다리지 않게 하고, 번역과 이미지가 모두 완성된 칠판만 공개합니다. 메일은 독자마다 하루 한 번만 나가도록 보장했고, 사진의 위치 정보는 저장 전에 지웁니다. 감상 검수와 신고 처리는 Slack에서 끝나게 해 혼자서도 운영할 수 있습니다.\n기획·브랜드·디자인부터 개발·배포·운영까지 혼자 맡아 2026년 9월에 공개했고, 파일럿으로 운영하고 있습니다.",
-                "en": "A web service that emails adult readers one board each weekday morning: the short messages Japanese teachers write to their pupils, before they are erased.\nThe goal was to keep words that vanish once class begins, with just one photo from the teacher and without exposing the children or the school.\nAI reads the uploaded photo and masks anything that could identify someone, such as class, school or names. What gets published is a board redrawn from the text alone, with a Korean translation.\nReaders subscribe with just an email address and read one board a day, with no timeline, likes or rankings. Notes they choose to share reach the teacher the next morning, and a hanamaru stamp comes back.\nA board goes public only when it is complete, each reader is guaranteed one email a day, and location data is stripped from photos. Moderation is handled in Slack, so one person can run the service.\nI handled everything solo, from planning, branding and design to development and operations. Launched in September 2026, it is running as a pilot.",
-                "jp": "学校の先生が朝の黒板に子どもたちへ書く短い言葉を、消される前に、平日の朝に一日一枚、大人の読者へメールで届けるウェブサービスです。\n授業が始まれば消えてしまう言葉を残しつつ、先生の手間は写真一枚に抑え、子どもや学校が特定されないことを設計の基準にしました。\n先生が写真を上げると、AIが文字を読み取り、クラス・学校名・人名など個人を特定しうる言葉を先に伏せます。公開されるのは元の写真ではなく、文字だけで描き直した黒板画像で、韓国語訳も添えます。\n読者はメールアドレスだけで購読し、タイムラインも、いいねも、ランキングもなく一日一枚を読みます。原稿用紙に残した感想は、伝えると選べば翌朝先生に届き、先生がつけた花丸が読者に返ってきます。\n重い処理はバックグラウンドで実行して先生を待たせず、翻訳と画像の両方が完成した黒板だけを公開します。メールは読者ごとに一日一通だけ届くよう保証し、写真の位置情報は保存前に削除します。感想の確認や通報の対応はSlackで完結するため、一人でも運用できます。\n企画・ブランド・デザインから開発・運用まで一人で担当し、2026年9月に公開してパイロット運用しています。"
+                "ko": "일본 학교 선생님이 아침 칠판에 아이들에게 남기는 짧은 글을, 지워지기 전에 평일 아침 하루 한 장씩 독자에게 메일로 전하는 웹 서비스입니다.\n수업이 시작되면 지워지는 글을 남기되, 선생님의 수고는 사진 한 장으로 줄이고 아이와 학교는 드러나지 않게 하는 것을 설계의 기준으로 삼았습니다.\n선생님이 사진을 올리면 AI가 글자를 읽고 반·학교·이름처럼 사람을 특정할 수 있는 말을 미리 가려 둡니다. 공개되는 것은 원본 사진이 아니라 글자만으로 다시 그린 칠판 이미지이고, 한국어 번역을 곁들입니다.\n독자는 계정 없이 이메일만으로 구독하고, 타임라인·좋아요·랭킹 없이 하루 한 장을 읽습니다. 원고지에 남긴 감상은 전하기로 고르면 다음 날 아침 선생님께 전해지고, 선생님이 찍어 준 花丸(참 잘했어요 표시)가 독자에게 돌아갑니다.\n느린 처리는 백그라운드로 돌려 선생님이 기다리지 않게 하고, 번역과 이미지가 모두 완성된 칠판만 공개합니다. 메일은 독자마다 하루 한 번만 나가도록 보장했고, 사진의 위치 정보는 저장 전에 지웁니다. 감상 검수와 신고 처리는 Slack에서 끝나게 해 혼자서도 운영할 수 있습니다.\n기획·브랜드·디자인부터 개발·배포·운영까지 혼자 맡아 2026년 9월에 공개했고, 파일럿으로 운영하고 있습니다.",
+                "en": "A web service that emails readers one board each weekday morning: the short messages Japanese teachers write to their pupils, before they are erased.\nThe goal was to keep words that vanish once class begins, with just one photo from the teacher and without exposing the children or the school.\nAI reads the uploaded photo and masks anything that could identify someone, such as class, school or names. What gets published is a board redrawn from the text alone, with a Korean translation.\nReaders subscribe with just an email address and read one board a day, with no timeline, likes or rankings. Notes they choose to share reach the teacher the next morning, and a hanamaru stamp comes back.\nA board goes public only when it is complete, each reader is guaranteed one email a day, and location data is stripped from photos. Moderation is handled in Slack, so one person can run the service.\nI handled everything solo, from planning, branding and design to development and operations. Launched in September 2026, it is running as a pilot.",
+                "jp": "学校の先生が朝の黒板に子どもたちへ書く短い言葉を、消される前に、平日の朝に一日一枚、読者へメールで届けるウェブサービスです。\n授業が始まれば消えてしまう言葉を残しつつ、先生の手間は写真一枚に抑え、子どもや学校が特定されないことを設計の基準にしました。\n先生が写真を上げると、AIが文字を読み取り、クラス・学校名・人名など個人を特定しうる言葉を先に伏せます。公開されるのは元の写真ではなく、文字だけで描き直した黒板画像で、韓国語訳も添えます。\n読者はメールアドレスだけで購読し、タイムラインも、いいねも、ランキングもなく一日一枚を読みます。原稿用紙に残した感想は、伝えると選べば翌朝先生に届き、先生がつけた花丸が読者に返ってきます。\n重い処理はバックグラウンドで実行して先生を待たせず、翻訳と画像の両方が完成した黒板だけを公開します。メールは読者ごとに一日一通だけ届くよう保証し、写真の位置情報は保存前に削除します。感想の確認や通報の対応はSlackで完結するため、一人でも運用できます。\n企画・ブランド・デザインから開発・運用まで一人で担当し、2026年9月に公開してパイロット運用しています。"
             },
             "link": [
                 {
                     "type": "Website",
                     "url": "https://haru-kokuban.vercel.app/"
+                },
+                {
+                    "type": "Instagram",
+                    "url": "https://www.instagram.com/harukokuban/"
+                },
+                {
+                    "type": "X",
+                    "url": "https://x.com/harukokuban"
                 }
             ],
             "thumbUrl": "/img/works/haru-kokuban-reader-desktop.webp",
