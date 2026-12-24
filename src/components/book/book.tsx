@@ -1026,9 +1026,12 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             if (land) landing.current = { ...land, at: map(land.at) };
         };
         const id = window.setTimeout(measure, 80);
-        document.fonts?.ready.then(() => window.setTimeout(measure, 0));
+        const later = () => window.setTimeout(measure, 0); // 글자 크기를 맞춘 뒤(useFitText)에 잰다
+        document.fonts?.ready.then(later);
+        document.fonts?.addEventListener?.("loadingdone", later);
         return () => {
             alive = false;
+            document.fonts?.removeEventListener?.("loadingdone", later);
             window.clearTimeout(id);
         };
     }, [isMobile, language, profile, works, deskParts]);
