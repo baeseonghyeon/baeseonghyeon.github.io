@@ -1803,23 +1803,9 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         max-height: none;
         object-fit: cover;
     }
-    // 세로 사진의 영상은 4:3 — 재생하는 동안 높이는 그대로 두고 액자만 양옆으로 넓힌다(사진 폭의 2배)
-    &--tall .plate__frame {
-        transition: width 0.45s $ease;
-    }
-    &--film {
-        z-index: 3;
-        left: -18px; // 옆 글을 덮지 않게 왼쪽으로 비킨다
-        .plate__frame {
-            width: calc(var(--w) * 2);
-            height: calc(var(--w) * 1.5);
-            aspect-ratio: auto;
-            background: #000;
-        }
-        .plate__frame img {
-            object-fit: contain;
-            border-color: transparent;
-        }
+    // 폰 화면 영상의 썸네일(검은 바탕 가운데에 폰) — 영상 비율 4:3 그대로
+    &--film .plate__frame {
+        aspect-ratio: 4 / 3;
     }
     // 영상이 있다는 표시 — 작은 사진이라 다른 도판(58px)의 절반 크기
     .plate__playIcon {
@@ -2627,13 +2613,6 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
             &--tall {
                 --w: 72px;
                 left: 16px; // 가로 사진(104px)의 가운데에 맞춘다
-            }
-            &--film {
-                left: -20px; // 넓어진 만큼(72px)의 반을 왼쪽으로
-                // 왼쪽에 비킬 자리가 없어 옆 글 첫 글자를 덮는다 — 보는 동안만 그 글을 감춘다
-                + .early__body {
-                    opacity: 0;
-                }
             }
         }
         .early__item:has(.early__plate--tall) {
