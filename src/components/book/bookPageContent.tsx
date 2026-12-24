@@ -143,6 +143,8 @@ const Film = ({ url, title }: { url: string; title: string }) => {
     );
 };
 
+const subLine = /^(.{1,40}?) — (.+)$/; // 작업 설명의 「소제목 — 내용」 줄
+
 // 글 쪽의 내용 묶음 — 모바일에서는 단(column)으로 흘려 넘치는 글을 다음 조각(part)으로 잇는다(book.tsx 가 조각 수를 잰다)
 // 작업 설명(workId)은 데스크톱에서도 단으로 흘려 이어지는 쪽 수를 잰다(data-work-flow)
 const Flow = ({ part, pageIndex, workId, children }: { part: number; pageIndex: number; workId?: string; children: React.ReactNode }) => (
@@ -430,6 +432,9 @@ const BookPageContent = (props: Props) => {
                 .split("\n")
                 .map((x) => x.trim())
                 .filter(Boolean);
+            // 소제목이 많은 긴 글은 셋째 소제목부터 상세 설명으로 다음 쪽에 잇는다(데스크톱)
+            const subs = rest.flatMap((line, i) => (subLine.test(line) ? [i] : []));
+            const detail = subs.length > 3 ? subs[2] : -1;
             return (
                 <div className={cn("pg", "pg--workText", "pg--flow")}>
                     <Flow part={part} pageIndex={self} workId={page.workId}>
@@ -443,9 +448,18 @@ const BookPageContent = (props: Props) => {
                     </div>
                     <div className={cn("work__body")} ref={fitRef}>
                         {lead && <p className={cn("work__lead")}>{lead}</p>}
-                        {rest.map((line, i) => (
-                            <p key={i}>{line}</p>
-                        ))}
+                        {rest.map((line, i) => {
+                            // 「소제목 — 내용」 줄은 소제목을 한 줄로 떼어 훑어보기 쉽게 한다
+                            const [, sub, body] = line.match(subLine) ?? [];
+                            return sub ? (
+                                <Fragment key={i}>
+                                    <h3 className={cn("work__sub", { "work__sub--detail": i === detail })}>{sub}</h3>
+                                    <p>{body}</p>
+                                </Fragment>
+                            ) : (
+                                <p key={i}>{line}</p>
+                            );
+                        })}
                     </div>
                     </Flow>
                 </div>
