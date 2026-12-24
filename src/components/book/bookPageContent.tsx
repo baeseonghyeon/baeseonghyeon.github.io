@@ -78,9 +78,11 @@ const useFitText = (base: number, min: number, active: boolean, deps: unknown[],
         const more = () => el.toggleAttribute("data-more", el.scrollHeight - el.clientHeight - el.scrollTop > 2);
         fit();
         document.fonts?.ready.then(fit);
+        document.fonts?.addEventListener?.("loadingdone", fit); // 늦게 온 글꼴로 글 폭이 바뀌면 다시
         window.addEventListener("resize", fit);
         el.addEventListener("scroll", more, { passive: true });
         return () => {
+            document.fonts?.removeEventListener?.("loadingdone", fit);
             window.removeEventListener("resize", fit);
             el.removeEventListener("scroll", more);
         };
@@ -164,7 +166,8 @@ const BookPageContent = (props: Props) => {
     const fitRef = useFitText(
         page.kind === "cover" ? 14 : 15,
         11.5,
-        isNear,
+        // 작업 설명은 멀리 있는 쪽도 미리 맞춘다 — 줄이기 전 크기로 쪽 수를 세면, 다가가 줄어든 뒤 이어지는 쪽이 빈 채로 남는다
+        isNear || page.kind === "workLeft",
         [page.key, language, profile, isNear],
         page.kind === "workLeft",
     );
