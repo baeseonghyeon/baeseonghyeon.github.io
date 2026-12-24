@@ -926,6 +926,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const shown = isMobile ? mNo === pos.cur : visiblePages.includes(pageIndex);
         // 데스크톱의 이어지는 글 쪽은 쪽 자체에 조각 번호가 있다
         if (!isMobile) part = page.part ?? 0;
+        // 작업 설명 첫 쪽: 나머지 글이 대표 그림 쪽 뒤에 있다 — 글이 더 있다고 알리고 그리로 보낸다
+        const rest = page.kind !== "workLeft" || part ? -1
+            : isMobile ? mpages.findIndex((m) => m.i === pageIndex && m.part === 1)
+            : pages.findIndex((p) => p.workId === page.workId && p.kind === "workLeft" && p.part === 1);
         return (
             <>
                 {/* 지금 보이지 않는 쪽의 링크로 키보드 초점·화면 읽기가 들어가지 않게 한다(빌드된 HTML 에는 달지 않는다) */}
@@ -948,6 +952,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     <div className={cn("folio", no % 2 ? "folio--l" : "folio--r")}>
                         {no}
                     </div>
+                )}
+                {rest > 0 && (
+                    <button type="button" className={cn("readOn")} onClick={() => goTo(isMobile ? rest : spreadOfPage(rest))} {...(shown ? {} : { tabIndex: -1, "aria-hidden": true })}>
+                        {t("readOn", language)}
+                    </button>
                 )}
                 {/* 이어지는 쪽: 제목이 없으니 왼쪽 아래에 어느 장인지 작게(책의 난외 표제처럼) */}
                 {part > 0 && (

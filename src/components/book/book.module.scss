@@ -2805,6 +2805,22 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     }
 }
 
+// 작업 설명 첫 쪽의 「이어서 읽기」 — 쪽 번호와 같은 줄 오른쪽 끝(글과 겹치지 않는 자리)
+.readOn {
+    position: absolute;
+    right: 48px;
+    bottom: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: $blue !important;
+    &:hover {
+        text-decoration: underline;
+    }
+    @include book-mobile {
+        right: 22px;
+    }
+}
+
 // 이어지는 쪽의 난외 표제 — 왼쪽 아래, 쪽 번호와 같은 줄에 작게
 .runFoot {
     position: absolute;
