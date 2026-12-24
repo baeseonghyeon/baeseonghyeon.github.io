@@ -324,9 +324,24 @@ const DeskObjects = (props: DeskObjectsProps) => {
                               if (e.key !== "Tab") return;
                               const items = cardItems();
                               if (document.activeElement !== items[e.shiftKey ? 0 : items.length - 1]) return;
-                              // 카드 끝에서는 물건으로 돌아간다 — 앞으로 갈 땐 브라우저가 거기서 다음 물건으로 이어 간다
-                              if (e.shiftKey) e.preventDefault();
-                              triggerOf(shown.current)?.focus();
+                              // 카드 끝에서는 물건으로 돌아간다. 앞으로 갈 땐 물건 다음 차례로 —
+                              // 마지막 물건이면 카드가 바로 뒤에 있어 브라우저에 맡기면 카드에 갇힌다
+                              const from = triggerOf(shown.current);
+                              if (!from) return;
+                              e.preventDefault();
+                              if (e.shiftKey) {
+                                  from.focus();
+                                  return;
+                              }
+                              const all = Array.from(document.querySelectorAll<HTMLElement>("a[href], button, iframe, [tabindex]")).filter(
+                                  (el) =>
+                                      el.tabIndex >= 0 &&
+                                      !cardRef.current?.contains(el) &&
+                                      !el.closest("[inert]") &&
+                                      el.getClientRects().length > 0 &&
+                                      getComputedStyle(el).visibility === "visible",
+                              );
+                              (all[all.indexOf(from) + 1] ?? from).focus();
                           }
                 }
                 onBlur={(e) => {
