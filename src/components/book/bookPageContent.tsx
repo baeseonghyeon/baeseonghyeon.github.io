@@ -313,15 +313,16 @@ const BookPageContent = (props: Props) => {
                             {page.early!.map((w) => {
                                 const video = workMainVideo(w)?.url;
                                 const playing = !!video && film === video;
+                                // 세로 폰 화면(-tall)에 영상이 있으면 세로 사진 대신 영상 썸네일을 4:3 그대로 — 눌러도 액자 모양이 바뀌지 않는다
                                 const tall = /-tall\./.test(workCover(w)?.src ?? "");
+                                const thumb = tall && video ? `https://i.ytimg.com/vi/${youtubeId(video)}/sddefault.jpg` : workCover(w)?.src;
                                 return (
                                 <div className={cn("early__item")} key={w.title.en}>
                                     {/* 대표 사진(썸네일 → 첫 그림 → 영상 표지) — 누르면 다른 도판처럼 다가가 보고, 영상이 있으면 그 자리에서 재생한다 */}
-                                    {/* 세로 화면은 세로 비율 그대로 — 파일 이름 끝의 -tall 로 가린다(그림을 받기 전에도 자리를 잡아 두려고) */}
-                                    <figure className={cn("plate", "early__plate", tall && "early__plate--tall", tall && playing && "early__plate--film")}>
-                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} data-film={video} data-widen={(tall && !!video) || undefined} {...zoomable(L(w.title), !!video)}>
-                                            {isNear && workCover(w) && (
-                                                <img src={imageSrc(workCover(w)!.src)} alt={L(w.title)} decoding="async" />
+                                    <figure className={cn("plate", "early__plate", tall && (video ? "early__plate--film" : "early__plate--tall"))}>
+                                        <div className={cn("plate__frame", onZoom && "plate__frame--zoom")} data-film={video} {...zoomable(L(w.title), !!video)}>
+                                            {isNear && thumb && (
+                                                <img src={imageSrc(thumb)} alt={L(w.title)} decoding="async" />
                                             )}
                                             {video && !playing && <span className={cn("plate__playIcon")} />}
                                             {playing && <Film url={video} title={L(w.title)} />}

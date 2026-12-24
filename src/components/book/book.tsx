@@ -542,11 +542,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             // 지금 보이는 도판만(넘긴 장 뒷면에 가려진 것은 빼고) — 확대 전 자리를 적어 둔다.
             // 누른 도판은 가운데가 쪽 밖(스크롤)이라도 넣는다
             const items = Array.from(stage.querySelectorAll<HTMLElement>("[data-zoom]"))
-                .map((x) => {
-                    const r = screenRect(x);
-                    // 세로 사진은 영상을 틀 때 영상 비율(4:3)로 넓어진다 — 넓어진 자리에 맞춰 다가간다
-                    return { el: x, r: x.dataset.widen ? new DOMRect(r.left - r.width / 2, r.top, r.width * 2, r.height) : r };
-                })
+                .map((x) => ({ el: x, r: screenRect(x) }))
                 .filter(({ el: x, r }) => {
                     if (x === el) return true;
                     if (r.width < 20 || r.height < 20) return false;
