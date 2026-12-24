@@ -12,7 +12,8 @@ import {
     languageStateCookieKey,
     setCookie,
 } from "libs/cookies";
-import { langOfPath } from "libs/langRoute";
+import { HREFLANG, langOfPath, LANGS, stripLang, withLang } from "libs/langRoute";
+import { useRouter } from "next/router";
 import { useEffect, useCallback, useRef, useState } from "react";
 
 const cn = cb.bind(styles);
@@ -22,6 +23,7 @@ let hasInitialized = false;
 
 // 화면 읽기용 단추 이름
 const DARK_LABEL = { ko: "다크 모드", en: "Dark mode", jp: "ダークモード" };
+const LANG_NAME: Record<Language, string> = { [Language.ko]: "한국어", [Language.en]: "English", [Language.jp]: "日本語" };
 const LANG_LABEL = { ko: "언어 선택", en: "Choose language", jp: "言語を選ぶ" };
 
 // 다크 모드 = 독서등을 켠 방: 켜지면 전구에 빛살이 돋고, 라이트 모드에선 빈 전구
@@ -47,6 +49,10 @@ const LanguageMenu = ({ language, onPick, lit }: { language: Language; onPick: (
     const boxRef = useRef<HTMLSpanElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
     const globeRef = useRef<GlobeHandle>(null);
+    // 지금 쪽의 언어별 주소(끝 / 포함). 없는 쪽(404)은 첫 화면으로. 책장을 넘기면 라우터 모르게 주소가 바뀌므로 우표가 나올 때는 실제 주소를 본다
+    const { asPath, pathname } = useRouter();
+    const route = pathname === "/404" ? "/" : stripLang((shown ? window.location.pathname : asPath).split(/[?#]/)[0] || "/").replace(/\/?$/, "/");
+    const hrefOf = (l: Language) => withLang(route, l);
     useEffect(() => {
         if (!open) return;
         const onDown = (e: PointerEvent) => {
@@ -93,11 +99,22 @@ const LanguageMenu = ({ language, onPick, lit }: { language: Language; onPick: (
                     <Globe ref={globeRef} ballClass={cn("bulb", lit && "bulb--on")} shadeClass={cn("shade")} solidClass={cn("solid")} />
                 </span>
             </button>
+            {/* 우표가 나오기 전에도 언어별 주소를 링크로 둔다 — 검색 로봇이 다른 언어 쪽을 찾아가는 길 */}
+            {!shown && (
+                <span hidden>
+                    {LANGS.map((l) => (
+                        <a key={l} href={hrefOf(l)} hrefLang={HREFLANG[l]} lang={HREFLANG[l]}>
+                            {LANG_NAME[l]}
+                        </a>
+                    ))}
+                </span>
+            )}
             {shown && (
                 <LanguageStamps
                     language={language}
                     open={open}
                     label={LANG_LABEL[language]}
+                    hrefOf={hrefOf}
                     onClosed={() => setShown(false)}
                     onPick={(l) => {
                         // 다른 언어를 고르면 지구본이 돌아 그 나라로 간다

@@ -99,12 +99,13 @@ interface Props {
     language: Language;
     open: boolean;
     label: string;
+    hrefOf: (l: Language) => string;
     onPick: (l: Language) => void;
     onClosed: () => void;
 }
 
 // 지구본에서 줄을 타고 나와 걸리는 우표 석 장. 우표를 누르면 그 나라 말로 바뀐다
-const LanguageStamps = ({ language, open, label, onPick, onClosed }: Props) => {
+const LanguageStamps = ({ language, open, label, hrefOf, onPick, onClosed }: Props) => {
     const id = useId().replace(/:/g, "");
     const boxRef = useRef<HTMLSpanElement>(null);
     const cutRef = useRef<SVGRectElement>(null);
@@ -133,7 +134,7 @@ const LanguageStamps = ({ language, open, label, onPick, onClosed }: Props) => {
         const ms = still ? 0 : (open ? OPEN_MS : CLOSE_MS) * Math.abs(to - from);
         const t0 = performance.now();
         let raf = 0;
-        const stamps = Array.from(boxRef.current?.querySelectorAll<HTMLElement>("button") ?? []);
+        const stamps = Array.from(boxRef.current?.querySelectorAll<HTMLElement>("a") ?? []);
         // 상태로 그리지 않고 자리만 바로 옮긴다. 움직이는 동안만 층을 따로 둔다
         const apply = (t: number) => {
             stamps.forEach((el, i) => Object.assign(el.style, placeOf(STAMPS[i], t), { willChange: t > 0 && t < 1 ? "transform" : "" }));
@@ -152,11 +153,18 @@ const LanguageStamps = ({ language, open, label, onPick, onClosed }: Props) => {
 
     // 우표에 있을 때 ← → 는 책을 넘기지 않고 옆 우표로 옮겨 간다
     const onKeyDown = (e: React.KeyboardEvent) => {
+        // 우표는 링크라 스페이스로는 눌리지 않는다 — 단추처럼 눌리게 한다
+        if (e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            (e.target as HTMLElement).click();
+            return;
+        }
         const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!dir) return;
         e.preventDefault();
         e.stopPropagation();
-        const list = Array.from(boxRef.current?.querySelectorAll<HTMLElement>("button") ?? []);
+        const list = Array.from(boxRef.current?.querySelectorAll<HTMLElement>("a") ?? []);
         const at = list.indexOf(document.activeElement as HTMLElement);
         list[(at + dir + list.length) % list.length]?.focus();
     };
@@ -184,16 +192,23 @@ const LanguageStamps = ({ language, open, label, onPick, onClosed }: Props) => {
                 </g>
             </svg>
             {STAMPS.map((s) => (
-                <button
+                // 주소가 있는 링크 — 그냥 누르면 책을 그대로 둔 채 말만 바꾸고, 새 탭으로 열기는 브라우저에 맡긴다
+                <a
                     key={s.lang}
-                    type="button"
+                    href={hrefOf(s.value)}
                     lang={s.lang}
+                    hrefLang={s.lang}
+                    draggable={false}
                     className={cn("stamp", language === s.value && "stamp--on")}
-                    aria-pressed={language === s.value}
-                    onClick={() => open && onPick(s.value)}
+                    aria-current={language === s.value ? "true" : undefined}
+                    onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        if (open) onPick(s.value);
+                    }}
                 >
                     <Stamp id={id} stamp={s} />
-                </button>
+                </a>
             ))}
         </span>
     );
