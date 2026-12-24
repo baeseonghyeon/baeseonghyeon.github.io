@@ -1195,6 +1195,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             }
             return;
         }
+        if (e.pointerType === "mouse" && !(e.buttons & 1)) return endPointer(e, true); // 이미 뗀 마우스
         const dx = e.clientX - g.x;
         const dy = e.clientY - g.y;
         if (!g.moved) {
@@ -1250,11 +1251,24 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         setDrag(null);
         if (commit) goTo(cur + g.dir);
     };
+    // 손을 뗀 신호를 놓쳐도(창 밖에서 떼기·창 전환, 끄는 중 표지·키보드로 이동) 장이 잡힌 채 남지 않게 놓는다 —
+    // 표지로 돌아온 뒤에도 끌던 쪽이 왼쪽에 펼쳐진 채 남아 있었다
+    useEffect(() => {
+        const release = () => {
+            grab.current = null;
+            setDrag(null);
+        };
+        release();
+        window.addEventListener("blur", release);
+        return () => window.removeEventListener("blur", release);
+    }, [pos.cur]);
     const handDrag = {
         onPointerDown,
         onPointerMove,
         onPointerUp: (e: React.PointerEvent) => endPointer(e),
         onPointerCancel: (e: React.PointerEvent) => endPointer(e, true),
+        // 터치는 누른 요소가 먼저 손을 쥐고 있다가 끌기 시작할 때 이쪽으로 넘어온다 — 그 신호는 뗀 것이 아니다
+        onLostPointerCapture: (e: React.PointerEvent) => e.target === e.currentTarget && endPointer(e, true),
         onPointerLeave: () => !grab.current && setPeek(null),
         onDragStart: (e: React.DragEvent) => e.preventDefault(),
     };
