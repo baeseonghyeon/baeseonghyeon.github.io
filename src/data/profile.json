@@ -227,6 +227,18 @@
                         "jp": "CI/CD・インフラ",
                         "common": "GitHub Actions, Docker, AWS"
                     }
+                },
+                {
+                    "title": {
+                        "ko": "컴파일되지 않는 언어",
+                        "en": "Languages that don't compile",
+                        "jp": "コンパイルされない言語"
+                    },
+                    "detail": {
+                        "ko": "한국어 네이티브 · 일본어 생활 · 영어 생활",
+                        "en": "Korean (native) · Japanese (everyday) · English (everyday)",
+                        "jp": "韓国語 ネイティブ・日本語 日常会話・英語 日常会話"
+                    }
                 }
             ]
         }

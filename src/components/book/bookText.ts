@@ -61,6 +61,12 @@ const TEXT = {
         jp: "プロダクト、チームの働き方、開発の話 — どんなテーマでも歓迎です。コーヒーを片手に気軽にお話ししましょう。",
     },
     coffeeCta: { ko: "메일로 커피챗 요청하기 →", en: "Ask for a coffee chat →", jp: "カジュアル面談を申し込む →" },
+    openHint: { ko: "눌러서 펼치기", en: "Tap to open", jp: "タップして開く" },
+    resumeNote: {
+        ko: "이력서·경력기술서는 요청하시면 보내 드립니다.",
+        en: "Résumé available on request.",
+        jp: "履歴書・職務経歴書は、ご希望の方にお送りします。",
+    },
     coffeeSubject: { ko: "커피챗 요청", en: "Coffee chat", jp: "カジュアル面談のお願い" },
     close: { ko: "닫기", en: "Close", jp: "閉じる" },
     // 책상 물건 카드 — 물건이 무엇을 뜻하는지
@@ -107,6 +113,23 @@ const TEXT = {
     role_Planning: { ko: "기획", en: "Planning", jp: "企画" },
     role_Design: { ko: "디자인", en: "Design", jp: "デザイン" },
 } as const;
+
+// 모바일 갈피 탭에 세로로 적는 짧은 이름(네 글자 안팎). 적지 않은 작업은 이름을 그대로 적어 넘치는 만큼 잘린다
+const TAB_SHORT: Record<string, Partial<Record<Language, string>>> = {
+    contents: { ko: "차례", en: "Index", jp: "目次" },
+    experience: { ko: "경력", en: "Career", jp: "経歴" },
+    early: { ko: "대학", en: "Univ.", jp: "大学" },
+    "kuru-mart-mobile": { ko: "KURU", en: "KURU", jp: "KURU" },
+    "haru-kokuban-web": { ko: "하루칠판", en: "Haru", jp: "はる黒板" },
+    "naemo-nft-marketplace-web": { ko: "네모마켓", en: "NAEMO", jp: "NAEMO" },
+    "nextera-mobile": { ko: "넥스테라", en: "Nextera", jp: "Nextera" },
+    "haffn-mobile": { ko: "해픈", en: "HaFFn", jp: "HaFFn" },
+    "kt-smart-message-quiz-event-web": { ko: "KT", en: "KT", jp: "KT" },
+    "clubber-mobile": { ko: "클러버", en: "Clubber", jp: "Clubber" },
+    "diesel-truck-mobile": { ko: "디젤트럭", en: "Diesel", jp: "Diesel" },
+};
+export const tabShort = (workId: string | undefined, label: string, language: Language): string =>
+    (workId && TAB_SHORT[workId]?.[language]) || label;
 
 export type BookTextKey = keyof typeof TEXT;
 

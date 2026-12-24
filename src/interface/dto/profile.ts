@@ -16,6 +16,7 @@ export interface listProfileType {
 
 export interface ListContent {
     title: MultilingualContent;
+    detail?: MultilingualContent; // 언어마다 다르게 적는 내용(없으면 title.common)
     icon?: boolean;
     url?: string;
 }

@@ -1,5 +1,6 @@
 import cb from "classnames/bind";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import { useRecoilValue } from "recoil";
 import DarkModeLanguageToggle from "components/darkModeLanguageToggle/darkModeLanguageToggle";
 import useDarkMode from "hooks/useDarkMode";
@@ -9,13 +10,13 @@ import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
 import { isMobileView } from "libs/mobileView";
 import { screenRect } from "libs/screenRect";
-import { withLang } from "libs/langRoute";
+import { stripLang, withLang } from "libs/langRoute";
 import { languageState } from "recoil/ui";
 import BookPageContent from "./bookPageContent";
 import DeskObjects, { DeskCard } from "./deskObjects";
 import { iconKindOf } from "./engravedIcon";
 import { BOOK_SANS, BOOK_SERIF, loadMoreFonts } from "libs/bookFonts";
-import { t } from "./bookText";
+import { t, tabShort } from "./bookText";
 import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfPage } from "./buildPages";
 import TuckedKeyring from "./tuckedKeyring";
 import Falling from "./falling";
@@ -46,7 +47,7 @@ const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 
 const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
 const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
 const LOW_MAX = 500; // 이 높이 이하로 납작한 가로 화면 = 옆으로 눕힌 휴대폰
-const M_TABS = 30; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
+const M_TABS = 50; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
 type MPage = { i: number; part: number };
@@ -80,17 +81,19 @@ interface BookProps {
 
 // Next 페이지 라우터 상태를 유지한 채 주소만 바꾼다(책을 다시 그리지 않기 위해). 언어 접두어(/en·/ja)도 함께 맞춘다.
 // 끝의 / 는 책 안 링크·canonical·사이트맵과 같게 붙인다(호스팅이 / 붙은 주소로 내준다 — 들어온 주소를 그대로 둔다)
-const syncUrl = (route: string, lang: Language) => {
+// page = 지금 펼친 쪽 번호 — 한 작업이 여러 쪽이어도 뒤로 가기로 보던 쪽에 돌아오게 기록에 함께 적는다.
+// push = 새 기록을 남긴다(뒤로 가기로 여기 오기 전 쪽에 돌아온다)
+const syncUrl = (route: string, lang: Language, page?: number, push?: boolean) => {
     if (typeof window === "undefined") return;
     const target = hrefOfRoute(route, lang);
-    if (window.location.pathname + window.location.hash === target) return;
+    const same = window.location.pathname + window.location.hash === target;
+    const state = window.history.state || {};
+    if (same && (page === undefined || state.bookPage === page)) return;
     const m = route.match(/^\/works\/(.+)$/);
     const url = m ? `${withLang("/works/[id]", lang)}?id=${m[1]}` : target;
-    window.history.replaceState(
-        { ...(window.history.state || {}), url, as: target },
-        "",
-        target,
-    );
+    const next = same ? { ...state, bookPage: page } : { ...state, url, as: target, bookPage: page };
+    if (push && !same) window.history.pushState(next, "", target);
+    else window.history.replaceState(next, "", target);
 };
 
 // 색인 탭 글: 이름 한 줄(넘치면 … ) + 아래 작게 기간. 작업물이 많아 탭이 촘촘히 겹치면(보이는 높이 24px 미만) 이름만
@@ -213,7 +216,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
                 // 쪽 넘김 줄을 없앴으니(2026-12-22) 머리글(52) 아래부터 물건 줄(M_OBJ) 위까지를 책·갈피가 쓴다
                 const room = vh - 52 - M_OBJ;
-                const ideal = Math.min(Math.round(w * 1.75), room - M_TABS - 8); // 글이 많은 쪽도 담기게 세로로 넉넉히
+                const tallPage = Math.round(w * 1.75); // 글이 많은 쪽도 담기게 세로로 넉넉히
+                // 높이가 넉넉한 폰은 쪽을 조금 줄여서라도 책 위에 당김줄 손잡이 자리(CORD_TOP)를 남긴다
+                const cordRoom = tallPage <= room - 54 ? (CORD_TOP - 52) * 2 : 8;
+                const ideal = Math.min(tallPage, room - M_TABS - cordRoom);
                 const fits = ideal >= w * 1.2;
                 // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다
                 // 크게 보기에서도 갈피 탭은 남긴다 — 지금 어느 쪽인지 보이게
@@ -423,6 +429,32 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         ? [mpages[pos.cur]?.i ?? pos.cur]
         : [pos.cur * 2 - 1, pos.cur * 2].filter((i) => i >= 0 && i < pages.length);
     const mainPage = pages[visiblePages[0]] ?? pages[0];
+    const mainIndex = visiblePages[0] ?? 0;
+
+    // 뒤로·앞으로 가기: 책을 다시 그리지 않고 그 기록의 쪽으로 넘긴다. 라우터가 쪽을 새로 부르지 않게 막는다
+    const popping = useRef(false);
+    const router = useRouter();
+    useEffect(() => {
+        if (notFound) return;
+        router.beforePopState(() => false);
+        const onPop = () => {
+            const saved = window.history.state?.bookPage;
+            const p = typeof saved === "number" && pages[saved] ? saved : pageOfRoute(pages, stripLang(window.location.pathname) + window.location.hash);
+            if (p < 0) return;
+            const at = isMobile ? mIndexOf(p) : spreadOfPage(p);
+            popping.current = at !== lastCur.current; // 같은 쪽이면 넘길 것이 없다
+            setZoom(null);
+            setCard(null);
+            setReading(false);
+            goTo(at);
+        };
+        window.addEventListener("popstate", onPop);
+        return () => {
+            window.removeEventListener("popstate", onPop);
+            router.beforePopState(() => true);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pages, goTo, isMobile, mIndexOf, notFound]);
 
     // 주소·제목 동기화
     useEffect(() => {
@@ -435,7 +467,10 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             return; // 제목도 그 주소의 것(SeoHead 가 언어별로 그린다)을 그대로 둔다
         } else {
             landing.current = null;
-            syncUrl(mainPage.route, language);
+            // 표지를 떠날 때와 차례·탭으로 건너뛸 때만 기록을 남긴다 — 한 장씩 넘길 때마다 남기면 나가려고 수십 번 눌러야 한다
+            const jumped = pos.from !== pos.cur && (pos.from === 0 || Math.abs(pos.cur - pos.from) > 1);
+            syncUrl(mainPage.route, language, mainIndex, jumped && !popping.current);
+            popping.current = false;
         }
         const name = t("name", language);
         const section = mainPage.work
@@ -569,7 +604,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     // 빈 책상: 책상·카메라 층 자체, 또는 모바일 물건 줄의 물건 사이 빈 곳(물건 줄 상자 자체가 눌린 경우)
     const isDeskTarget = (target: EventTarget, desk: EventTarget) =>
         target === desk || target === camRef.current || (target as Element).classList?.contains(cn("objs--mobile"));
-    // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)부터 닫고, 더 없으면 한 번에 책을 덮는다
+    // 키보드 ← →, Esc: 열린 것(커피챗·크게 보기)만 닫는다 — 책까지 덮으면 읽던 자리를 잃었다(덮기는 이름·빈 책상)
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             // Alt+← (뒤로 가기) 같은 브라우저 단축키는 건드리지 않는다
@@ -584,9 +619,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 if (card || reading) {
                     setCard(null);
                     setReading(false);
-                    return;
                 }
-                if (pos.cur !== 0) goTo(0);
+                return;
             }
             const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
             // 누르고 있어 끝까지 넘어온 것이면 덜그럭하지 않는다
@@ -754,6 +788,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             !drag && peek === "prev" && i === cur - 2 && "leaf--underB",
             // 지금 펼친 곳·떠나온 곳에서 세 장 넘게 떨어져 있고 넘기는 중도 아닌 장은 그리지 않는다(사파리 메모리)
             isFar(i) && "leaf--far",
+            isMobile && i === cur && turnOrder(i) < 0 && drag?.leaf !== i && "leaf--still",
         );
     };
     // 화면 근처의 장만 그림을 그린다(그림을 한꺼번에 받지 않도록) — 지금 쪽과 앞뒤 두 쪽, 그리고 넘기기 직전 펼침면.
@@ -818,7 +853,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const d = tb.at - cur; // + 앞으로 넘길 장, - 이미 넘긴 장
         // 쪽 아래 끝에 겹쳐 붙인 포스트잇 플래그: 지금 장이어도 길이·글자는 그대로(색만). 탭이 쪽 아래 선을 덮어
         // 선이 탭을 가로지르지 않는다(선은 탭 사이·바깥에만). 깊을수록 조금 짧게
-        const hang = 27 + tabJitter(tb.n) - Math.min(3, Math.floor(Math.max(0, d) / 12));
+        const hang = 49 + tabJitter(tb.n) - Math.min(3, Math.floor(Math.max(0, d) / 12));
         const slot = (mobileSize.w - 12) / Math.max(1, mTabs.length);
         const tw = Math.min(22, slot - 2);
         const GLUE = 14; // 쪽 위에 겹쳐 붙인 길이 — 탭이 쪽 아래 선 위에 그려져 선이 탭을 가로지르지 않는다
@@ -831,32 +866,31 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         } as React.CSSProperties;
     };
     // 갈피 탭은 그 장 첫 쪽(장)에 붙어 함께 넘어간다 — 넘긴 장의 탭은 왼쪽(화면 밖)으로 따라간다
-    const renderMTab = (k: number) => {
+    // pin = 넘긴 뒤에도 제자리에 남기는 차례 탭
+    const renderMTab = (k: number, pin?: boolean) => {
         if (!isMobile || !mobileRow.tabs) return null;
         const tb = mTabs.find((x) => x.at === k);
         if (!tb) return null;
+        const name = tabShort(pages[tb.page]?.workId ?? pages[tb.page]?.kind, tb.label, language);
         return (
             <a
                 href={hrefOfRoute(pages[tb.page]?.route ?? "/", language)}
                 className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
-                style={mTabStyle(tb)}
+                style={pin ? { ...mTabStyle(tb), top: "100%", height: 44 + tabJitter(tb.n), zIndex: 0 } : mTabStyle(tb)}
                 onClick={(e) => followInBook(e, () => goTo(tb.at))}
                 aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
                 aria-current={tb.n === mTabOn ? "page" : undefined}
             >
-                {/* 지금 장 탭은 이름 전체. 나머지는 실제 갈피처럼 끝(바깥으로 나온 쪽)에 적은 연도 두 자리만 —
-                    좁은 탭에서 이름 첫머리가 글자 중간에 잘리지 않게. 연도가 없는 장(차례·경력·연락)은 첫 글자 */}
-                <span className={cn("mtab__text")}>
-                    {tb.sub && /\d{4}/.test(tb.sub) ? (
-                        <span className={cn("mtab__yr")}>{tb.sub.match(/\d{4}/)![0].slice(2)}</span>
-                    ) : tb.label === t("contact", language) ? (
+                {/* 짧은 이름을 세로로 — 연도 두 자리는 여러 탭이 같아 무엇인지 알 수 없었다. 로마자는 옆으로 눕혀 적는다 */}
+                <span className={cn("mtab__text", /^[\x20-\x7e]+$/.test(name) && "mtab__text--latin")}>
+                    {tb.label === t("contact", language) ? (
                         // 연락 장은 글자 대신 편지 봉투
                         <svg className={cn("mtab__icon")} viewBox="0 0 12 9" width="12" height="9" aria-hidden>
                             <rect x="0.5" y="0.5" width="11" height="8" rx="0.8" fill="none" stroke="currentColor" />
                             <path d="M0.8 1 6 5l5.2-4" fill="none" stroke="currentColor" />
                         </svg>
                     ) : (
-                        Array.from(tb.label)[0]
+                        name
                     )}
                 </span>
             </a>
@@ -1090,6 +1124,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         if (!el) return 0;
         const r = screenRect(el);
         if (isMobile) {
+            if (cur === 0) return x > r.left && x < r.right ? 1 : 0; // 덮인 책: 표지 어디든(데스크톱과 같게)
             if (cur < last && x > r.right - r.width * 0.22) return 1;
             if (cur > 0 && x < r.left + r.width * 0.18) return -1;
             return 0;
@@ -1222,7 +1257,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     (isMobile || e.pointerType !== "mouse") &&
                     !(e.target as Element).closest(`[data-card], .${cn("obj")}, .${cn("chat")}`);
             }}
-            // 빈 책상을 누르면 Esc 와 같다 — 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
+            // 빈 책상을 누르면 열린 카드·크게 보기부터 닫고, 없으면 책을 덮는다.
             // 책을 끌다가 책상 위에서 놓은 경우는 빼려고 누른 곳과 뗀 곳이 모두 책상일 때만
             onPointerDown={(e) => {
                 deskDown.current = isDeskTarget(e.target, e.currentTarget);
@@ -1403,6 +1438,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             ) : null;
                         })()}
                     </div>
+                    {/* 차례 탭은 넘긴 뒤에도 남긴다 — 다른 탭처럼 넘어가 버리면 몇 쪽 뒤에서 차례로 갈 길이 없었다 */}
+                    {mTabs[0] && cur > mTabs[0].at && from >= mTabs[0].at && renderMTab(mTabs[0].at, true)}
                     {mpages.slice(0, -1).map((mp, k) => (
                         <div
                             key={`${pages[mp.i]?.key}-${mp.part}`}
