@@ -1038,6 +1038,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 land && landIdx >= 0 && s === land.at
                     ? spreadOfPage(landIdx)
                     : spreadOfPage(pageIndexLike(next, old[s <= 0 ? 0 : s * 2 - 1]));
+            pagesRef.current = next; // 다시 그리기 전에 또 재면 옮긴 자리를 한 번 더 옮긴다 — 바로 새 목록 기준으로
             setDeskParts(parts);
             setPos(({ cur: c, from: f0 }) => ({ cur: map(c), from: map(f0) }));
             if (land) landing.current = { ...land, at: map(land.at) };
@@ -1107,6 +1108,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 const part = Math.min(m.part, (parts[m.i] ?? 1) - 1);
                 return Math.max(0, next.findIndex((x) => x.i === m.i && x.part === part));
             };
+            mpagesRef.current = next; // 다시 그리기 전에 또 재면 옮긴 자리를 한 번 더 옮겨 한 쪽 밀렸다
             setFlowParts(parts);
             if (isMobile && landing.current) landing.current = { ...landing.current, at: map(landing.current.at) };
             setPos(({ cur: c, from: f0 }) => ({ cur: map(c), from: map(f0) }));
