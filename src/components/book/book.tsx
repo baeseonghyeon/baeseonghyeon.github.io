@@ -188,11 +188,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 화면 크기 → 데스크톱 배율 / 모바일 쪽 크기
     // 그리기 전에 맞춘다 — 그린 뒤에 맞추면 크게 보기를 끌 때 큰 배율로 한 번 그려졌다 줄어 화면이 반짝였다
+    // 다가가 영상을 보는 동안은 크기를 바꾸지 않는다 — 영상 전체화면·기기 회전도 창 크기 변화라, 확대가 풀리며 영상이 닫혔다
+    const holdSize = useRef(false);
     useBeforePaint(() => {
         const onResize = () => {
+            if (holdSize.current) return;
             const vw = window.innerWidth;
             const vh = window.innerHeight;
-            setView({ w: vw, h: vh });
+            setView((p) => (p.w === vw && p.h === vh ? p : { w: vw, h: vh }));
             const mobile = isMobileView();
             setIsMobile(mobile);
             const flat = vw > vh && vh <= LOW_MAX;
@@ -500,6 +503,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const camRef = useRef<HTMLDivElement>(null);
     const [zoom, setZoom] = useState<{ n: number; items: { el: HTMLElement; r: DOMRect }[]; tf: string } | null>(null);
     const film = zoom?.items[zoom.n]?.el.dataset.film; // 다가간 도판에 영상이 있으면 그 자리에서 재생
+    useBeforePaint(() => {
+        if (!film) return;
+        holdSize.current = true;
+        return () => {
+            holdSize.current = false;
+            window.dispatchEvent(new Event("resize")); // 보는 동안 바뀐 크기는 닫을 때 맞춘다
+        };
+    }, [film]);
     const camTransform = useCallback(
         (r: DOMRect) => {
             const vw = window.innerWidth;
