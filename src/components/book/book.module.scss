@@ -1681,6 +1681,22 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     color: $gray;
 }
 
+.cover__hint {
+    display: none;
+    @include book-mobile {
+        display: block;
+        margin-top: calc(var(--m-h) * 0.05);
+        font-family: $serif;
+        font-size: 13px;
+        color: $gray;
+    }
+}
+.back__note {
+    margin: 12px 0 0;
+    font-size: 12.5px;
+    color: $gray;
+}
+
 /* 차례 */
 .toc {
     display: flex;
@@ -2657,6 +2673,7 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     }
 }
 .mtab__text {
+    font-size: 9px; // 네 글자가 표지 판지 아래로 다 나오는 크기
     display: block;
     margin: 0 auto;
     writing-mode: vertical-rl;
@@ -2787,9 +2804,8 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     padding: 0 0 3px !important;
     border-top-color: $blue !important;
 }
-.mtab__yr {
-    text-combine-upright: all;
-    -webkit-text-combine: horizontal;
+.mtab__text--latin {
+    text-orientation: mixed;
     letter-spacing: 0;
 }
 
@@ -3206,6 +3222,11 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
 }
 .leaf--far .tab {
     visibility: visible;
+}
+// 모바일에서 펼쳐 둔 장은 3D 를 풀어 두는데(book.tsx settled), 그러면 뒷면(빈 종이)을 숨기지 않고
+// 글 위에 덮는 사파리가 있다 — 넘기지 않는 동안 뒷면은 보일 일이 없으니 감춘다
+.leaf--still > .face--back {
+    visibility: hidden;
 }
 .leaf--far > .mtab {
     backface-visibility: hidden;

@@ -195,6 +195,8 @@ const BookPageContent = (props: Props) => {
                         {lead ? <p>{L(lead)}</p> : null}
                     </div>
                     <div className={cn("cover__years")}>2018 — 2026</div>
+                    {/* 휴대폰에는 넘김 안내 줄이 없다 — 표지에서만 한 줄로 알린다(PC 는 scss 에서 숨긴다) */}
+                    <div className={cn("cover__hint")} aria-hidden>{t("openHint", language)} →</div>
                 </div>
             );
         }
@@ -383,7 +385,7 @@ const BookPageContent = (props: Props) => {
                                 g!.listData.map((item, i) => (
                                     <div className={cn("skill")} key={`${g!.title}-${i}`}>
                                         <dt>{L({ ...item.title, common: undefined })}</dt>
-                                        <dd>{item.title.common}</dd>
+                                        <dd>{item.detail ? L(item.detail) : item.title.common}</dd>
                                     </div>
                                 )),
                             )}
@@ -561,6 +563,7 @@ const BookPageContent = (props: Props) => {
                             );
                         })}
                     </div>
+                    <p className={cn("back__note")}>{t("resumeNote", language)}</p>
                     <span className={cn("back__end")}>{t("end", language)}</span>
                     {colophon && <p className={cn("colophon")}>{L(colophon)}</p>}
                 </div>
