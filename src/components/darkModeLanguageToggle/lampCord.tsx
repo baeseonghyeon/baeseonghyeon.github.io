@@ -10,10 +10,13 @@ const REARM = 12; // 다시 이만큼 안으로 올리면 한 번 더 당길 수
 const LEN = 130; // 매단 곳에서 손잡이까지 — 옆으로 끈 거리를 기운 각도로 바꿀 때 쓴다
 const WIDTH = 160; // .cord 의 폭(scss)
 const STEP = 1 / 240;
+const FULL = 39; // 손으로 끝까지 당겼을 때 내려오는 거리(travel 의 끝)
 const TUCK = -120; // 걷어 올린 자리 — 손잡이까지 가림막 위로 숨는다
 
 export interface LampCordHandle {
-    kick: () => void; // 전구 단추를 눌렀을 때 줄도 함께 튕긴다
+    // 전구 단추를 눌렀을 때: 줄을 끝까지 당겼다 놓고, 걸리는 순간 불을 바꾼다.
+    // 줄이 보이지 않거나 움직임을 줄인 화면이면 false — 단추가 바로 불을 바꾼다
+    tug: () => boolean;
 }
 
 // 끈 거리 → 줄이 내려온 거리. 딸깍 전에는 뻑뻑하게 따라오다가, 걸리는 순간 툭 떨어지고 그 뒤로는 거의 늘어나지 않는다
@@ -95,24 +98,35 @@ const LampCord = forwardRef<LampCordHandle, { onPull: () => void; tucked: boolea
     };
 
     useImperativeHandle(ref, () => ({
-        kick: () => {
-            if (still()) return;
-            if (tucked) {
-                // 걷어 둔 줄이 잠깐 내려왔다 올라간다
-                window.clearTimeout(tug.current);
-                m.held = true;
-                m.ty = 6;
-                m.ta = 0;
-                run();
-                tug.current = window.setTimeout(() => {
-                    sway(0.5);
-                    letGo();
-                }, 320);
-                return;
+        tug: () => {
+            const box = cordRef.current ? screenRect(cordRef.current) : null;
+            if (still() || !box?.width) return false;
+            window.clearTimeout(tug.current);
+            // 빠르게 두 번 누르면 앞 번 딸깍을 먼저 치른다
+            if (owed.current) {
+                owed.current = false;
+                pull.current();
             }
-            m.vy += 260;
-            sway(0.5);
+            drag.current = null;
+            m.held = true;
+            m.ty = FULL / (box.width / WIDTH); // 작게 그린 모바일에서도 화면에서 같은 거리만큼
+            m.ta = 0;
             run();
+            owed.current = true;
+            // 걷어 둔 줄은 위에서부터 내려오느라 조금 더 걸린다
+            tug.current = window.setTimeout(
+                () => {
+                    owed.current = false;
+                    pull.current();
+                    // 걸린 채로 잠깐 머물렀다 놓는다
+                    tug.current = window.setTimeout(() => {
+                        sway(0.6);
+                        letGo();
+                    }, 90);
+                },
+                tucked ? 200 : 120,
+            );
+            return true;
         },
     }));
 
