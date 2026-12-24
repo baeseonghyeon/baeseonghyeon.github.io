@@ -51,11 +51,15 @@ const M_TABS = 50; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
 type MPage = { i: number; part: number };
-const expandPages = (count: number, parts: Record<number, number>): MPage[] => {
+const expandPages = (pages: BookPage[], parts: Record<number, number>): MPage[] => {
     const out: MPage[] = [];
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < pages.length; i++) {
         const n = Math.max(1, parts[i] ?? 1);
-        for (let part = 0; part < n; part++) out.push({ i, part });
+        out.push({ i, part: 0 });
+        // 작업 설명이 길면 대표 그림·기술 쪽을 먼저 보이고 나머지 글을 잇는다(데스크톱 buildPages 와 같은 차례)
+        const rest = i;
+        if (n > 1 && pages[i].kind === "workLeft" && pages[i + 1]?.kind === "workRight") out.push({ i: ++i, part: 0 });
+        for (let part = 1; part < n; part++) out.push({ i: rest, part });
     }
     return out;
 };
@@ -287,7 +291,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [flowParts, setFlowParts] = useState<Record<number, number>>({});
     const [tight, setTight] = useState<Record<number, boolean>>({});
     // 데스크톱에서는 쓰지 않는다(펼침면은 원래 쪽 그대로) — 모바일 ↔ 데스크톱 전환 때 자리를 잇는 데만 쓴다
-    const mpages = useMemo(() => expandPages(pages.length, flowParts), [pages.length, flowParts]);
+    const mpages = useMemo(() => expandPages(pages, flowParts), [pages, flowParts]);
     const mpagesRef = useRef(mpages);
     mpagesRef.current = mpages;
     // 원래 쪽 → 모바일 쪽(첫 조각)
@@ -947,7 +951,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 )}
                 {/* 이어지는 쪽: 제목이 없으니 왼쪽 아래에 어느 장인지 작게(책의 난외 표제처럼) */}
                 {part > 0 && (
-                    <div className={cn("runFoot")}>
+                    <div className={cn("runFoot", { "runFoot--l": !isMobile && no % 2 })}>
                         {page.work
                             ? `${getLocalizedText(page.work.title, language)} · ${page.work.info.date}`
                             : t(
@@ -1097,7 +1101,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 Object.keys(parts).every((k) => (flowParts[+k] ?? 1) === parts[+k]) &&
                 Object.keys(flowParts).every((k) => (parts[+k] ?? 1) === flowParts[+k]);
             if (same) return;
-            const next = expandPages(pages.length, parts);
+            const next = expandPages(pages, parts);
             const map = (k: number) => {
                 const m = prev[k];
                 if (!m) return k;

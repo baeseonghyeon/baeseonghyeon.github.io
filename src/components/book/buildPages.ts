@@ -134,10 +134,11 @@ export const buildPages = (works: WorkData[], textParts: Record<string, number> 
             pages.push({ key: `pad-${workId}`, kind: "blank", route });
         }
         pages.push({ ...base, key: `${workId}-l`, kind: "workLeft" });
+        // 글이 길어도 첫 펼침면에서 대표 그림·기술이 보이게, 이어지는 글은 그 뒤에
+        pages.push({ ...base, key: `${workId}-r`, kind: "workRight" });
         for (let k = 1; k < (textParts[workId] ?? 1); k++) {
             pages.push({ ...base, key: `${workId}-l${k}`, kind: "workLeft", part: k });
         }
-        pages.push({ ...base, key: `${workId}-r`, kind: "workRight" });
         // 도판 쪽: 영상은 두 개씩, 넓은 그림은 한 장씩, 좁은 그림은 두 장씩 나란히
         let fig = 0;
         const groups: { layout: PlateLayout; plates: PlateItem[] }[] = [];
