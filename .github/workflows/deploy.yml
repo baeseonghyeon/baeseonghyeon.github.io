@@ -83,6 +83,14 @@ jobs:
                   projectId: my-portfolio-cb110
                   target: portfolio
 
+            # 미리보기는 최근 5개만 남긴다 — 쌓이면 자리가 차서 새 미리보기 배포가 실패한다. 정리에 실패해도 배포는 이어 간다
+            - name: 오래된 PR 미리보기 정리
+              if: github.event_name == 'pull_request'
+              continue-on-error: true
+              run: node scripts/clean-previews.mjs --pr ${{ github.event.number }}
+              env:
+                  FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
             - name: Firebase Hosting 배포 (PR → preview)
               if: github.event_name == 'pull_request'
               uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0
