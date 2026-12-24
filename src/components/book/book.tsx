@@ -961,7 +961,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                     />
                 )}
                 {/* 이어지는 쪽: 제목이 없으니 왼쪽 아래에 어느 장인지 작게(책의 난외 표제처럼) */}
-                {part > 0 && (
+                {part > 0 && page.kind !== "plates" && (
                     <div className={cn("runFoot", { "runFoot--l": !isMobile && no % 2 })}>
                         {page.work
                             ? `${getLocalizedText(page.work.title, language)} · ${page.work.info.date}`
