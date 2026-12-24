@@ -1910,6 +1910,17 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     line-height: 1.65;
 }
 
+.work__sub {
+    margin: 0.9em 0 0;
+    font-size: 1em;
+    font-weight: 600;
+    line-height: 1.6;
+    break-after: avoid; // 소제목만 쪽 끝에 남지 않게
+    + p {
+        margin-top: 0.1em;
+    }
+}
+
 .pg--workSide {
     gap: 18px;
 }
@@ -2542,6 +2553,11 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
         p + p {
             margin-top: 0.55em;
         }
+        // 첫 쪽은 소개와 요약(소제목 둘)까지, 자세한 설명은 다음 펼침면부터
+        .work__sub--detail {
+            break-before: column;
+            margin-top: 0; // 쪽 맨 위라 간격이 필요 없다
+        }
         p {
             break-inside: auto;
             orphans: 2;
@@ -2802,6 +2818,10 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    // 데스크톱 왼쪽 쪽은 쪽 번호가 왼쪽 아래에 있으니 그 옆으로
+    &--l {
+        left: 76px;
+    }
 }
 
 // 물건 카드가 열려 있으면 카드와 누른 물건만 갈피 탭·다크 모드 그늘(.lamp, 5)보다 위에.
