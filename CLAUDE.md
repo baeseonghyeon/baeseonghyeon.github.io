@@ -62,3 +62,4 @@
 | 데이터 추가 | `.github/skills/data/SKILL.md` | 포트폴리오 항목 추가 시 |
 | SCSS 테마 | `.github/skills/scss-theme/SKILL.md` | 컴포넌트 스타일 작성 시 |
 | 테스트 작성 | `.github/skills/testing/SKILL.md` | 단위 테스트 작성 시 |
+| 검색 노출·속도 | `.github/skills/seo-performance/SKILL.md` | 메타·공유 카드·사이트맵, Lighthouse, 글꼴·그림 용량을 고칠 때 |

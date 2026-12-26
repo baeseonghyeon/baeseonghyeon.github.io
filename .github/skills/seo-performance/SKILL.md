@@ -1,0 +1,53 @@
+# 스킬: 검색 노출과 속도
+
+## 개요
+
+제목·설명·공유 카드·사이트맵(SEO), Lighthouse 점수, 글꼴·그림 용량, 모바일 표시를 고칠 때 봅니다. 운영 주소는 `https://baesh.web.app`(Firebase Hosting)입니다.
+
+## 자리
+
+| 무엇 | 파일 |
+|------|------|
+| 제목·설명·canonical·hreflang·OG·JSON-LD·통계 | `src/components/seoHead/seoHead.tsx` |
+| 언어별 주소 규칙 (`/`, `/en/`, `/ja/`) | `src/libs/langRoute.ts` |
+| 사이트맵·robots (배포 때 자동 생성) | `scripts/generate-sitemap.js` |
+| 작업물 공유 그림 1200×630 | `scripts/generate-og-images.js` → `public/og/` |
+| 글자만 추린 글꼴 | `scripts/collect-font-chars.mjs` → `scripts/subset-fonts.mjs`, `src/libs/bookFonts.ts` |
+| 캐시·보안 헤더 | `firebase.json` |
+
+## 검색
+
+- 언어마다 주소를 나누고 그 언어로 완성된 HTML 을 냅니다. canonical 은 자기 주소, hreflang 은 모든 언어와 x-default(한국어)를 서로 가리킵니다.
+- 화면 안 언어 값은 `jp`, 주소와 hreflang 은 `ja` 입니다. 주소는 끝에 `/` 가 붙은 것이 대표입니다.
+- 새 페이지를 만들면 `SeoHead` 에 ko/en/jp 제목·설명을 넘기고 `generate-sitemap.js` 의 `paths` 에 더합니다. 작업물 상세는 `work.json` 에서 자동으로 들어갑니다. 주소 규칙은 `getStaticPaths` 와 같아야 합니다.
+- `public/sitemap.xml`, `public/robots.txt` 는 생성물이라 직접 고치지 않습니다.
+- JSON-LD 에는 확인된 사실만 적고 `<` 를 이스케이프합니다. 404 는 noindex 로 두고 canonical 을 적지 않습니다.
+- `_document.tsx` 의 `google-site-verification` 은 지우지 않습니다.
+
+## 공유 카드
+
+- 그림은 절대 주소, 1200×630. 없으면 `/og/default.png` 를 씁니다.
+
+## 속도
+
+- 첫 화면에 바로 쓰는 글꼴만 preload 합니다. 새 글자가 많이 늘면 글꼴을 다시 추립니다.
+- 그림·글꼴은 1년 저장되므로 내용이 바뀌면 이름이나 `?v=` 도 바꿉니다.
+- 첫 화면의 가장 큰 그림은 먼저 받고, 장식은 `fetchpriority="low"`, 화면 밖은 `loading="lazy"`. 표시 크기에 맞는 파일과 `width`/`height` 를 씁니다.
+- 통계는 load 2초 뒤나 첫 조작 때 부릅니다. 다른 바깥 스크립트도 같은 방식으로 넣습니다.
+
+## 모바일
+
+- 320px 부터 가로 넘침 0, 누르는 곳 높이 40px 이상, 가로로 눕힌 화면도 확인합니다.
+
+## 점검
+
+한 번에 한 주소씩 잽니다(함께 돌리면 점수가 흔들립니다).
+
+```bash
+npx lighthouse https://baesh.web.app/ --quiet --chrome-flags="--headless=new" --output=json --output-path=/tmp/lh.json
+node .github/skills/seo-performance/scripts/lighthouse-summary.cjs /tmp/lh.json   # PC 는 위에 --preset=desktop
+```
+
+PR 미리보기 주소는 Firebase 가 noindex 를 붙여 SEO 점수가 낮게 나옵니다. SEO 는 운영 주소에서 봅니다.
+
+기준(2026-12-26, 모바일 첫 화면, 한 번 측정): 성능 67, 접근성·권장사항·SEO 100. 첫 표시 4.4초(FCP), 가장 큰 요소 6.1초(LCP), 받는 양 1.47MB. 표시 크기보다 큰 책상 그림(약 155KB)이 걸렸습니다. 아직 고치지 않았습니다.
