@@ -8,6 +8,7 @@ import { ProfileDTO } from "interface/dto/profile";
 import { WorkData } from "interface/dto/work";
 import { getLocalizedText } from "libs/languageHelper";
 import { Language } from "interface/enums";
+import { MOBILE_LAYOUT, mobileLayout } from "libs/mobileLayout";
 import { isMobileView } from "libs/mobileView";
 import { screenRect } from "libs/screenRect";
 import { stripLang, withLang } from "libs/langRoute";
@@ -22,7 +23,9 @@ import { BookPage, buildPages, followInBook, hrefOfRoute, pageOfRoute, spreadOfP
 import TuckedKeyring from "./tuckedKeyring";
 import Falling from "./falling";
 import { useSeason } from "libs/season";
-import ObjImg from "./objImg";
+import { coverLead } from "./coverFace";
+import FirstCover, { firstCoverState } from "./firstCover";
+import LaterImg from "./laterImg";
 import styles from "./book.module.scss";
 
 // 화면에 그리기 전에 실행(빌드할 때 서버에서는 그릴 화면이 없어 useEffect 로 — React 경고 방지)
@@ -41,14 +44,11 @@ const DESK_GUTTER = 236; // 책 왼쪽 물건(연락처 쪽지·펜·안경) 자
 // 넘김 곡선 cubic-bezier(.3,.08,.2,1) 에서 장이 90° 를 지나는 시간 비율
 const TURN_CROSS = 0.3;
 const BOARD_SQ = 9; // 양장본 판지가 쪽보다 큰 만큼(px)
-const CORD_TOP = 64; // 모바일 쪽이 이보다 위에서 시작하면 당김줄 손잡이가 글에 닿는다(px)
 const CLOSED_IN = 4; // 덮인 책에서 밑판지를 왼쪽 끝보다 안에서 시작하는 폭(px) — 끝선은 .frame--closed 띠만 그린다
 const HINGE_X = 12; // 표지가 열리는 축 = 표지 홈 자리(장 왼쪽에서, px) — scss .pg--cover::before 와 같게
 const MOBILE_SQ = 6; // 모바일 판지가 쪽보다 큰 만큼(px) — 좁은 화면이라 조금 작게
-const M_OBJ = 104; // 모바일: 화면 아래 물건 줄이 보이는 높이(px) — 물건은 아래 끝에 걸쳐 놓인다
-const SHORT_ROW = 52; // 모바일 키 작은 폰: 탐색줄 대신 물건을 작게 놓는 줄 높이(px)
+const { objects: M_OBJ, tabs: M_TABS, cordTop: CORD_TOP } = MOBILE_LAYOUT;
 const LOW_MAX = 500; // 이 높이 이하로 납작한 가로 화면 = 옆으로 눕힌 휴대폰
-const M_TABS = 50; // 모바일: 책 아래 가장자리에 붙인 갈피 탭이 내려오는 자리(px) — scss --m-tabs 와 같게
 
 // 모바일 쪽 = 원래 쪽(i)의 몇 번째 조각(part). 한 쪽에 다 담기지 않는 글 쪽은 이어지는 쪽으로 나눈다
 type MPage = { i: number; part: number };
@@ -148,6 +148,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
     const [objScale, setObjScale] = useState(1); // 여백에 맞춘 안경·만년필 크기
     const [lampK, setLampK] = useState(1); // 다크 모드 빛 타원 배율 — 크게 보기로 책이 커진 만큼 빛도 키운다
     const [mobileRow, setMobileRow] = useState({ top: 52, row: 0, tabs: true, short: false }); // 모바일: 쪽 위치·아래 물건 줄 높이·갈피 탭 자리·키 작은 폰
+    const [wide, setWide] = useState(false); // 크기를 재 보니 데스크톱 배치였는지
     const placed = useRef(false);
     const stageRef = useRef<HTMLDivElement>(null);
     // 손으로 끄는 중인 장(p = 넘긴 정도 0~1)
@@ -216,36 +217,14 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 return;
             }
             if (mobile) {
-                // 쪽은 세로로 넉넉히(가로:세로 최대 1:1.75) 두고, 아래에 물건 자리(최대 130px)를 남긴다.
-                // 자리가 모자라면 쪽을 화면 높이만큼 키운다.
                 // 크게 보기도 쪽 크기는 그대로다 — 종이를 키우면 글이 다시 흘러 쪽 수·구성이 달라졌다. 책째 확대만 한다(아래 mZoom)
-                const w = Math.min(vw - 32, 460); // 판지·왼쪽 넘긴 쪽 조각 자리만 남긴다
-                const full = vh - 128;
-                // 책 아래 가장자리 갈피 탭 자리(M_TABS)도 남긴다 — 물건 줄은 그 아래
-                // 쪽 넘김 줄을 없앴으니(2026-12-22) 머리글(52) 아래부터 물건 줄(M_OBJ) 위까지를 책·갈피가 쓴다
-                const room = vh - 52 - M_OBJ;
-                const tallPage = Math.round(w * 1.75); // 글이 많은 쪽도 담기게 세로로 넉넉히
-                // 높이가 넉넉한 폰은 쪽을 조금 줄여서라도 책 위에 당김줄 손잡이 자리(CORD_TOP)를 남긴다
-                const cordRoom = tallPage <= room - 54 ? (CORD_TOP - 52) * 2 : 8;
-                const ideal = Math.min(tallPage, room - M_TABS - cordRoom);
-                const fits = ideal >= w * 1.2;
-                // 물건 줄이 들어가지 않는 작은 폰에서도 갈피 탭 자리는 남긴다
-                // 크게 보기에서도 갈피 탭은 남긴다 — 지금 어느 쪽인지 보이게
-                const tabs = true;
-                // 키 작은 폰: 앞 쪽·다음 쪽 글자를 빼고(밀기·가장자리·왼쪽 조각·갈피로 넘긴다) 쪽 번호만 맨 아래 작게,
-                // 그 자리(탐색줄 높이 중 SHORT_ROW)에 물건을 작게 놓는다 — 쪽 크기는 그대로
-                const short = !fits && tabs;
-                const row = fits ? M_OBJ : short ? SHORT_ROW : 0;
-                const h = fits ? ideal : full - (tabs ? M_TABS : 0);
+                const { w, h, top, row, short } = mobileLayout(vw, vh, MOBILE_LAYOUT);
                 setMobileSize((p) => (p.w === w && p.h === h ? p : { w, h })); // 같으면 그대로 — 크게 보기를 켤 때 쪽을 다시 재지 않는다
-                // 남는 높이는 머리글과 물건 줄 사이 가운데로 나눠 책을 내린다(갈피 아래에 빈 띠가 남지 않게)
-                const top = fits
-                    ? 52 + Math.max(0, (room - h - M_TABS) / 2)
-                    : 52 + Math.max(0, (full - h - row - (tabs ? M_TABS : 0)) / 2);
-                setMobileRow({ top, row, tabs, short });
+                setMobileRow({ top, row, tabs: true, short });
                 setLampK(1);
                 return;
             }
+            setWide(true);
             const span = PW * 2 + TAB_W * 2; // 양쪽 색인 탭까지 포함한 책 폭
             // 책은 늘 가운데. 양옆에 물건 자리가 남으면 물건을 다 펼치고, 모자라면 쪽지만 살짝 보이게
             // 양옆에 물건 놓을 여백(150px)을 남기도록 책을 조금 줄이되, 글이 작아지지 않게 0.85배까지만
@@ -344,13 +323,19 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
+    // 먼저 그린 표지(firstCover.tsx)와 바뀌는 순간의 모습
+    const [firstCover, setFirstCover] = useState({ isShown: false, isTapped: false });
     const season = useSeason();
     const [calm, setCalm] = useState(false);
     useEffect(() => setCalm(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches), []);
     useEffect(() => {
         if (boot !== "hide") return;
         let alive = true;
-        const show = () => alive && setBoot("in");
+        const show = () => {
+            if (!alive) return;
+            setFirstCover(firstCoverState());
+            setBoot("in");
+        };
         const late = window.setTimeout(show, 2500);
         // 처음 데이터는 빌드 때 들어오지만, 화면 종류(모바일 여부)가 상태에 반영돼 주소의 쪽으로 펼친 뒤에 드러낸다
         if (works.length > 0 && isMobileView() === isMobile)
@@ -394,6 +379,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
             }),
         [last],
     );
+    // 책이 준비되기 전에 표지를 눌렀으면 드러나자마자 펼친다
+    useEffect(() => {
+        if (boot === "in" && firstCover.isTapped) goTo(1);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [boot]);
     // 더 넘길 쪽이 없는데 넘기려 하면(표지에서 앞으로·끝에서 뒤로) 책이 그쪽으로 덜그럭하고 제자리로 온다
     const rattling = useRef<Animation | null>(null);
     const rattle = useCallback(
@@ -1290,10 +1280,15 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         onDragStart: (e: React.DragEvent) => e.preventDefault(),
     };
 
+    // 책상 물건 그림: 휴대폰은 책이 드러난 뒤에, 데스크톱은 크기를 재자마자 받는다
+    const objectsOn = wide || boot !== "hide";
+    // 표지가 덮인 채 가만히 있는지 — 밑에 가려진 쪽을 그리지 않는다. 덮는 중에는 아직 밑이 보인다
+    const sealed = cur === 0 && from === 0 && !drag && !peek;
+
     return (
         <div
             lang={htmlLang}
-            className={cn("desk", notFound && "desk--lost", moreFonts && "desk--more", ringNear && "desk--ringNear", zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`)}
+            className={cn("desk", notFound && "desk--lost", moreFonts && "desk--more", ringNear && "desk--ringNear", zoom && "desk--zoom", isMobile && mobileRow.short && "desk--short", low && "desk--low", scrolls && "desk--scroll", reading && "desk--reading", card && "desk--card", boot !== "done" && `desk--boot-${boot}`, boot !== "hide" && "desk--wood", boot === "in" && firstCover.isShown && "desk--swapped", sealed && "desk--sealed")}
             // 가까이 보는 중에는 어디를 누르든 원래대로(넘기기·물건 카드는 열지 않는다)
             onClickCapture={(e) => {
                 if (!zoom) return;
@@ -1357,6 +1352,8 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 } as React.CSSProperties
             }
         >
+            {/* 표지로 들어온 휴대폰에는 책이 준비되기 전에 덮인 표지부터 보인다 */}
+            {initialRoute === "/" && !notFound && boot === "hide" && <FirstCover language={language} lead={coverLead(profile, language)} />}
             <header className={cn("head")}>
                 <button type="button" className={cn("head__name")} onClick={() => goTo(0)}>
                     {t("name", language)}
@@ -1412,6 +1409,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                 contacts={contacts}
                 season={season}
                 onCover={cur === 0}
+                imagesOn={objectsOn}
             />
             {reading && (
                 <button type="button" className={cn("readingOff")} onClick={() => setReading(false)}>
@@ -1517,7 +1515,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
                             style={{ width: toyW, left: mStageLeft + mobileSize.w - toyW + 4, top: Math.round(mobileRow.top) + mobileSize.h - Math.round(toyW * 0.66) }}
                             aria-hidden
                         >
-                            <ObjImg name={season.object} />
+                            <LaterImg name={season.object} on={objectsOn} />
                         </div>
                     )}
                     <TuckedKeyring

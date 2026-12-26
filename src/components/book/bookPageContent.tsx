@@ -9,7 +9,8 @@ import { BookPage, PlateItem, chapterStarts, followInBook, hrefOfRoute, subLine,
 import { roleText, t } from "./bookText";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import { useSeason } from "libs/season";
-import ObjImg from "./objImg";
+import CoverFace, { COVER_LEAD_SIZE, coverLead } from "./coverFace";
+import LaterImg from "./laterImg";
 import styles from "./book.module.scss";
 
 const cn = cb.bind(styles);
@@ -198,7 +199,7 @@ const BookPageContent = (props: Props) => {
 
     // 쪽마다 길이가 바뀌는 글 상자 (작업 설명·표지 소개)
     const fitRef = useFitText(
-        page.kind === "cover" ? 14 : 15,
+        page.kind === "cover" ? COVER_LEAD_SIZE : 15,
         11.5,
         // 작업 설명은 멀리 있는 쪽도 미리 맞춘다 — 줄이기 전 크기로 쪽 수를 세면, 다가가 줄어든 뒤 이어지는 쪽이 빈 채로 남는다
         isNear || page.kind === "workLeft",
@@ -215,26 +216,14 @@ const BookPageContent = (props: Props) => {
 
     switch (page.kind) {
         case "cover": {
-            // 표지는 책 부제목처럼 짧게 — 긴 소개 문장은 소개 쪽 첫 줄에 그대로 둔다
-            const lead = profileText("cover-subtitle") ?? profileText("bae-seonghyeon");
             return (
-                <div className={cn("pg", "pg--cover")}>
-                    <div className={cn("cover__rule")} aria-hidden />
-                    <div className={cn("cover__portrait")}>
-                        <ObjImg name="portrait" alt={t("name", language)} first />
-                        {/* 특별한 날의 차림은 달라지는 부분만 초상 위에 얹는다 — 얼굴은 늘 같은 그림이다 */}
-                        {season?.wear && <ObjImg name={season.wear} first />}
-                    </div>
-                    <h1 className={cn("cover__name")}>{t("name", language)}</h1>
-                    <div className={cn("cover__sub")}>{t("nameSub", language)}</div>
-                    <div className={cn("cover__orn")} aria-hidden />
-                    <div className={cn("cover__lead")} ref={fitRef}>
-                        {lead ? <p>{L(lead)}</p> : null}
-                    </div>
-                    <div className={cn("cover__years")}>2018 — 2026</div>
-                    {/* 휴대폰에는 넘김 안내 줄이 없다 — 표지에서만 한 줄로 알린다(PC 는 scss 에서 숨긴다) */}
-                    <div className={cn("cover__hint")} aria-hidden>{t("openHint", language)} →</div>
-                </div>
+                <CoverFace
+                    language={language}
+                    lead={coverLead(profile, language)}
+                    leadRef={fitRef}
+                    // 특별한 날의 차림은 달라지는 부분만 초상 위에 얹는다 — 얼굴은 늘 같은 그림이다
+                    wear={season?.wear && <LaterImg name={season.wear} on first />}
+                />
             );
         }
 

@@ -34,11 +34,13 @@ const serveOut = async (route) => {
 
 // 브라우저 안에서 실행: 글꼴 이름이 Book … 인 글을 글꼴·굵기별로 모은다
 const readTexts = () => {
-    const found = { sans: "", 300: "", 400: "" };
+    const found = { sans: "", 300: "", 400: "", cover: document.querySelector('[class*="pg--cover"]')?.textContent ?? "" };
     const add = (element, text, pseudo) => {
         const style = getComputedStyle(element, pseudo);
-        if (/^"?Book Sans/.test(style.fontFamily)) found.sans += text;
-        if (/^"?Book Serif/.test(style.fontFamily)) found[Number(style.fontWeight) < 350 ? 300 : 400] += text;
+        // 표지는 표지 글꼴(Cover …)이 앞에 선다 — 못 읽었을 때를 위해 책 글꼴에도 같은 글자를 담는다
+        const family = style.fontFamily.replace(/^"?Cover \w+"?, */, "");
+        if (/^"?Book Sans/.test(family)) found.sans += text;
+        if (/^"?Book Serif/.test(family)) found[Number(style.fontWeight) < 350 ? 300 : 400] += text;
     };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -54,6 +56,7 @@ const readTexts = () => {
 };
 
 const used = { sans: new Set(), 300: new Set(), 400: new Set() };
+const usedOnCover = { ko: new Set(), en: new Set() };
 await Promise.all(
     PAGES.map(async ([url, width]) => {
         const page = await browser.newPage({ viewport: { width, height: 844 } });
@@ -63,6 +66,8 @@ await Promise.all(
         const collect = async () => {
             const found = await page.evaluate(readTexts);
             for (const key of Object.keys(used)) for (const c of found[key]) if (c > " ") used[key].add(c);
+            const lang = { "/": "ko", "/en/": "en" }[url];
+            if (lang) for (const c of found.cover) if (c > " ") usedOnCover[lang].add(c);
         };
         await collect();
         // 책상 물건에 올리면(모바일 폭은 누르면) 뜨는 카드의 글자도 모은다 — 화면에 없는 물건은 건너뛴다
@@ -84,9 +89,11 @@ if (used.sans.size === 0 || used[400].size === 0) {
     process.exitCode = 1;
 } else if (isCheck) {
     for (const [key, chars] of missing) if (chars) console.log(`${key === "sans" ? "본문" : `명조 ${key}`} 글꼴에 없는 글자: ${chars}`);
+    const missingOnCover = Object.keys(usedOnCover).map((lang) => [lang, [...usedOnCover[lang]].filter((c) => !saved.cover?.[lang]?.includes(c)).join("")]);
+    for (const [lang, chars] of missingOnCover) if (chars) console.log(`표지 글꼴(${lang})에 없는 글자: ${chars}`);
     // 글자는 모았는데 글꼴을 다시 만들지 않은 경우도 여기서 걸린다
     if (extraFonts.size) console.log(`예비 글꼴 조각을 ${extraFonts.size}개 받았습니다`);
-    if (extraFonts.size || missing.some(([, chars]) => chars)) process.exitCode = 2;
+    if (extraFonts.size || missingOnCover.some(([, chars]) => chars) || missing.some(([, chars]) => chars)) process.exitCode = 2;
     else console.log("글꼴에 없는 글자 없음");
 } else {
     const sort = (set) => [...set].sort().join("");

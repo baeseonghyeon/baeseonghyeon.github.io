@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Language } from "interface/enums";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
-import ObjImg from "./objImg";
+import LaterImg from "./laterImg";
 import { Season } from "libs/season";
 import styles from "./book.module.scss";
 
@@ -33,6 +33,7 @@ interface DeskObjectsProps {
     contacts: Contact[];
     season: Season | null;
     onCover: boolean; // 책이 덮여 있을 때
+    imagesOn: boolean; // 물건 그림을 받아도 되는지
 }
 
 const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안 닫히지 않게
@@ -44,7 +45,7 @@ const CLOSE_DELAY = 180; // 물건에서 카드로 마우스를 옮기는 동안
  * 쪽지는 PC 에선 연락처가 이미 적혀 있어 카드가 없고, 모바일에선 카드에 연락처를 보여 준다.
  */
 const DeskObjects = (props: DeskObjectsProps) => {
-    const { language, isMobile, low, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts, season, onCover } =
+    const { language, isMobile, low, tight, hidden, reading, onToggleReading, card, setCard, mail, blog, contacts, season, onCover, imagesOn } =
         props;
     const L = (k: Parameters<typeof t>[0]) => t(k, language);
     const cardRef = useRef<HTMLDivElement>(null);
@@ -218,7 +219,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                 aria-controls="desk-card"
                 {...trigger("coffee")}
             >
-                <ObjImg name={season?.mug ?? "mug"} />
+                <LaterImg on={imagesOn} name={season?.mug ?? "mug"} />
             </button>
 
             {/* 쪽지 = 연락처 */}
@@ -231,12 +232,12 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("note")}
                 >
-                    <ObjImg name="note" />
+                    <LaterImg on={imagesOn} name="note" />
                 </button>
             ) : (
                 <div className={cn("noteSlot")}>
                     <div className={cn("obj", "obj--note", "obj--written")} aria-label={L("noteLabel")}>
-                        <ObjImg name="note" />
+                        <LaterImg on={imagesOn} name="note" />
                         {contactList}
                     </div>
                 </div>
@@ -253,7 +254,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("pen")}
                 >
-                    <ObjImg name="pen" />
+                    <LaterImg on={imagesOn} name="pen" />
                 </a>
             )}
 
@@ -270,7 +271,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     onToggleReading();
                 }}
             >
-                <ObjImg name="glasses" />
+                <LaterImg on={imagesOn} name="glasses" />
             </button>
 
             {/* 지게차 열쇠고리 = 호주 이야기 — 책상 배치에만 놓는다(모바일은 책 사이, tuckedKeyring). obj--ringAway 는 옆자리가 좁은 화면에서만 치운다 */}
@@ -294,7 +295,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     style={{ "--w": season.size ?? 260 } as React.CSSProperties}
                     aria-hidden
                 >
-                    <ObjImg name={season.object} />
+                    <LaterImg on={imagesOn} name={season.object} />
                 </div>
             )}
 

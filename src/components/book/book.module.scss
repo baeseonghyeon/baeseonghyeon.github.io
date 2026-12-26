@@ -76,6 +76,16 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
         opacity: 0.18;
         pointer-events: none;
     }
+    // 모바일은 책이 드러난 뒤에 나무 결을 받는다 — 표지가 쓸 회선을 나눠 쓰지 않게
+    @include book-mobile {
+        &::before {
+            transition: opacity 0.9s;
+        }
+        &:not(.desk--wood)::before {
+            background: none;
+            opacity: 0;
+        }
+    }
     button {
         font-family: inherit;
         background: none;
@@ -115,6 +125,72 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     .edge,
     .mPeek {
         transition: none !important;
+    }
+}
+/* 표지로 들어온 휴대폰(세워 든 화면): 책이 준비되기 전에 덮인 표지부터 보인다(firstCover.tsx, 자리는 거기서 적는다) */
+.first {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    &__stage,
+    &__leaf {
+        width: var(--w) !important;
+        height: var(--m-h) !important;
+    }
+    &__stage {
+        pointer-events: auto; // 준비되기 전에 누른 것을 기억한다
+        left: var(--left);
+        top: var(--top) !important;
+    }
+    &__leaf {
+        left: 0 !important;
+    }
+    &__board {
+        left: var(--left);
+        top: calc(var(--top) - 6px) !important; // 판지가 쪽보다 큰 만큼 = book.tsx MOBILE_SQ
+        width: calc(var(--w) + 6px) !important;
+        height: calc(var(--m-h) + 12px) !important;
+    }
+}
+@media screen and (max-width: 767px) and (orientation: portrait) {
+    .first:not([data-off]) {
+        display: block;
+    }
+    // 머리글과 다크 모드 그늘은 표지와 함께 보인다
+    .desk--boot-hide > .first:not([data-off]) {
+        opacity: 1 !important;
+        ~ .head,
+        ~ .lamp {
+            opacity: 1 !important;
+        }
+    }
+}
+// 덮인 표지에 완전히 가려진 쪽은 그리지 않는다 — 보이지 않는 글이 늦게 그려져 첫 화면이 늦은 것으로 재졌다
+.stage--mobile.stage--closed {
+    > .base .pg,
+    > .leaf ~ .leaf .pg {
+        .desk--sealed & {
+            visibility: hidden;
+            transition: visibility 0s 1s; // 끌다 놓은 표지가 다 내려앉은 뒤에(book.tsx, 길어야 .9초)
+        }
+    }
+}
+// 표지가 쓸 회선을 비운 뒤에 받는 그림(laterImg.tsx) — 다 오면 떠오른다
+.later {
+    display: contents;
+    img {
+        opacity: 0.01; // 0 이면 브라우저가 한참 뒤에야 그려진 것으로 센다(desk-in 과 같은 까닭)
+    }
+    &--in img {
+        opacity: 1;
+        animation: later-in 0.5s ease both;
+    }
+}
+@keyframes later-in {
+    from {
+        opacity: 0.01;
     }
 }
 /* 특별한 날(libs/season.ts) 표지에 내리는 눈·꽃잎(falling.tsx) — 책·글 위로 지나가되 누르는 것은 막지 않는다 */
@@ -217,6 +293,17 @@ $ease: cubic-bezier(0.45, 0.05, 0.25, 1);
     }
     .obj--keyring {
         animation-delay: 0.9s;
+    }
+}
+// 먼저 보이던 표지와 같은 자리에서 바뀌는 것은 다시 떠오르지 않는다(물건·갈피만 뒤따라 나온다)
+.desk--swapped {
+    > .head,
+    > .lamp,
+    .cam > * {
+        animation: none;
+    }
+    .mtab {
+        animation: desk-in 0.5s ease both;
     }
 }
 @keyframes desk-in {
@@ -2456,6 +2543,16 @@ $lift: transform 0.45s cubic-bezier(0.4, 1.4, 0.5, 1);
     font-family: $serif;
     font-size: 21px;
     line-height: 1.35;
+}
+/* 표지 글자만 담아 HTML 에 넣은 글꼴(libs/coverFonts) — 책 글꼴을 기다리지 않고 표지를 그린다. 일본어는 기기 글꼴 */
+.desk:not(:lang(ja)) {
+    .pg--cover,
+    .head__name {
+        --font-serif: "Cover Serif", "Book Serif", var(--font-serif-more, serif);
+    }
+    .cover__lead {
+        font-family: "Cover Sans", "Book Sans", var(--font-sans-more, sans-serif), sans-serif;
+    }
 }
 /* 일본어 이름(ペ・ソンヒョン)은 한 줄로 */
 .desk:lang(ja) .cover__name {
