@@ -90,6 +90,7 @@ const SeoHead = (props: SeoHeadProps) => {
     // 없는 주소(404)는 대표 주소를 적지 않는다
     const isNotFound = router.pathname === "/404";
     const route = routeOf(router.asPath);
+    const isCover = stripLang(router.pathname) === "/";
     const url = isNotFound ? undefined : urlIn(route, lang);
     const ogImage = absoluteImage(image);
 
@@ -133,9 +134,20 @@ const SeoHead = (props: SeoHeadProps) => {
                     sizes="16x16"
                     href="/favicon/favicon-16x16.png"
                 />
+                {/* 표지로 들어온 세워 든 휴대폰은 초상을 먼저 받는다 — 표지 글자는 HTML 에 든 글꼴(_document)로 그리니 책 글꼴은 급하지 않다 */}
+                {isCover && (
+                    <link
+                        rel="preload"
+                        as="image"
+                        href="/img/book/portrait-s.webp"
+                        imageSrcSet="/img/book/portrait-s.webp 300w, /img/book/portrait-m.webp 420w"
+                        imageSizes="150px"
+                        media="(max-width: 767px) and (orientation: portrait)"
+                    />
+                )}
                 {lang !== Language.jp &&
                     BOOK_FONT_PRELOADS.map((href) => (
-                        <link key={href} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
+                        <link key={href} media={isCover ? "(min-width: 768px), (orientation: landscape)" : undefined} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={href} />
                     ))}
                 <style key="book-fonts" dangerouslySetInnerHTML={{ __html: BOOK_FONT_CSS }} />
                 <link rel="manifest" href="/favicon/site.webmanifest" />
