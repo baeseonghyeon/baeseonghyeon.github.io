@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Language } from "interface/enums";
 import EngravedIcon, { iconKindOf } from "./engravedIcon";
 import { t } from "./bookText";
-import ObjImg, { LATER } from "./objImg";
+import ObjImg from "./objImg";
 import { Season } from "libs/season";
 import styles from "./book.module.scss";
 
@@ -253,7 +253,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     aria-controls="desk-card"
                     {...trigger("pen")}
                 >
-                    <img src="/img/book/pen.webp" alt="" {...LATER} />
+                    <ObjImg name="pen" />
                 </a>
             )}
 
@@ -270,7 +270,7 @@ const DeskObjects = (props: DeskObjectsProps) => {
                     onToggleReading();
                 }}
             >
-                <img src="/img/book/glasses.webp" alt="" {...LATER} />
+                <ObjImg name="glasses" />
             </button>
 
             {/* 지게차 열쇠고리 = 호주 이야기 — 책상 배치에만 놓는다(모바일은 책 사이, tuckedKeyring). obj--ringAway 는 옆자리가 좁은 화면에서만 치운다 */}

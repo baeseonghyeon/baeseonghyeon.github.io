@@ -1,6 +1,8 @@
 /*
  * 책 화면 글꼴 만들기 — 사이트 글에 실제로 쓰는 글자만 담은 작은 woff2 를 public/fonts 에 쓴다.
- * 글(src/data·화면 문구)에 새 글자가 많이 늘었을 때만 다시 돌리면 된다. 빠진 글자는 예비 글꼴 조각(public/fonts/more)으로 넘어가 깨지지 않는다.
+ * 글(src/data·화면 문구)이 바뀌면 collect-font-chars.mjs --check 로 살피고, 없는 글자가 있으면 collect(모으기) → 이 파일 순서로 다시 돌린다.
+ * 한국어·영어 화면에 새로 넣은 한자·가나는 자동으로 담지 않으니 아래 목록에 직접 더한다.
+ * 빠진 글자는 예비 글꼴 조각(public/fonts/more)으로 넘어가 깨지지 않지만, 조각을 통째로 받아 첫 화면이 무거워진다.
  *
  * 준비: 아무 폴더에서 `npm i subset-font`, 원본은 google/fonts 의 ofl/notosanskr·ofl/notoserifkr·ofl/nanumpenscript (SIL OFL 1.1)
  *   NotoSansKR.ttf · NotoSerifKR.ttf · NanumPen.ttf 로 저장
@@ -32,7 +34,10 @@ collect("src");
 for (const c of "日本語マートお店のすべてをもっとかんたんに花丸") chars.add(c);
 const text = [...chars].join("");
 // 명조는 제목·쪽 머리에만 쓴다 — 굵기별로 실제 쓰는 글자만(collect-font-chars.mjs 가 모은다)
-const serif = JSON.parse(fs.readFileSync("scripts/font-chars.json", "utf8"));
+const charsFile = "scripts/font-chars.json";
+const serif = JSON.parse(fs.readFileSync(charsFile, "utf8"));
+// 본문 글꼴에 담은 글자도 적어 둔다 — collect-font-chars.mjs --check 가 견준다
+fs.writeFileSync(charsFile, JSON.stringify({ ...serif, sans: [...chars].sort().join("") }, null, 4) + "\n");
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
 for (const [ttf, wght, out, only] of [
     ["NotoSansKR.ttf", 400, "sans-400"],
