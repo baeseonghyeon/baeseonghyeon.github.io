@@ -322,10 +322,11 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         setPos({ cur: at, from: at });
     }, [pages, works.length, initialRoute, isMobile, mIndexOf]);
 
-    // 예비 글꼴(책 글꼴에 없는 글자만, libs/bookFonts)은 책 글꼴이 다 온 뒤에 잇는다 — 먼저 이어 두면 받는 동안 브라우저가 조각까지 함께 받는다
+    // 예비 글꼴(책 글꼴에 없는 글자만, libs/bookFonts)은 책 글꼴이 다 온 뒤에 잇는다 — 먼저 이어 두면 받는 동안 브라우저가 조각까지 함께 받는다.
+    // 목록만 72KB 라 책이 다 드러난 뒤로 미룬다(책 글꼴이 쓰는 글자를 모두 담고 있어 보통은 쓸 일이 없다)
     const [moreFonts, setMoreFonts] = useState(false);
     useEffect(() => {
-        if (language === Language.jp || !document.fonts?.load) return; // 일본어는 기기 글꼴
+        if (boot !== "done" || language === Language.jp || !document.fonts?.load) return; // 일본어는 기기 글꼴
         let alive = true;
         Promise.all([
             document.fonts.load(`400 16px "${BOOK_SANS}"`),
@@ -339,7 +340,7 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         return () => {
             alive = false;
         };
-    }, [language]);
+    }, [language, boot]);
 
     // 처음 열 때: 크기를 재고·데이터가 와서 주소의 쪽으로 펼치고·글꼴이 준비될 때까지 책·물건을 감췄다가 한 번에 드러낸다
     // (그 전엔 잰 값 없이 그려 책·물건이 엉뚱한 자리에 있다가 튀어 흩어져 보였다). 데이터가 늦으면 2.5초 뒤엔 그냥 보인다
@@ -889,13 +890,16 @@ const Book = ({ initialRoute, notFound = false, initialProfile = null, initialWo
         const tb = mTabs.find((x) => x.at === k);
         if (!tb) return null;
         const name = tabShort(pages[tb.page]?.workId ?? pages[tb.page]?.kind, tb.label, language);
+        // 보이는 짧은 이름이 제목에 따로 떨어져 있지 않으면(「KT스마트메시지」의 KT) 앞에 붙인다 — 음성 명령으로 보이는 글자를 불러 누를 수 있게
+        const words = (text: string) => ` ${text.replace(/[\s·・()]+/g, " ").trim()} `;
+        const label = words(tb.label).includes(words(name)) ? tb.label : `${name}, ${tb.label}`;
         return (
             <a
                 href={hrefOfRoute(pages[tb.page]?.route ?? "/", language)}
                 className={cn("mtab", tb.n === mTabOn && "mtab--on", tb.at < cur && tb.n !== mTabOn && "mtab--past")}
                 style={pin ? { ...mTabStyle(tb), top: "100%", height: 44 + tabJitter(tb.n), zIndex: 0 } : mTabStyle(tb)}
                 onClick={(e) => followInBook(e, () => goTo(tb.at))}
-                aria-label={tb.sub ? `${tb.label} · ${tb.sub}` : tb.label}
+                aria-label={tb.sub ? `${label} · ${tb.sub}` : label}
                 aria-current={tb.n === mTabOn ? "page" : undefined}
             >
                 {/* 짧은 이름을 세로로 — 연도 두 자리는 여러 탭이 같아 무엇인지 알 수 없었다. 로마자는 옆으로 눕혀 적는다 */}

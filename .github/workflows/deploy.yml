@@ -46,6 +46,23 @@ jobs:
                   NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
                   NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
 
+            # 글이 바뀌어 책 글꼴에 없는 글자가 생기면 첫 화면이 예비 글꼴 조각을 수백 KB 더 받는다 — 막지는 않고 알리기만 한다
+            - name: Node.js 22 설정 (글꼴 검사 도구는 Node 20 이상)
+              if: github.event_name == 'pull_request'
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: 글꼴에 없는 글자 살피기
+              if: github.event_name == 'pull_request'
+              continue-on-error: true
+              run: |
+                  npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright-core@1.66.1
+                  code=0
+                  node scripts/collect-font-chars.mjs "$RUNNER_TEMP/tools" --check || code=$?
+                  if [ "$code" = 2 ]; then echo "::warning::책 글꼴에 없는 글자가 있습니다. scripts/collect-font-chars.mjs → subset-fonts.mjs 순서로 다시 돌려 주세요"
+                  elif [ "$code" != 0 ]; then echo "::warning::글꼴 검사를 실행하지 못했습니다(글자가 빠졌다는 뜻이 아닙니다)"; fi
+
             - name: 빌드 결과물 업로드
               uses: actions/upload-artifact@v4
               with:

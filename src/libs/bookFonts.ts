@@ -3,7 +3,7 @@
 // 화면을 그리는 코드보다 먼저 받도록 <head> 에 직접 적는다(seoHead.tsx)
 
 // 파일은 1년 저장되므로 내용이 바뀌면 주소도 바뀌어야 한다 — subset-fonts.mjs 가 고쳐 쓴다
-const VERSION = "3f774d31";
+const VERSION = "3583aa8d";
 
 const url = (name: string) => `/fonts/${name}.woff2?v=${VERSION}`;
 const face = (family: string, weight: number, name: string) =>
