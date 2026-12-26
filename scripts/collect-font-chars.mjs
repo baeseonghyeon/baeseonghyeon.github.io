@@ -1,40 +1,96 @@
 /*
- * 명조(제목·쪽 머리)에 실제로 쓰는 글자 모으기 — 빌드한 사이트를 열어 굵기별로 세어 scripts/font-chars.json 에 쓴다.
- * 본문 글자까지 모두 담으면 명조 두 굵기만 260KB 라 첫 화면이 늦었다. 여기 없는 글자는 예비 글꼴 조각(public/fonts/more)이 대신한다.
+ * 책 글꼴에 실제로 쓰는 글자 모으기·살피기 — 빌드한 사이트(out)를 브라우저로 열어 글꼴·굵기별로 센다.
+ * 본문 글자까지 모두 담으면 명조 두 굵기만 260KB 라 첫 화면이 늦었다. 그래서 명조는 굵기별로 쓰는 글자만 담고, 없는 글자는 예비 글꼴 조각(public/fonts/more)이 대신한다.
+ * 예비 조각은 글자 하나만 빠져도 통째로 받는다 — 42자가 빠져 첫 화면마다 475KB 를 더 받은 적이 있다(2026-12-26). 글을 바꾸면 --check 로 살핀다.
  *
- * 실행: 빌드 결과를 띄운 뒤 node scripts/collect-font-chars.mjs <playwright 가 설치된 폴더> <주소> → 이어서 subset-fonts.mjs
+ * 준비: npx next build && npx next export, playwright-core 를 설치한 아무 폴더, 크롬
+ * 모으기: node scripts/collect-font-chars.mjs <그 폴더> → 명조 글자를 scripts/font-chars.json 에 쓴다 → 이어서 subset-fonts.mjs
+ * 살피기: node scripts/collect-font-chars.mjs <그 폴더> --check → 글꼴에 없는 글자가 있으면 알리고 2 로 끝난다(1 은 검사 자체가 실패한 것)
+ * 저장소의 글(빌드 결과)만 본다 — Firestore 에서만 고친 글은 알 수 없다
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 
-const { chromium } = createRequire(path.join(path.resolve(process.argv[2] ?? "."), "x.js"))("playwright");
-const base = process.argv[3] ?? "http://localhost:3191/";
-const browser = await chromium.launch();
-const used = { 300: new Set(), 400: new Set() };
-for (const [url, width] of [["", 1440], ["", 390], ["en/", 1440], ["en/", 390], ["404.html", 1440]]) {
-    const page = await browser.newPage({ viewport: { width, height: 844 } });
-    await page.goto(base + url);
-    await page.waitForTimeout(3000);
-    const found = await page.evaluate(() => {
-        const out = { 300: "", 400: "" };
-        const add = (el, text, pseudo) => {
-            const st = getComputedStyle(el, pseudo);
-            if (/^"?Book Serif/.test(st.fontFamily)) out[Number(st.fontWeight) < 350 ? 300 : 400] += text;
+const CHARS_FILE = "scripts/font-chars.json";
+const OUT = path.resolve("out");
+const ORIGIN = "http://book.local";
+const isCheck = process.argv.includes("--check");
+const PAGES = [["/", 1440], ["/", 390], ["/en/", 1440], ["/en/", 390], ["/404.html", 1440]];
+
+const { chromium } = createRequire(path.join(path.resolve(process.argv[2] ?? "."), "x.js"))("playwright-core");
+const browser = await chromium.launch({ channel: "chrome" });
+
+// 서버를 띄우지 않고 out 의 파일로 바로 답한다. 바깥 주소(통계 등)는 막는다
+const extraFonts = new Set(); // 책 글꼴에 글자가 없어 실제로 부른 예비 조각
+const serveOut = async (route) => {
+    const { origin, pathname } = new URL(route.request().url());
+    if (/^\/fonts\/more\/.*\.woff2$/.test(pathname)) extraFonts.add(pathname);
+    // Firebase Hosting 처럼 /en/ 은 en.html 로
+    const file = path.join(OUT, pathname === "/" ? "index.html" : pathname.replace(/\/$/, ".html"));
+    if (origin !== ORIGIN) return route.abort();
+    return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+};
+
+// 브라우저 안에서 실행: 글꼴 이름이 Book … 인 글을 글꼴·굵기별로 모은다
+const readTexts = () => {
+    const found = { sans: "", 300: "", 400: "" };
+    const add = (element, text, pseudo) => {
+        const style = getComputedStyle(element, pseudo);
+        if (/^"?Book Sans/.test(style.fontFamily)) found.sans += text;
+        if (/^"?Book Serif/.test(style.fontFamily)) found[Number(style.fontWeight) < 350 ? 300 : 400] += text;
+    };
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const element = walker.currentNode.parentElement;
+        if (!element.closest("script, style, noscript")) add(element, walker.currentNode.data);
+    }
+    for (const element of document.querySelectorAll("body *"))
+        for (const pseudo of ["::before", "::after"]) {
+            const { content } = getComputedStyle(element, pseudo);
+            if (content.startsWith('"')) add(element, content, pseudo);
+        }
+    return found;
+};
+
+const used = { sans: new Set(), 300: new Set(), 400: new Set() };
+await Promise.all(
+    PAGES.map(async ([url, width]) => {
+        const page = await browser.newPage({ viewport: { width, height: 844 } });
+        await page.route("**/*", serveOut);
+        await page.goto(ORIGIN + url);
+        await page.waitForTimeout(4000); // 책이 드러나고 쪽이 나뉠 때까지
+        const collect = async () => {
+            const found = await page.evaluate(readTexts);
+            for (const key of Object.keys(used)) for (const c of found[key]) if (c > " ") used[key].add(c);
         };
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) add(walker.currentNode.parentElement, walker.currentNode.data);
-        for (const el of document.querySelectorAll("body *"))
-            for (const pseudo of ["::before", "::after"]) {
-                const { content } = getComputedStyle(el, pseudo);
-                if (content.startsWith('"')) add(el, content, pseudo);
-            }
-        return out;
-    });
-    for (const w of [300, 400]) for (const c of found[w]) if (c > " ") used[w].add(c);
-    await page.close();
-}
+        await collect();
+        // 책상 물건에 올리면(모바일 폭은 누르면) 뜨는 카드의 글자도 모은다 — 화면에 없는 물건은 건너뛴다
+        for (const object of await page.$$('button[class*="obj--"], a[class*="obj--"]')) {
+            const open = width < 768 ? object.click({ timeout: 1000 }) : object.hover({ timeout: 1000 });
+            if (!(await open.then(() => true, () => false))) continue;
+            await page.waitForTimeout(400);
+            await collect();
+            await page.keyboard.press("Escape");
+        }
+    }),
+);
 await browser.close();
-const sorted = Object.fromEntries(Object.entries(used).map(([w, set]) => [w, [...set].sort().join("")]));
-fs.writeFileSync("scripts/font-chars.json", JSON.stringify(sorted, null, 4) + "\n");
-console.log("300", used[300].size, "400", used[400].size);
+
+const saved = JSON.parse(fs.readFileSync(CHARS_FILE, "utf8"));
+const missing = Object.keys(used).map((key) => [key, [...used[key]].filter((c) => !saved[key]?.includes(c) && !/[\x20-\x7e]/.test(c)).join("")]);
+if (used.sans.size === 0 || used[400].size === 0) {
+    console.error("글자를 하나도 읽지 못했습니다 — out 을 먼저 만들었는지 확인하세요");
+    process.exitCode = 1;
+} else if (isCheck) {
+    for (const [key, chars] of missing) if (chars) console.log(`${key === "sans" ? "본문" : `명조 ${key}`} 글꼴에 없는 글자: ${chars}`);
+    // 글자는 모았는데 글꼴을 다시 만들지 않은 경우도 여기서 걸린다
+    if (extraFonts.size) console.log(`예비 글꼴 조각을 ${extraFonts.size}개 받았습니다`);
+    if (extraFonts.size || missing.some(([, chars]) => chars)) process.exitCode = 2;
+    else console.log("글꼴에 없는 글자 없음");
+} else {
+    const sort = (set) => [...set].sort().join("");
+    // 본문(sans)은 subset-fonts.mjs 가 소스에서 모아 적는다
+    fs.writeFileSync(CHARS_FILE, JSON.stringify({ ...saved, 300: sort(used[300]), 400: sort(used[400]) }, null, 4) + "\n");
+    console.log("300", used[300].size, "400", used[400].size);
+}
