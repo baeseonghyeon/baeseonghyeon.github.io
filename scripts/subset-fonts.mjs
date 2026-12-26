@@ -53,6 +53,31 @@ const titles = fs.readFileSync("src/components/book/bookText.ts", "utf8").match(
 const penFont = await subsetFont(fs.readFileSync(path.join(tools, "NanumPen.ttf")), [...new Set(titles + ascii)].join(""), { targetFormat: "woff2" });
 fs.writeFileSync("public/fonts/pen.woff2", penFont);
 console.log("pen", `${Math.round(penFont.length / 1024)}KB`);
+// 표지 글자만 담은 글꼴 — HTML 에 직접 넣어 책 글꼴을 기다리지 않고 표지를 그린다(언어마다 따로, 일본어는 기기 글꼴)
+const bookText = fs.readFileSync("src/components/book/bookText.ts", "utf8");
+const coverSubtitle = JSON.parse(fs.readFileSync("src/data/profile.json", "utf8")).text.find((x) => x.common === "cover-subtitle");
+const cover = {};
+const coverCss = {};
+for (const lang of ["ko", "en"]) {
+    const textOf = (key) => bookText.match(new RegExp(`^\\s*${key}: .*?\\b${lang}: "(.*?)"`, "m"))[1];
+    const serifText = ["name", "nameSub", "openHint"].map(textOf).join("") + "0123456789 — →";
+    cover[lang] = [...new Set(serifText + coverSubtitle[lang])].sort().join("");
+    coverCss[lang] = "";
+    for (const [family, ttf, wght, chars] of [
+        ["Cover Serif", "NotoSerifKR.ttf", 300, serifText],
+        ["Cover Serif", "NotoSerifKR.ttf", 400, serifText],
+        ["Cover Sans", "NotoSansKR.ttf", 400, coverSubtitle[lang]],
+    ]) {
+        const font = await subsetFont(fs.readFileSync(path.join(tools, ttf)), chars, { targetFormat: "woff2", variationAxes: { wght } });
+        coverCss[lang] += `@font-face{font-family:"${family}";font-weight:${wght};src:url(data:font/woff2;base64,${font.toString("base64")}) format("woff2")}`;
+    }
+    console.log("cover", lang, `${cover[lang].length}자`, `${Math.round(coverCss[lang].length / 1024)}KB(HTML 에 들어가는 크기)`);
+}
+fs.writeFileSync(charsFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(charsFile, "utf8")), cover }, null, 4) + "\n");
+fs.writeFileSync(
+    "src/libs/coverFonts.ts",
+    `// 표지 글자만 담은 글꼴 — scripts/subset-fonts.mjs 가 만든다(직접 고치지 않는다). _document 에서만 쓴다: 다른 곳에서 부르면 받는 코드가 커진다\nexport const COVER_FONT_CSS: Record<string, string | undefined> = ${JSON.stringify(coverCss, null, 4)};\n`,
+);
 // 주소의 판 번호를 내용에 맞춘다
 const hash = createHash("md5");
 for (const name of ["sans-400", "serif-300", "serif-400", "pen"]) hash.update(fs.readFileSync(`public/fonts/${name}.woff2`));
