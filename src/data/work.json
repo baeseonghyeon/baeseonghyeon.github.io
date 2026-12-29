@@ -876,9 +876,9 @@
                 "team": null
             },
             "description": {
-                "ko": "일본 학교 선생님이 아침 칠판에 쓰는 짧은 글을, 지워지기 전에 남겨 평일 아침 하루 한 장씩 메일로 전하는 웹 서비스입니다.\n선생님은 칠판 사진 한 장만 올리면 됩니다. AI가 글자를 읽고 반·학교·이름처럼 누구인지 알 수 있는 말을 가려 둡니다. 사진은 공개하지 않고, 글자만으로 칠판을 다시 그립니다.\n다시 그린 칠판은 선생님이 꾸밀 수 있습니다. 분필로 그림을 그리고, 글자에 색을 입히고, 스티커를 붙입니다. 그림은 글자 아래에 놓여 글을 가리지 않습니다.\n구독자는 이메일만으로 받아 보고, 응원을 보내거나 원고지에 감상을 씁니다. 전하기로 고른 감상은 확인을 거쳐 다음 날부터 선생님에게 보입니다. 선생님이 찍어 준 花丸(참 잘했어요 도장)는 그다음 날 구독자에게 보입니다. 랭킹은 없습니다.\n번역과 그림이 모두 완성된 칠판만 공개하고, 메일은 한 사람에게 하루 한 통만 보냅니다. 사진의 위치 정보는 저장하기 전에 지웁니다. 감상 확인과 신고 처리는 Slack에서 끝나 혼자서도 운영할 수 있습니다.\n기획·브랜드·디자인부터 개발·운영까지 혼자 맡아 2026년 9월에 공개했고, 파일럿으로 운영하고 있습니다.",
-                "en": "A web service that saves the short messages Japanese teachers write on the morning blackboard and emails one board each weekday morning.\nTeachers upload one photo. AI reads the text and masks class, school and personal names. The photo stays private; the board is redrawn from the text alone.\nTeachers can decorate the redrawn board: draw in chalk, color the letters and add stickers. Drawings sit beneath the text, so it is never covered.\nReaders subscribe with just an email address, send a cheer or write a note on manuscript paper. Notes they share are checked, then reach the teacher from the next day. A hanamaru, the teacher's \"well done\" stamp, shows the day after. There are no rankings.\nA board goes public only when its translation and image are ready, and each reader gets one email a day. Photo location data is removed before storage. Moderation is handled in Slack, so one person can run it.\nI handled everything solo, from planning and design to development and operations. Launched in September 2026, it is running as a pilot.",
-                "jp": "学校の先生が朝の黒板に書く短い言葉を、消される前に残し、平日の朝に一日一枚、メールで届けるウェブサービスです。\n先生がすることは、黒板の写真を一枚送るだけ。AIが文字を読み取り、クラス・学校名・人名など、だれかがわかる言葉を伏せます。写真は公開せず、文字だけで黒板を描き直します。\n描き直した黒板は、先生が飾れます。チョークで絵を描き、文字に色をつけ、シールを貼ります。絵は文字の下に入るので、言葉は隠れません。\n読者はメールアドレスだけで受け取り、応援を送ったり、原稿用紙に感想を書いたりできます。伝えると選んだ感想は、確認のあと、次の日から先生に見えます。先生がつけた花丸は、その次の日に読者に見えます。ランキングはありません。\n翻訳と画像の両方が完成した黒板だけを公開し、メールは一人に一日一通だけ送ります。写真の位置情報は保存前に削除します。感想の確認や通報の対応はSlackで完結し、一人でも運用できます。\n企画・ブランド・デザインから開発・運用まで一人で担当し、2026年9月に公開してパイロット運用しています。"
+                "ko": "일본 학교 선생님이 아침 칠판에 쓰는 짧은 글을, 지워지기 전에 남겨 평일 아침 하루 한 장씩 메일로 전하는 웹 서비스입니다.\n선생님은 칠판 사진 한 장만 올리면 됩니다. AI가 글자를 읽고 반·학교·이름처럼 누구인지 알 수 있는 말을 가려 둡니다. 사진은 공개하지 않고, 글자만으로 칠판을 다시 그립니다. 그 위에 분필 그림과 스티커로 꾸밀 수도 있습니다.\n구독자는 이메일만으로 받아 보고, 감상을 원고지나 그림일기로 남깁니다. 그림일기는 스케치북 한 장에 날짜와 날씨, 직접 그린 그림, 글을 함께 담습니다. 전하기로 고른 감상은 확인을 거쳐 다음 날부터 선생님에게 보이고, 선생님은 花丸(참 잘했어요 도장)를 찍어 줍니다. 랭킹은 없습니다.\n봄방학에는 칠판 대신 방학 숙제를 보냅니다. \"오늘은 어떤 하루였나요?\"에 적은 날들은 개학 날 한 번에 모아 돌려줍니다. 2027년 봄방학에 처음 시작합니다.\n번역과 그림이 모두 완성된 칠판만 공개하고, 메일은 한 사람에게 하루 한 통만 보냅니다. 감상 확인과 신고 처리는 Slack에서 끝나 혼자서도 운영할 수 있습니다.\n기획·브랜드·디자인부터 개발·운영까지 혼자 맡아 2026년 9월에 공개했고, 파일럿으로 운영하고 있습니다.",
+                "en": "A web service that saves the short messages Japanese teachers write on the morning blackboard and emails one board each weekday morning.\nTeachers upload one photo. AI reads the text and masks class, school and personal names. The photo stays private; the board is redrawn from the text alone, and teachers can add chalk drawings and stickers.\nReaders subscribe with just an email address and reply on manuscript paper or in a picture diary: one sketchbook page with the date, the weather, their own drawing and a few lines. Notes they share are checked, then reach the teacher from the next day, who can stamp a hanamaru, a \"well done\" mark. There are no rankings.\nOver spring break, homework replaces the board. Readers answer \"How was your day?\", and their days come back together when school reopens. It starts in spring 2027.\nA board goes public only when its translation and image are ready, and each reader gets one email a day. Moderation is handled in Slack, so one person can run it.\nI handled everything solo, from planning and design to development and operations. Launched in September 2026, it is running as a pilot.",
+                "jp": "学校の先生が朝の黒板に書く短い言葉を、消される前に残し、平日の朝に一日一枚、メールで届けるウェブサービスです。\n先生がすることは、黒板の写真を一枚送るだけ。AIが文字を読み取り、クラス・学校名・人名など、だれかがわかる言葉を伏せます。写真は公開せず、文字だけで黒板を描き直します。その上に、チョークの絵やシールで飾ることもできます。\n読者はメールアドレスだけで受け取り、感想を原稿用紙か絵日記に残します。絵日記は、スケッチブックの一枚に、日付と天気、自分で描いた絵、文章をまとめたものです。伝えると選んだ感想は、確認のあと、次の日から先生に見え、先生は花丸をつけられます。ランキングはありません。\n春休みには、黒板の代わりに宿題を届けます。「今日は、どんな一日でしたか。」に書いた日々は、新学期の朝にまとめて届きます。2027年の春休みから始めます。\n翻訳と画像の両方が完成した黒板だけを公開し、メールは一人に一日一通だけ送ります。感想の確認や通報の対応はSlackで完結し、一人でも運用できます。\n企画・ブランド・デザインから開発・運用まで一人で担当し、2026年9月に公開してパイロット運用しています。"
             },
             "link": [
                 {
@@ -894,7 +894,7 @@
                     "url": "https://x.com/harukokuban"
                 }
             ],
-            "thumbUrl": "/img/works/haru-kokuban-reader-desktop-1224.webp",
+            "thumbUrl": "/img/works/haru-kokuban-reader-desktop-1229.webp",
             "image": [
                 {
                     "url": "/img/works/haru-kokuban-landing-1224.webp",
@@ -906,7 +906,7 @@
                     }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-reader-desktop-1224.webp",
+                    "url": "/img/works/haru-kokuban-reader-desktop-1229.webp",
                     "fullSize": true,
                     "caption": {
                         "ko": "구독자 — 오늘의 칠판(데스크톱)",
@@ -932,7 +932,7 @@
                     }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-reader-today-1224.webp",
+                    "url": "/img/works/haru-kokuban-reader-today-1229.webp",
                     "caption": {
                         "ko": "구독자 — 오늘의 칠판",
                         "en": "Reader — today's board",
@@ -940,19 +940,35 @@
                     }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-reader-note-1224.webp",
+                    "url": "/img/works/haru-kokuban-reader-draw-1229.webp",
                     "caption": {
-                        "ko": "구독자 — 응원하고 원고지에 감상 쓰기",
-                        "en": "Reader — cheering and writing a note on manuscript paper",
-                        "jp": "読者 — 応援して原稿用紙に感想を書く"
+                        "ko": "구독자 — 색연필로 그림 그리기",
+                        "en": "Reader — drawing in colored pencil",
+                        "jp": "読者 — 色えんぴつで絵を描く"
                     }
                 },
                 {
-                    "url": "/img/works/haru-kokuban-teacher-hanamaru-1224.webp",
+                    "url": "/img/works/haru-kokuban-reader-diary-1229.webp",
                     "caption": {
-                        "ko": "선생님 — 받은 감상에 花丸 찍어 주기",
-                        "en": "Teacher — stamping a hanamaru on a reader's note",
-                        "jp": "先生 — 届いた感想に花丸をつける"
+                        "ko": "구독자 — 그림일기로 남기는 감상",
+                        "en": "Reader — a note kept as a picture diary",
+                        "jp": "読者 — 絵日記に残す感想"
+                    }
+                },
+                {
+                    "url": "/img/works/haru-kokuban-teacher-hanamaru-1229.webp",
+                    "caption": {
+                        "ko": "선생님 — 감상에 花丸 찍어 주기",
+                        "en": "Teacher — stamping a hanamaru",
+                        "jp": "先生 — 感想に花丸をつける"
+                    }
+                },
+                {
+                    "url": "/img/works/haru-kokuban-reader-homework-1229.webp",
+                    "caption": {
+                        "ko": "구독자 — 봄방학에 받는 숙제",
+                        "en": "Reader — spring break homework",
+                        "jp": "読者 — 春休みの宿題"
                     }
                 }
             ]
